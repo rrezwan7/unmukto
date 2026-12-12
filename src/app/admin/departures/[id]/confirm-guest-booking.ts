@@ -17,6 +17,11 @@ export async function confirmGuestBooking(
   }
 
   const result = await confirmGuestBookingManually({ departureId, bookingId, adminGithubId: session.adminGithubId, form });
-  if ("confirmed" in result) revalidatePath(`/admin/departures/${departureId}`);
+  if ("confirmed" in result) {
+    revalidatePath(`/admin/departures/${departureId}`);
+    revalidatePath(`/admin/bookings/${bookingId}`);
+    revalidatePath("/admin/bookings");
+    revalidatePath("/admin");
+  }
   return result;
 }

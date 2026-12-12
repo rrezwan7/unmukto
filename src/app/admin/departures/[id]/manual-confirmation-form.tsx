@@ -15,10 +15,12 @@ export default function ManualConfirmationForm({
   confirm,
   total,
   hasRoomRequest,
+  staysHref = "#departure-hotel-stays",
 }: {
   confirm: (previous: ManualConfirmation | null, form: FormData) => Promise<ManualConfirmation>;
   total: string;
   hasRoomRequest: boolean;
+  staysHref?: string;
 }) {
   const [result, action, pending] = useActionState(confirm, null);
   const [amount, setAmount] = useState("");
@@ -57,7 +59,7 @@ export default function ManualConfirmationForm({
         ) : <p className="text-muted-foreground">No payment is due for this booking.</p>}
         {hasRoomRequest && (
           <div className="space-y-1">
-            <a className="underline" href="#departure-hotel-stays">Review scheduled stays</a>
+            <a className="underline" href={staysHref}>Review scheduled stays</a>
             <label className="flex items-start gap-2">
               <input name="lodgingVerified" type="checkbox" className="mt-0.5 size-4"
                 checked={lodgingVerified} onChange={(event) => setLodgingVerified(event.target.checked)} required />

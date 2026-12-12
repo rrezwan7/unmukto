@@ -31,11 +31,12 @@ const deadlineFormat = new Intl.DateTimeFormat("en-GB", {
 const roomLabels = { SHARED: "Shared", COUPLE: "Couple", PRIVATE: "Private" };
 const passengerLabels = { ADULT: "Adult", CHILD: "Child", INFANT: "Infant" };
 
-async function loadReservations(departureId: number, filter: string, page: number) {
+async function loadReservations(departureId: number, filter: string, page: number, bookingId?: number) {
   const now = Temporal.Now.instant();
-  let query = db.orm.public.Booking.where({ departureId })
-    .where((booking) => booking.customerId.isNull())
-    .where((booking) => booking.reservationKey.isNotNull());
+  const departureBookings = db.orm.public.Booking.where({ departureId });
+  let query = bookingId ? departureBookings.where({ id: bookingId }) :
+    departureBookings.where((booking) => booking.customerId.isNull())
+      .where((booking) => booking.reservationKey.isNotNull());
 
   switch (filter) {
     case "pending":
@@ -55,7 +56,8 @@ async function loadReservations(departureId: number, filter: string, page: numbe
   const bookings = await query
     .select("id", "bookingNumber", "status", "guestContactName", "guestContactPhone",
       "guestContactEmail", "totalAmount", "paidAmount", "holdExpiresAt", "confirmedAt", "confirmedByGithubId",
-      "childFeeEnabledAtBooking", "roomOptionId")
+      "childFeeEnabledAtBooking", "roomOptionId", "reservationKey", "customerId")
+    .include("customer", (customer) => customer.select("name", "phone", "email"))
     .include("roomOption", (room) => room.select("roomType"))
     .include("passengers", (passengers) => passengers.select("id", "name", "passengerType")
       .include("seatAssignment", (assignment) => assignment.select("departureId"))
@@ -189,18 +191,20 @@ export default async function GuestReservations({
   requestedStatus,
   requestedPage,
   lodgingAvailable,
+  bookingId,
 }: {
   departureId: number;
   requestedStatus?: string | string[];
   requestedPage?: string | string[];
   lodgingAvailable: boolean;
+  bookingId?: number;
 }) {
   const status = filters.find(({ value }) => value === requestedStatus)?.value ?? "all";
   const pageNumber = typeof requestedPage === "string" ? Number(requestedPage) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 1_000_000
     ? pageNumber : 1;
   const [{ bookings, hasNextPage }, canRelease, canReviewPayments] = await Promise.all([
-    loadReservations(departureId, status, page),
+    loadReservations(departureId, status, page, bookingId),
     reservationReleaseAvailable(),
     tourPaymentsAvailable(),
   ]);
@@ -227,11 +231,12 @@ export default async function GuestReservations({
     `/admin/departures/${departureId}?guestStatus=${filter}&guestPage=${pageNumber}#guest-reservations`;
   const assignmentHref = (bookingId: number, section: string) =>
     `/admin/departures/${departureId}?guestStatus=${status}&guestPage=${page}&assignmentBooking=${bookingId}#${section}`;
+  const staysHref = bookingId ? `/admin/departures/${departureId}#departure-hotel-stays` : "#departure-hotel-stays";
 
   return (
     <section id="guest-reservations" className="my-6 scroll-mt-4 rounded-lg border p-6" aria-labelledby="guest-reservations-heading">
       <h2 id="guest-reservations-heading" className="text-lg font-semibold">Reservations</h2>
-      <nav aria-label="Filter reservations" className="mt-3 flex flex-wrap gap-1.5">
+      {!bookingId && <nav aria-label="Filter reservations" className="mt-3 flex flex-wrap gap-1.5">
         {filters.map(({ value, label }) => (
           <Link
             key={value}
@@ -244,7 +249,7 @@ export default async function GuestReservations({
             {label}
           </Link>
         ))}
-      </nav>
+      </nav>}
 
       {bookings.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">No reservations in this view.</p>
@@ -254,9 +259,10 @@ export default async function GuestReservations({
             const terms = termsById.get(booking.id);
             const history = payments.filter((payment) => payment.bookingId === booking.id);
             const pending = history.find((payment) => payment.status === "PENDING");
+            const webReservation = Boolean(booking.reservationKey) && booking.customerId === null;
             return (
             <li key={booking.id} className="py-3 text-sm">
-              <details>
+              <details open={bookingId ? true : undefined}>
                 <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
                   {booking.bookingNumber} <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">{booking.reviewStatus}</span>
                   {pending && <span className="ml-2 text-xs">Payment to review</span>}
@@ -266,9 +272,9 @@ export default async function GuestReservations({
                   <dl className="grid gap-2">
                     <div>
                       <dt className="text-muted-foreground">Contact</dt>
-                      <dd>{booking.guestContactName}</dd>
-                      <dd>{booking.guestContactPhone}</dd>
-                      {booking.guestContactEmail && <dd className="wrap-anywhere">{booking.guestContactEmail}</dd>}
+                      <dd>{booking.guestContactName ?? booking.customer?.name}</dd>
+                      <dd>{booking.guestContactPhone ?? booking.customer?.phone}</dd>
+                      <dd className="wrap-anywhere">{booking.guestContactEmail ?? booking.customer?.email}</dd>
                     </div>
                     <div>
                       <dt className="text-muted-foreground">Requested room</dt>
@@ -304,14 +310,15 @@ export default async function GuestReservations({
                     </ul>
                   </div>
                 </div>
-                {booking.reviewStatus === "PENDING" && booking.holdExpiresAt && (!terms || takaMinor(booking.totalAmount) === BigInt(0)) && (
+                {webReservation && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && (!terms || takaMinor(booking.totalAmount) === BigInt(0)) && (
                   <ManualConfirmationForm
                     confirm={confirmGuestBooking.bind(null, departureId, booking.id)}
                     total={booking.totalAmount}
                     hasRoomRequest={booking.roomOption !== null}
+                    staysHref={staysHref}
                   />
                 )}
-                {canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
+                {webReservation && canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
                   <ReservationReleaseForm release={releaseReservation.bind(null, departureId, booking.id)} />
                 )}
                 <ReleaseRecord release={releaseByBooking.get(booking.id)} />
@@ -336,8 +343,12 @@ export default async function GuestReservations({
                       </label>
                       <label className="block">Verified amount (BDT)<Input name="paymentAmount" inputMode="decimal" /></label>
                       <label className="block">Verified transaction ID<Input name="paymentReference" maxLength={120} /></label>
-                      {booking.roomOption && booking.status === "PENDING" &&
-                        <label className="flex gap-2"><input type="checkbox" name="lodgingVerified" />I verified lodging is available for every stay.</label>}
+                      {booking.roomOption && booking.status === "PENDING" && (
+                        <div className="space-y-1">
+                          <a className="underline" href={staysHref}>Review scheduled stays</a>
+                          <label className="flex gap-2"><input type="checkbox" name="lodgingVerified" />I verified lodging is available for every stay.</label>
+                        </div>
+                      )}
                       <label className="block">Refund reference (for returned transfers)<Input name="refundReference" maxLength={120} /></label>
                     </ActionForm>}
                   </div>

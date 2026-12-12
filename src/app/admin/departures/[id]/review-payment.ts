@@ -75,6 +75,9 @@ export async function reviewPayment(
       });
     }
     revalidatePath(`/admin/departures/${departureId}`);
+    revalidatePath(`/admin/bookings/${bookingId}`);
+    revalidatePath("/admin/bookings");
+    revalidatePath("/admin");
     revalidatePath("/account/bookings");
     return result;
   } catch (error) {

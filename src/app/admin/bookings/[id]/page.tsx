@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireAdminPage } from "@/lib/admin-auth";
+import { adminPageNumber } from "@/lib/admin-bookings";
+import { lodgingHoldSchemaAvailable } from "@/lib/room-inventory";
+import { isDatabaseId } from "@/lib/tour-editor";
+import { db } from "@/prisma/db";
+import { adminDate, bookingListHref, bookingSearch, queueFilter, queueHref } from "../../booking-navigation";
+import GuestReservations from "../../departures/[id]/guest-reservations";
+
+export default async function AdminBooking({ params, searchParams }: PageProps<"/admin/bookings/[id]">) {
+  await requireAdminPage();
+  const id = Number((await params).id);
+  if (!isDatabaseId(id)) notFound();
+  const booking = await db.orm.public.Booking.where({ id }).select("bookingNumber", "departureId")
+    .include("departure", (departure) => departure.select("departureDate").include("tour", (tour) => tour.select("title")))
+    .first();
+  if (!booking?.departure) notFound();
+
+  const query = await searchParams;
+  const page = adminPageNumber(query.page);
+  const fromQueue = query.from === "queue";
+  const back = fromQueue ? queueHref(queueFilter(query.filter), page) :
+    bookingListHref({ search: bookingSearch(query.q), pending: query.status === "pending", page });
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+      <Link className="text-sm font-medium underline underline-offset-4" href={back}>{fromQueue ? "Back to queue" : "Back to bookings"}</Link>
+      <h1 className="mt-4 text-2xl font-semibold">{booking.bookingNumber}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {booking.departure.tour?.title} · {adminDate.format(booking.departure.departureDate.epochMilliseconds)} (Bangladesh time)
+      </p>
+      <GuestReservations bookingId={id} departureId={booking.departureId} lodgingAvailable={await lodgingHoldSchemaAvailable()} />
+    </main>
+  );
+}

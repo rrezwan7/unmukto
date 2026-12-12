@@ -1,0 +1,125 @@
+import "server-only";
+import { db } from "@/prisma/db";
+
+export const adminPageSize = 20;
+
+const bookingColumns = {
+  id: "pg/int4@1",
+  reference: "pg/text@1",
+  tour: "pg/text@1",
+  departure: "pg/timestamptz-date@1",
+} as const;
+
+const workColumns = {
+  ...bookingColumns,
+  reason: "pg/text@1",
+  amount: "pg/text@1",
+  method: "pg/text@1",
+  waitingSince: "pg/timestamptz-date@1",
+  activeHold: { codecId: "pg/timestamptz-date@1", nullable: true },
+} as const;
+
+export function adminPageNumber(value: string | string[] | undefined) {
+  const page = typeof value === "string" ? Number(value) : 1;
+  return Number.isInteger(page) && page >= 1 && page <= 1_000_000 ? page : 1;
+}
+
+export async function adminBookingList(search: string, pendingOnly: boolean, page: number, paymentReview: boolean) {
+  return db.runtime().query(db.raw.sql`
+    SELECT b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure,
+           coalesce(b."guestContactName", u.name, '') AS customer,
+           b."totalAmount"::text AS total,
+           CASE WHEN b.status = 'PENDING' AND b."holdExpiresAt" <= statement_timestamp()
+                THEN 'Expired' ELSE initcap(b.status::text) END AS status,
+           payment.pending AS "paymentPending"
+    FROM "Booking" b
+    JOIN "Departure" d ON d.id = b."departureId"
+    JOIN "Tour" t ON t.id = d."tourId"
+    LEFT JOIN "User" u ON u.id = b."customerId"
+    CROSS JOIN LATERAL (
+      SELECT ${paymentReview}::boolean AND b."reservationKey" IS NOT NULL AND EXISTS (
+        SELECT 1 FROM "Payment" p WHERE p."bookingId" = b.id AND p.status = 'PENDING'
+      ) AS pending
+    ) payment
+    WHERE position(lower(${search}::text) in lower(concat_ws(' ', b."bookingNumber", b."guestContactName",
+      b."guestContactEmail", b."guestContactPhone", u.name, u.email, u.phone, t.title,
+      to_char(d."departureDate" AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD')))) > 0
+      AND (NOT ${pendingOnly}::boolean OR (
+        b.status = 'PENDING' AND (b."holdExpiresAt" IS NULL OR b."holdExpiresAt" > statement_timestamp() OR payment.pending)
+      ))
+    ORDER BY b.id DESC
+    LIMIT ${adminPageSize + 1}::int OFFSET ${(page - 1) * adminPageSize}::int
+  `.returnsRow({
+    ...bookingColumns, customer: "pg/text@1", total: "pg/text@1", status: "pg/text@1", paymentPending: "pg/bool@1",
+  }).build());
+}
+
+export async function adminBookingQueue(filter: string, page: number, paymentReview: boolean) {
+  const offset = (page - 1) * adminPageSize;
+  // Before the payment migration, zero-fare holds still use staff confirmation.
+  if (!paymentReview) {
+    return db.runtime().query(db.raw.sql`
+      SELECT b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure,
+             'Free booking awaiting confirmation'::text AS reason, ''::text AS amount, ''::text AS method,
+             b."createdAt" AS "waitingSince", b."holdExpiresAt" AS "activeHold"
+      FROM "Booking" b
+      JOIN "Departure" d ON d.id = b."departureId"
+      JOIN "Tour" t ON t.id = d."tourId"
+      WHERE ${filter}::text = 'all' AND b."reservationKey" IS NOT NULL AND b."customerId" IS NULL
+        AND b.status = 'PENDING' AND b."totalAmount" = 0
+        AND b."holdExpiresAt" > statement_timestamp() AND d."departureDate" > statement_timestamp()
+      ORDER BY (d."departureDate" <= statement_timestamp() + interval '48 hours') DESC,
+        CASE WHEN d."departureDate" <= statement_timestamp() + interval '48 hours' THEN d."departureDate" END,
+        b."createdAt", b.id
+      LIMIT ${adminPageSize + 1}::int OFFSET ${offset}::int
+    `.returnsRow(workColumns).build());
+  }
+
+  return db.runtime().query(db.raw.sql`
+    WITH work AS (
+      SELECT b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure,
+        CASE
+          WHEN p.id IS NOT NULL AND b.status = 'CONFIRMED' THEN 'Balance submitted'
+          WHEN p.id IS NOT NULL AND b."holdExpiresAt" <= statement_timestamp() THEN 'Hold expired · payment submitted'
+          WHEN p.id IS NOT NULL AND p.amount >= b."totalAmount" THEN 'Full payment submitted'
+          WHEN p.id IS NOT NULL THEN 'Deposit submitted'
+          WHEN terms."cancelledAt" IS NOT NULL AND b.status = 'CANCELLED' THEN 'Refund due'
+          ELSE 'Free booking awaiting confirmation'
+        END AS reason,
+        coalesce(p.amount::text, terms."refundAmount"::text, '') AS amount,
+        coalesce(p.method::text, '') AS method,
+        coalesce(p."createdAt", terms."cancelledAt", b."createdAt") AS "waitingSince",
+        CASE WHEN b.status = 'PENDING' AND b."holdExpiresAt" > statement_timestamp()
+             THEN b."holdExpiresAt" END AS "activeHold",
+        CASE WHEN p.id IS NOT NULL THEN 'payments' WHEN b.status = 'CANCELLED' THEN 'refunds' ELSE 'confirmations' END AS kind
+      FROM "Booking" b
+      JOIN "Departure" d ON d.id = b."departureId"
+      JOIN "Tour" t ON t.id = d."tourId"
+      LEFT JOIN "BookingPaymentTerms" terms ON terms."bookingId" = b.id
+      LEFT JOIN LATERAL (
+        SELECT id, method, amount, "createdAt" FROM "Payment"
+        WHERE "bookingId" = b.id AND status = 'PENDING' AND terms."bookingId" IS NOT NULL
+          AND b.status IN ('PENDING', 'CONFIRMED')
+        ORDER BY "createdAt", id LIMIT 1
+      ) p ON true
+      WHERE b."reservationKey" IS NOT NULL AND b."customerId" IS NULL AND (
+        p.id IS NOT NULL OR
+        (b.status = 'CANCELLED' AND terms."cancelledAt" IS NOT NULL AND terms."refundAmount" > 0 AND terms."refundedAt" IS NULL) OR
+        (b.status = 'PENDING' AND b."totalAmount" = 0 AND b."holdExpiresAt" > statement_timestamp()
+         AND d."departureDate" > statement_timestamp())
+      )
+    )
+    SELECT id, reference, tour, departure, reason, amount, method, "waitingSince", "activeHold" FROM work
+    WHERE ${filter}::text = 'all' OR kind = ${filter}::text
+    ORDER BY
+      CASE WHEN kind = 'payments' AND "activeHold" IS NOT NULL AND departure > statement_timestamp() THEN 0
+           WHEN kind <> 'refunds' AND departure > statement_timestamp()
+             AND departure <= statement_timestamp() + interval '48 hours' THEN 1
+           ELSE 2 END,
+      CASE WHEN kind = 'payments' AND departure > statement_timestamp() THEN "activeHold" END NULLS LAST,
+      CASE WHEN kind <> 'refunds' AND departure > statement_timestamp()
+        AND departure <= statement_timestamp() + interval '48 hours' THEN departure END NULLS LAST,
+      "waitingSince", id
+    LIMIT ${adminPageSize + 1}::int OFFSET ${offset}::int
+  `.returnsRow(workColumns).build());
+}

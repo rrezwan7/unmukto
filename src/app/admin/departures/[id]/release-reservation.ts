@@ -22,6 +22,11 @@ export async function releaseReservation(
   const result = await releaseUnpaidReservation({
     departureId, bookingId, adminGithubId: session.adminGithubId, reason: form.get("reason"),
   });
-  if ("released" in result) revalidatePath(`/admin/departures/${departureId}`);
+  if ("released" in result) {
+    revalidatePath(`/admin/departures/${departureId}`);
+    revalidatePath(`/admin/bookings/${bookingId}`);
+    revalidatePath("/admin/bookings");
+    revalidatePath("/admin");
+  }
   return result;
 }

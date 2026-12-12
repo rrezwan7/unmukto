@@ -297,6 +297,24 @@ departure allocation/availability and passenger seat assignment before this sess
   the amount and refund reference. Pending transfers require staff review
   before self-service cancellation. There is no gateway or automatic transfer.
 
+## Admin dashboard
+
+- GitHub sign-in opens **Dashboard**. **Needs attention** shows submitted
+  payments, refunds due, and active zero-fare holds awaiting confirmation.
+  Live payment holds appear by deadline. Imminent departures get priority
+  among the remaining reviews, and outstanding work remains visible by age.
+- **Bookings** searches all departures by reference, customer details,
+  tour title, or departure date (`YYYY-MM-DD`). **Pending** includes open
+  holds and expired reservations with a payment still to review. The
+  focused booking page reuses the existing review forms and returns to
+  the originating filter, search, and page.
+- **Setup** groups the existing tour, departure, fleet, accommodation, and
+  booking settings screens. These routes keep their existing URLs.
+- Phase 1 adds no migration. On migration 8 the dashboard lists eligible
+  free bookings and explains that payment and refund review requires the
+  payment migration. The upcoming departures view and departure tabs are
+  planned for phase 2.
+
 ## Stack and database
 
 Next.js 16.3.8, React 19.2.8, TypeScript 5, Tailwind CSS 4, shadcn/Base UI,
@@ -421,6 +439,10 @@ instructions.
   rejection of a mismatched verification amount, a bank transfer for the
   balance, and cancellation using the refund rate captured at checkout.
   Staff recorded the completed refund and cancellation released the room.
+- Chrome on a mobile viewport verified the dashboard, queue order, direct
+  review of a booking beyond the departure's first page, payment and refund
+  updates, return filters, and booking search. A separate migration 8
+  database verified limited dashboard access and the payment notice.
 - Disposable PostgreSQL verified migration 9, audit idempotency, payment and
   assignment guards, and the race between release and staff confirmation.
   Chrome verified releasing a hold and reusing the seat with Google OAuth

@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: {
       ) : (
         <form className="mt-6" action={async () => {
           "use server";
-          await signIn("github", { redirectTo: "/admin/tours" });
+          await signIn("github", { redirectTo: "/admin" });
         }}>
           <button className="rounded-md bg-primary px-5 py-3 text-primary-foreground" type="submit">
             Sign in with GitHub
