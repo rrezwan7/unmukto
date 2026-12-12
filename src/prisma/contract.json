@@ -24,6 +24,10 @@
       "model": "Booking",
       "namespace": "public"
     },
+    "BookingPaymentTerms": {
+      "model": "BookingPaymentTerms",
+      "namespace": "public"
+    },
     "BookingRoomHold": {
       "model": "BookingRoomHold",
       "namespace": "public"
@@ -114,6 +118,10 @@
     },
     "Tour": {
       "model": "Tour",
+      "namespace": "public"
+    },
+    "TourPaymentPolicy": {
+      "model": "TourPaymentPolicy",
       "namespace": "public"
     },
     "User": {
@@ -1010,6 +1018,22 @@
                   "namespace": "public"
                 }
               },
+              "paymentTerms": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingPaymentTerms",
+                  "namespace": "public"
+                }
+              },
               "payments": {
                 "cardinality": "1:N",
                 "on": {
@@ -1153,6 +1177,164 @@
               },
               "namespaceId": "public",
               "table": "Booking"
+            }
+          },
+          "BookingPaymentTerms": {
+            "fields": {
+              "bankTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bkash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "minimumDeposit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nagad": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundAmount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundReference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundedByGithubId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rocket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bankTransfer": {
+                  "column": "bankTransfer"
+                },
+                "bkash": {
+                  "column": "bkash"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "cancellationDays": {
+                  "column": "cancellationDays"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "minimumDeposit": {
+                  "column": "minimumDeposit"
+                },
+                "nagad": {
+                  "column": "nagad"
+                },
+                "refundAmount": {
+                  "column": "refundAmount"
+                },
+                "refundPercent": {
+                  "column": "refundPercent"
+                },
+                "refundReference": {
+                  "column": "refundReference"
+                },
+                "refundedAt": {
+                  "column": "refundedAt"
+                },
+                "refundedByGithubId": {
+                  "column": "refundedByGithubId"
+                },
+                "rocket": {
+                  "column": "rocket"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingPaymentTerms"
             }
           },
           "BookingRoomHold": {
@@ -3924,6 +4106,22 @@
                   "model": "Itinerary",
                   "namespace": "public"
                 }
+              },
+              "paymentPolicy": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "TourPaymentPolicy",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -3955,6 +4153,114 @@
               },
               "namespaceId": "public",
               "table": "Tour"
+            }
+          },
+          "TourPaymentPolicy": {
+            "fields": {
+              "bankTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bkash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minimumDeposit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nagad": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rocket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bankTransfer": {
+                  "column": "bankTransfer"
+                },
+                "bkash": {
+                  "column": "bkash"
+                },
+                "cancellationDays": {
+                  "column": "cancellationDays"
+                },
+                "minimumDeposit": {
+                  "column": "minimumDeposit"
+                },
+                "nagad": {
+                  "column": "nagad"
+                },
+                "refundPercent": {
+                  "column": "refundPercent"
+                },
+                "rocket": {
+                  "column": "rocket"
+                },
+                "tourId": {
+                  "column": "tourId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TourPaymentPolicy"
             }
           },
           "User": {
@@ -4927,6 +5233,101 @@
                   ]
                 }
               ]
+            },
+            "BookingPaymentTerms": {
+              "columns": {
+                "bankTransfer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bkash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "cancellationDays": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "minimumDeposit": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nagad": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundAmount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true
+                },
+                "refundPercent": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "refundReference": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "refundedByGithubId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "rocket": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingPaymentTerms"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "bookingId"
+                ]
+              },
+              "uniques": []
             },
             "BookingRoomHold": {
               "checks": [
@@ -7152,6 +7553,88 @@
                 }
               ]
             },
+            "TourPaymentPolicy": {
+              "columns": {
+                "bankTransfer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bkash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "cancellationDays": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 7
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "minimumDeposit": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 500
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nagad": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundPercent": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 100
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "rocket": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "tourId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tourId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TourPaymentPolicy"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tour"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "tourId"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "checks": [
                 {
@@ -7435,7 +7918,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d63a13a97806a73b0d952fc1812e338017cfb9d9972199ea665cedd6980b2698"
+    "storageHash": "92330f6d83587d96ef359d39acf771dcbd2608126229992ad4bded864c2fa0e6"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

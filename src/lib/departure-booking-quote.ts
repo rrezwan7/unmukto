@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { db } from "@/prisma/db";
 import { calculateBookingQuote, type PassengerCounts } from "@/lib/booking-quote";
 import { committedSeatCounts, transportSeatCapacity, type BookingTransaction } from "@/lib/reservation-inventory";
+import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
+import { takaMinor } from "@/lib/tour-payment-rules";
 
 export function bookingIdIsValid(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2_147_483_647;
@@ -47,10 +49,19 @@ export async function getDepartureBookingQuote(
     return { error: "এই যাত্রায় আপনার দলের জন্য যথেষ্ট আসন খালি নেই।", status: 409 } as const;
   }
 
+  const paymentsAvailable = await tourPaymentsAvailable(tx);
+  if (paymentsAvailable && tx) {
+    await tx.query(db.raw.sql`
+      SELECT id FROM "Tour" WHERE id = ${tour.id}::int FOR SHARE
+    `.returnsRow({ id: "pg/int4@1" }).build());
+  }
+  const policy = paymentsAvailable ? await orm.TourPaymentPolicy.where({ tourId: tour.id }).first() : null;
+  const manualPaymentSetupRequired = paymentsAvailable && !policy && (takaMinor(quote.total) ?? BigInt(0)) > BigInt(0);
   const quoteVersion = createHash("sha256").update(JSON.stringify([
     departureId, roomOptionId, counts.adults, counts.children, counts.infants,
     pricing.adultFare, pricing.childFare, pricing.childFeeEnabled, room.surcharge, quote.total,
+    ...(policy ? [policy] : []),
   ])).digest("hex");
 
-  return { quote, quoteVersion, pricing, roomType: room.roomType };
+  return { quote, quoteVersion, pricing, roomType: room.roomType, policy, manualPaymentSetupRequired };
 }

@@ -5,6 +5,7 @@ import { getTourItinerary, isDatabaseId } from "@/lib/tour-editor";
 import { db } from "@/prisma/db";
 import ItineraryEditor from "./itinerary-editor";
 import TourDetailsForm from "./tour-details-form";
+import { PaymentPolicy } from "./payment-policy";
 
 export default async function EditTourPage({ params }: PageProps<"/admin/tours/[id]">) {
   await requireAdminPage();
@@ -22,6 +23,7 @@ export default async function EditTourPage({ params }: PageProps<"/admin/tours/[
         <h1 className="mt-3 text-2xl font-semibold">Edit Tour</h1>
       </div>
       <TourDetailsForm initialTour={tour} />
+      <PaymentPolicy tourId={tour.id} />
       <ItineraryEditor tourId={tour.id} initialItinerary={itinerary} />
     </main>
   );

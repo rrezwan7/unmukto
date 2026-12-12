@@ -23,6 +23,7 @@ export function ReservationForm({
   quoteVersion,
   counts,
   lodgingHoldsEnabled,
+  manualPayment,
   customer,
 }: {
   departureId: number;
@@ -30,6 +31,7 @@ export function ReservationForm({
   quoteVersion: string;
   counts: PassengerCounts;
   lodgingHoldsEnabled: boolean;
+  manualPayment: boolean;
   customer?: { name?: string | null; email?: string | null };
 }) {
   const reservationKey = useRef<string | null>(null);
@@ -56,7 +58,10 @@ export function ReservationForm({
               : "রুমের অনুরোধটি বুকিংয়ের সঙ্গে জমা হয়েছে। চূড়ান্ত বুকিংয়ের জন্য নিশ্চিতকরণ প্রয়োজন।"}</p>
           </>
         )}
-        {customer && <Link className="inline-block underline underline-offset-4" href="/account/bookings">আমার বুকিং দেখুন</Link>}
+        {customer && <Link className="inline-block underline underline-offset-4"
+          href={manualPayment ? `/account/bookings#${result.bookingNumber}` : "/account/bookings"}>
+          {manualPayment && !confirmed ? "পেমেন্টের ধাপে যান" : "আমার বুকিং দেখুন"}
+        </Link>}
       </div>
     );
   }
@@ -130,7 +135,7 @@ export function ReservationForm({
           </label>
         )))}
         <button type="submit" className="w-full rounded-lg bg-[#254f3e] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#193d32]">
-          {pending ? "আসন সংরক্ষণ হচ্ছে…" : "১৫ মিনিটের জন্য আসন ধরুন"}
+          {pending ? "আসন সংরক্ষণ হচ্ছে…" : manualPayment ? "বুক করুন ও পেমেন্টের ধাপে যান" : "১৫ মিনিটের জন্য আসন ধরুন"}
         </button>
       </fieldset>
       {result && "error" in result && <p role="alert" className="mt-2 text-red-800">{result.error}</p>}

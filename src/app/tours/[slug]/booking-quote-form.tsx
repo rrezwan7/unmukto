@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import type { BookingQuote, PassengerCounts } from "@/lib/booking-quote";
 import { ReservationForm } from "./reservation-form";
 
-type QuoteResponse = { quote: BookingQuote; quoteVersion: string; guestBookingEnabled: boolean; lodgingHoldsEnabled?: boolean } | { error: string };
+type QuoteResponse = { quote: BookingQuote; quoteVersion: string; guestBookingEnabled: boolean; lodgingHoldsEnabled?: boolean;
+  manualPaymentSetupRequired?: boolean;
+  paymentTerms?: { deposit: string; cancellationDays: number; refundPercent: number } } | { error: string };
 type SubmittedParty = PassengerCounts & { roomOptionId: number };
 
 const banglaNumber = new Intl.NumberFormat("bn-BD");
@@ -108,20 +110,28 @@ export function BookingQuoteForm({
               <div className="flex justify-between gap-2 border-t border-[#cad2c4] pt-1.5 font-bold"><dt>মোট ভাড়া</dt><dd>{money(quote.total)}</dd></div>
               <div className="flex justify-between gap-2"><dt>প্রয়োজনীয় আসন</dt><dd>{banglaNumber.format(quote.seatsRequired)}টি</dd></div>
             </dl>
-            {(customer || quoted.guestBookingEnabled) && (
+            {quoted.paymentTerms && (
+              <div className="mt-2 space-y-1 border-t border-[#cad2c4] pt-2">
+                <p>বুকিংয়ের ন্যূনতম জমা {money(quoted.paymentTerms.deposit)}। পুরো ভাড়াও পরিশোধ করতে পারবেন।</p>
+                <p>যাত্রার অন্তত {banglaNumber.format(quoted.paymentTerms.cancellationDays)} দিন আগে বাতিল করলে যাচাই করা পেমেন্টের {banglaNumber.format(quoted.paymentTerms.refundPercent)}% ফেরত দেওয়া হবে।</p>
+              </div>
+            )}
+            {quoted.manualPaymentSetupRequired && <p className="mt-2">এই ট্যুরের পেমেন্টের তথ্য এখনও প্রস্তুত হয়নি।</p>}
+            {!quoted.manualPaymentSetupRequired && (customer || quoted.guestBookingEnabled) && (
               <ReservationForm
                 departureId={departureId}
                 roomOptionId={quoted.party.roomOptionId}
                 quoteVersion={quoted.quoteVersion}
                 counts={quoted.party}
                 lodgingHoldsEnabled={quoted.lodgingHoldsEnabled ?? false}
+                manualPayment={Boolean(quoted.paymentTerms)}
                 customer={customer}
               />
             )}
-            {!customer && !quoted.guestBookingEnabled && (
+            {!quoted.manualPaymentSetupRequired && !customer && !quoted.guestBookingEnabled && (
               <p className="mt-2 text-[#526558]">এই মুহূর্তে অতিথি হিসেবে আসন সংরক্ষণ বন্ধ আছে।</p>
             )}
-            {!customer && signInHref && (
+            {!quoted.manualPaymentSetupRequired && !customer && signInHref && (
               <Link className="mt-2 inline-block font-semibold underline underline-offset-4" href={signInHref}>
                 আসন সংরক্ষণের জন্য সাইন ইন করুন
               </Link>

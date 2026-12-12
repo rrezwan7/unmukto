@@ -1,6 +1,7 @@
 import { bookingIdIsValid, getDepartureBookingQuote } from "@/lib/departure-booking-quote";
 import { checkoutLodgingSetting } from "@/lib/booking-room-holds";
 import { guestBookingIsEnabled } from "@/lib/booking-settings";
+import { depositRequired, takaString } from "@/lib/tour-payment-rules";
 
 function countIsValid(value: unknown): value is number {
   return value === 0 || bookingIdIsValid(value);
@@ -32,8 +33,16 @@ export async function POST(request: Request) {
     return Response.json({
       quote: result.quote,
       quoteVersion: result.quoteVersion,
-      guestBookingEnabled: await guestBookingIsEnabled(),
+      guestBookingEnabled: !result.policy && await guestBookingIsEnabled(),
       lodgingHoldsEnabled: lodging.enabled,
+      manualPaymentSetupRequired: result.manualPaymentSetupRequired,
+      ...(result.policy && {
+        paymentTerms: {
+          deposit: takaString(depositRequired(result.quote.total, result.policy.minimumDeposit)),
+          cancellationDays: result.policy.cancellationDays,
+          refundPercent: result.policy.refundPercent,
+        },
+      }),
     });
   } catch (error) {
     console.error("BOOKING QUOTE ERROR:", error);

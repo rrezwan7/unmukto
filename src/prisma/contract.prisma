@@ -99,6 +99,7 @@ model Tour {
 
   itineraries Itinerary[]
   departures  Departure[]
+  paymentPolicy TourPaymentPolicy?
 
   createdAt   TimestamptzString          @default(now())
   updatedAt   temporal.updatedAtString()
@@ -385,6 +386,7 @@ model Booking {
   departure    Departure @relation(fields: [departureId], references: [id])
   customer     User?     @relation("CustomerBookings", fields: [customerId], references: [id])
   accountBooking CustomerBooking?
+  paymentTerms BookingPaymentTerms?
   release      ReservationRelease?
   guide        User?     @relation("AssignedGuide", fields: [guideId], references: [id])
   roomOption   DepartureRoomOption? @relation(fields: [roomOptionId], references: [id])
@@ -528,6 +530,35 @@ model Payment {
 
   createdAt       TimestamptzString          @default(now())
   updatedAt       temporal.updatedAtString()
+}
+
+model TourPaymentPolicy {
+  tourId Int @id
+  minimumDeposit Int @default(500)
+  cancellationDays Int @default(7)
+  refundPercent Int @default(100)
+  bkash String?
+  rocket String?
+  nagad String?
+  bankTransfer String?
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model BookingPaymentTerms {
+  bookingId Int @id
+  minimumDeposit Int
+  cancellationDays Int
+  refundPercent Int
+  bkash String?
+  rocket String?
+  nagad String?
+  bankTransfer String?
+  cancelledAt DateTime?
+  refundAmount Decimal?
+  refundReference String?
+  refundedAt DateTime?
+  refundedByGithubId String?
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 enum BlogPostStatus {

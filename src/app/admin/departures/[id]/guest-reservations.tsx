@@ -8,6 +8,11 @@ import ManualConfirmationForm from "./manual-confirmation-form";
 import { reservationReleaseAvailable } from "@/lib/reservation-release";
 import { releaseReservation } from "./release-reservation";
 import ReservationReleaseForm from "./reservation-release-form";
+import { ActionForm } from "@/components/action-form";
+import { Input } from "@/components/ui/input";
+import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
+import { takaMinor } from "@/lib/tour-payment-rules";
+import { reviewPayment } from "./review-payment";
 
 const filters = [
   { value: "all", label: "All" },
@@ -194,10 +199,20 @@ export default async function GuestReservations({
   const pageNumber = typeof requestedPage === "string" ? Number(requestedPage) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 1_000_000
     ? pageNumber : 1;
-  const [{ bookings, hasNextPage }, canRelease] = await Promise.all([
+  const [{ bookings, hasNextPage }, canRelease, canReviewPayments] = await Promise.all([
     loadReservations(departureId, status, page),
     reservationReleaseAvailable(),
+    tourPaymentsAvailable(),
   ]);
+  const bookingIds = bookings.map(({ id }) => id);
+  const paymentTerms = canReviewPayments && bookingIds.length
+    ? await db.orm.public.BookingPaymentTerms.where((terms) => terms.bookingId.in(bookingIds)).all()
+    : [];
+  const termsById = new Map(paymentTerms.map((terms) => [terms.bookingId, terms]));
+  const paymentIds = paymentTerms.map(({ bookingId }) => bookingId);
+  const payments = paymentIds.length
+    ? await db.orm.public.Payment.where((payment) => payment.bookingId.in(paymentIds)).orderBy((payment) => payment.id.desc()).all()
+    : [];
   const cancelledIds = bookings.filter((booking) => booking.status === "CANCELLED").map((booking) => booking.id);
   const releases = canRelease && cancelledIds.length
     ? await db.orm.public.ReservationRelease.where((release) => release.bookingId.in(cancelledIds)).all()
@@ -235,11 +250,16 @@ export default async function GuestReservations({
         <p className="mt-4 text-sm text-muted-foreground">No reservations in this view.</p>
       ) : (
         <ul className="mt-4 divide-y">
-          {bookings.map((booking) => (
+          {bookings.map((booking) => {
+            const terms = termsById.get(booking.id);
+            const history = payments.filter((payment) => payment.bookingId === booking.id);
+            const pending = history.find((payment) => payment.status === "PENDING");
+            return (
             <li key={booking.id} className="py-3 text-sm">
               <details>
                 <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
                   {booking.bookingNumber} <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">{booking.reviewStatus}</span>
+                  {pending && <span className="ml-2 text-xs">Payment to review</span>}
                   {booking.progress && <AssignmentSummary progress={booking.progress} />}
                 </summary>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -284,17 +304,56 @@ export default async function GuestReservations({
                     </ul>
                   </div>
                 </div>
-                {booking.reviewStatus === "PENDING" && booking.holdExpiresAt && (
+                {booking.reviewStatus === "PENDING" && booking.holdExpiresAt && (!terms || takaMinor(booking.totalAmount) === BigInt(0)) && (
                   <ManualConfirmationForm
                     confirm={confirmGuestBooking.bind(null, departureId, booking.id)}
                     total={booking.totalAmount}
                     hasRoomRequest={booking.roomOption !== null}
                   />
                 )}
-                {canRelease && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
+                {canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
                   <ReservationReleaseForm release={releaseReservation.bind(null, departureId, booking.id)} />
                 )}
                 <ReleaseRecord release={releaseByBooking.get(booking.id)} />
+                {history.length > 0 && (
+                  <div className="mt-3 space-y-2 rounded-md border p-3">
+                    <h3 className="font-semibold">Payment history</h3>
+                    <ul className="space-y-1">
+                      {history.map((payment) => <li key={payment.id} className="break-all">
+                        {payment.method} · ৳{payment.amount} · {payment.referenceNumber} · {payment.status}
+                        {payment.notes && <p>{payment.notes}</p>}
+                      </li>)}
+                    </ul>
+                    {pending && <ActionForm key={pending.id} action={reviewPayment.bind(null, departureId, booking.id, pending.id)} submit="Record payment decision">
+                      <p>{booking.reviewStatus === "EXPIRED" ? "The hold expired. Approval rechecks availability." : "Match the amount and transaction ID against your merchant or bank record."}</p>
+                      <label className="block">Decision
+                        <select className="ml-2 rounded border p-1" name="decision" defaultValue="" required>
+                          <option value="" disabled>Select decision</option>
+                          <option value="approve">Verify payment</option>
+                          <option value="reject">Reject unmatched submission</option>
+                          <option value="returned">Record a full return already sent</option>
+                        </select>
+                      </label>
+                      <label className="block">Verified amount (BDT)<Input name="paymentAmount" inputMode="decimal" /></label>
+                      <label className="block">Verified transaction ID<Input name="paymentReference" maxLength={120} /></label>
+                      {booking.roomOption && booking.status === "PENDING" &&
+                        <label className="flex gap-2"><input type="checkbox" name="lodgingVerified" />I verified lodging is available for every stay.</label>}
+                      <label className="block">Refund reference (for returned transfers)<Input name="refundReference" maxLength={120} /></label>
+                    </ActionForm>}
+                  </div>
+                )}
+                {terms?.refundAmount && (takaMinor(terms.refundAmount) ?? BigInt(0)) > BigInt(0) && (
+                  <div className="mt-3 space-y-2 rounded-md border p-3">
+                    <h3 className="font-semibold">Cancellation refund · ৳{terms.refundAmount}</h3>
+                    {terms.refundedAt ? <p>Refund recorded · {terms.refundReference}</p> :
+                      <ActionForm action={reviewPayment.bind(null, departureId, booking.id, null)} submit="Record completed refund">
+                        <p>Return the refund through the original payment method, then record it here.</p>
+                        <input type="hidden" name="decision" value="refund" />
+                        <label className="block">Refunded amount (BDT)<Input name="refundAmount" inputMode="decimal" required /></label>
+                        <label className="block">Refund reference<Input name="refundReference" maxLength={120} required /></label>
+                      </ActionForm>}
+                  </div>
+                )}
                 {booking.progress && (
                   <div className="mt-4 space-y-3">
                     <RoomAssignmentsByStay progress={booking.progress.roomProgress} />
@@ -306,7 +365,8 @@ export default async function GuestReservations({
                 )}
               </details>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

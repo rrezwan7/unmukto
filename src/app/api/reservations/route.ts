@@ -125,6 +125,12 @@ export async function POST(request: Request) {
       if (quoteVersion !== result.quoteVersion) {
         return fail("ভাড়া পরিবর্তন হয়েছে। নতুন হিসাব দেখে আবার চেষ্টা করুন।", 409);
       }
+      if (result.manualPaymentSetupRequired) {
+        return fail("এই ট্যুরের পেমেন্টের তথ্য এখনও প্রস্তুত হয়নি।", 409);
+      }
+      if (result.policy && !customer) {
+        return fail("পেমেন্ট জমা দিতে সাইন ইন করুন।", 401);
+      }
 
       const lodging = await checkoutLodgingSetting(departureId, tx);
       if (typeof lodgingHoldsEnabled === "boolean" && lodging.enabled !== lodgingHoldsEnabled) {
@@ -179,6 +185,12 @@ export async function POST(request: Request) {
         await tx.orm.public.CustomerBooking.create({
           bookingId: booking.id,
           customerAccountId: customer.customerAccountId,
+        });
+      }
+      if (result.policy) {
+        const { minimumDeposit, cancellationDays, refundPercent, bkash, rocket, nagad, bankTransfer } = result.policy;
+        await tx.orm.public.BookingPaymentTerms.create({
+          bookingId: booking.id, minimumDeposit, cancellationDays, refundPercent, bkash, rocket, nagad, bankTransfer,
         });
       }
 

@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-11-22 (Asia/Dhaka)
+Last updated: 2026-12-12 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -274,6 +274,29 @@ departure allocation/availability and passenger seat assignment before this sess
   `/api/customer-auth/callback/google` as the redirect URI in Google Cloud.
   Localhost and Vercel each need their own registered callback origin.
 
+## Manual deposits, balances, and cancellations
+
+- **Admin → Tours → Edit Tour → Payments and cancellations** configures the
+  minimum deposit (at least ৳500, capped at the booking total), cancellation
+  cutoff in days, refund percentage, and instructions for bKash, Rocket,
+  Nagad, and bank transfer. The starting values are ৳500, 7 days, and a
+  100% refund before the cutoff. Saving requires at least one payment method.
+- On migration 11, paid tours require payment setup and a signed-in customer.
+  Checkout shows the deposit and refund terms and creates a temporary hold.
+  The customer can submit a deposit or the full fare with a transaction ID
+  from **My bookings**. A verified deposit confirms the booking and leaves
+  the balance due before departure. The customer can submit that balance
+  for staff to verify separately.
+- Staff match the amount and transaction ID in **Departures → Reservations**.
+  A submitted transfer does not extend the hold. Staff approval of an expired
+  initial hold rechecks seats and applicable room availability. Staff can
+  reject unmatched submissions or record a verified transfer already returned.
+- The deposit and cancellation terms are saved with the booking. Eligible
+  cancellations release capacity and calculate the refund on verified money
+  received. Staff send the refund through the original payment method and log
+  the amount and refund reference. Pending transfers require staff review
+  before self-service cancellation. There is no gateway or automatic transfer.
+
 ## Stack and database
 
 Next.js 16.3.8, React 19.2.8, TypeScript 5, Tailwind CSS 4, shadcn/Base UI,
@@ -299,6 +322,7 @@ Migration packages on disk:
 8. `20261122T1014_customer_accounts`
 9. `20261122T1047_reservation_releases`
 10. `20261122T1109_checkout_lodging_holds`
+11. `20261212T1500_manual_tour_payments`
 
 The stop-order column defaults to zero, so existing stops keep their previous
 ID-based order until staff save an itinerary. Migration 7 adds allotments and
@@ -309,7 +333,8 @@ verified that the marker and live schema match migration 7. Migration 8
 adds separate customer account and booking ownership tables. The owner approved
 applying it to the shared database, and Prisma advanced the shared database to
 migration 8. Migration 9 adds the release audit. Migration 10 adds opt-in settings
-and room holds. Both remain pending approval on the shared database. The existing
+and room holds. Migration 11 adds per-tour settings and booking-level payment
+terms. Migrations 9–11 remain pending approval on the shared database. The existing
 manual booking and room inventory workflows continue before the new migrations.
 Hold release and checkout lodging can be enabled with Google OAuth unconfigured.
 Use a disposable PostgreSQL instance for automated mutation and concurrency tests. See `docs/INVENTORY_MODEL.md` for isolated local runner
@@ -391,6 +416,11 @@ instructions.
   on a zero-fare test trip and GitHub sign-in to confirm the booking as staff.
   The bookings page showed the confirmed status. A read-only check of isolated
   PostgreSQL verified the customer ownership link and staff confirmation audit.
+- Isolated PostgreSQL passed migration 11 and schema verification. Chrome
+  verified tour policy setup, a late bKash deposit with room revalidation,
+  rejection of a mismatched verification amount, a bank transfer for the
+  balance, and cancellation using the refund rate captured at checkout.
+  Staff recorded the completed refund and cancellation released the room.
 - Disposable PostgreSQL verified migration 9, audit idempotency, payment and
   assignment guards, and the race between release and staff confirmation.
   Chrome verified releasing a hold and reusing the seat with Google OAuth
@@ -423,13 +453,13 @@ configure only an isolated localhost test server to run those checks.
 ### 2. Guest reservation review and approval
 
 - Manual verification is the current mode, as requested by the owner. For this
-  release, staff confirm after verifying the full quoted total and lodging for
-  every stay. Establish a deposit policy before supporting partial payment.
+  release, staff can confirm a configured paid tour after reviewing the
+  customer's submitted deposit and the lodging request. Older bookings
+  retain the full-payment confirmation flow.
 - Expiry is derived from `holdExpiresAt` and the record remains available for
   review. A replacement hold must check current capacity again.
 - Staff release of unpaid pending holds is implemented with an audit record.
-  A confirmed or paid reservation still requires a cancellation and refund
-  workflow once the payment policy is agreed.
+  Booking-level payment terms govern self-service cancellations and staff refunds.
 
 ### 3. Connect confirmed guests to bus and hotel assignment
 
@@ -469,9 +499,8 @@ configure only an isolated localhost test server to run those checks.
 
 ### 5. Complete checkout and verify a release
 
-- Decide deposit, payment verification, refund, and cancellation rules. Handle
-  late payments through review and capacity revalidation. Run a full booking
-  rehearsal with the operator before opening the live guest flow.
+- Rehearse a paid booking and refund with the operator in an isolated
+  environment before enabling paid checkout on the shared deployment.
 - After payment gateway integration, add an admin setting to select manual
   or automatic verification. Make both modes use the same confirmation
   rules for capacity, expiry, and payment deduplication.
