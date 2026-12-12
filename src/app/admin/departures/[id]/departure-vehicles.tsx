@@ -49,10 +49,13 @@ async function readResponse(response: Response) {
 export default function DepartureVehicles({
   departureId,
   bookingId,
+  mode,
 }: {
   departureId: number;
   bookingId?: number;
+  mode: "assignments" | "setup";
 }) {
+  const setup = mode === "setup";
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [allocations, setAllocations] = useState<Allocation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,17 +76,17 @@ export default function DepartureVehicles({
     async function load() {
       try {
         const [vehicleData, allocationData] = await Promise.all([
-          fetch("/api/vehicles", {
+          setup ? fetch("/api/vehicles", {
             signal: controller.signal,
             cache: "no-store",
-          }).then(readResponse),
+          }).then(readResponse) : null,
           fetch(`/api/departures/${departureId}/vehicles`, {
             signal: controller.signal,
             cache: "no-store",
           }).then(readResponse),
         ]);
 
-        setVehicles(vehicleData.vehicles);
+        if (vehicleData) setVehicles(vehicleData.vehicles);
         setAllocations(allocationData.vehicles);
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -100,7 +103,7 @@ export default function DepartureVehicles({
 
     void load();
     return () => controller.abort();
-  }, [departureId]);
+  }, [departureId, setup]);
 
   function clearFeedback() {
     setMessage("");
@@ -191,16 +194,16 @@ export default function DepartureVehicles({
     <Card className="mt-6">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>Departure Vehicles</CardTitle>
-          <Link
+          <CardTitle>{setup ? "Departure vehicles" : "Bus seat assignments"}</CardTitle>
+          {setup && <Link
             href="/admin/vehicles"
             className="text-sm underline underline-offset-4"
           >
             Manage vehicles
-          </Link>
+          </Link>}
         </div>
         <CardDescription>
-          Assign vehicles and manage their display settings and passenger seats.
+          {setup ? "Allocate vehicles and manage how they appear to customers." : "Assign seats on the vehicles allocated to this departure."}
         </CardDescription>
       </CardHeader>
 
@@ -215,7 +218,7 @@ export default function DepartureVehicles({
           </p>
         ) : (
           <>
-            {eligibleVehicles.length === 0 ? (
+            {setup && (eligibleVehicles.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Add an active vehicle and assign its seat layout first.
               </p>
@@ -317,7 +320,7 @@ export default function DepartureVehicles({
                   </div>
                 </fieldset>
               </form>
-            )}
+            ))}
 
             {message && (
               <p role="status" className="mt-4 text-sm text-green-700">
@@ -335,7 +338,9 @@ export default function DepartureVehicles({
 
               {allocations.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No vehicles assigned to this departure.
+                  No vehicles assigned to this departure.{!setup && <>{" "}
+                    <Link className="underline" href={`/admin/departures/${departureId}?tab=setup#departure-vehicles`}>Set up vehicles</Link>.
+                  </>}
                 </p>
               ) : (
                 allocations.map((allocation) => (
@@ -366,7 +371,7 @@ export default function DepartureVehicles({
                         </Link>
                       )}
 
-                      <div className="mt-3">
+                      {setup ? <div className="mt-3">
                         <Button
                           variant="outline"
                           type="button"
@@ -375,13 +380,11 @@ export default function DepartureVehicles({
                         >
                           Remove vehicle from departure
                         </Button>
-                      </div>
-
-                      <SeatAssignmentPanel
+                      </div> : <SeatAssignmentPanel
                         departureId={departureId}
                         vehicleId={allocation.vehicleId}
                         bookingId={bookingId}
-                      />
+                      />}
                     </CardContent>
                   </Card>
                 ))

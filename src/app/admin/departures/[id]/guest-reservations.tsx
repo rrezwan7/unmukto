@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Temporal } from "temporal-polyfill";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/prisma/db";
 import { localDepartureDay } from "@/lib/departure-schedule";
 import { passengerNeedsSeat } from "@/lib/reservation-inventory";
@@ -18,6 +19,7 @@ const filters = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
   { value: "confirmed", label: "Confirmed" },
+  { value: "balances", label: "Balances due" },
   { value: "expired", label: "Expired" },
   { value: "cancelled", label: "Cancelled" },
 ] as const;
@@ -34,19 +36,21 @@ const passengerLabels = { ADULT: "Adult", CHILD: "Child", INFANT: "Infant" };
 async function loadReservations(departureId: number, filter: string, page: number, bookingId?: number) {
   const now = Temporal.Now.instant();
   const departureBookings = db.orm.public.Booking.where({ departureId });
-  let query = bookingId ? departureBookings.where({ id: bookingId }) :
-    departureBookings.where((booking) => booking.customerId.isNull())
-      .where((booking) => booking.reservationKey.isNotNull());
+  let query = bookingId ? departureBookings.where({ id: bookingId }) : departureBookings;
 
   switch (filter) {
     case "pending":
-      query = query.where({ status: "PENDING" }).where((booking) => booking.holdExpiresAt.gt(now));
+      query = query.where({ status: "PENDING" })
+        .where((booking) => or(booking.holdExpiresAt.isNull(), booking.holdExpiresAt.gt(now)));
       break;
     case "expired":
       query = query.where({ status: "PENDING" }).where((booking) => booking.holdExpiresAt.lte(now));
       break;
     case "confirmed":
       query = query.where({ status: "CONFIRMED" });
+      break;
+    case "balances":
+      query = query.where({ status: "CONFIRMED" }).where((booking) => booking.dueAmount.gt("0"));
       break;
     case "cancelled":
       query = query.where({ status: "CANCELLED" });
@@ -55,7 +59,7 @@ async function loadReservations(departureId: number, filter: string, page: numbe
 
   const bookings = await query
     .select("id", "bookingNumber", "status", "guestContactName", "guestContactPhone",
-      "guestContactEmail", "totalAmount", "paidAmount", "holdExpiresAt", "confirmedAt", "confirmedByGithubId",
+      "guestContactEmail", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "confirmedAt", "confirmedByGithubId",
       "childFeeEnabledAtBooking", "roomOptionId", "reservationKey", "customerId")
     .include("customer", (customer) => customer.select("name", "phone", "email"))
     .include("roomOption", (room) => room.select("roomType"))
@@ -228,10 +232,10 @@ export default async function GuestReservations({
     : [];
   const bookingsWithHeldRooms = new Set(heldRooms.map((hold) => hold.bookingId));
   const href = (filter: typeof status, pageNumber = 1) =>
-    `/admin/departures/${departureId}?guestStatus=${filter}&guestPage=${pageNumber}#guest-reservations`;
+    `/admin/departures/${departureId}?tab=bookings&guestStatus=${filter}&guestPage=${pageNumber}#guest-reservations`;
   const assignmentHref = (bookingId: number, section: string) =>
-    `/admin/departures/${departureId}?guestStatus=${status}&guestPage=${page}&assignmentBooking=${bookingId}#${section}`;
-  const staysHref = bookingId ? `/admin/departures/${departureId}#departure-hotel-stays` : "#departure-hotel-stays";
+    `/admin/departures/${departureId}?tab=assignments&guestStatus=${status}&guestPage=${page}&assignmentBooking=${bookingId}#${section}`;
+  const staysHref = `/admin/departures/${departureId}?tab=assignments&guestStatus=${status}&guestPage=${page}#departure-hotel-stays`;
 
   return (
     <section id="guest-reservations" className="my-6 scroll-mt-4 rounded-lg border p-6" aria-labelledby="guest-reservations-heading">
@@ -284,6 +288,7 @@ export default async function GuestReservations({
                     <div>
                       <dt className="text-muted-foreground">Quoted total / paid</dt>
                       <dd>৳{booking.totalAmount} / ৳{booking.paidAmount}</dd>
+                      {(takaMinor(booking.dueAmount) ?? BigInt(0)) > BigInt(0) && <dd>Balance due ৳{booking.dueAmount}</dd>}
                     </div>
                     {(booking.reviewStatus === "PENDING" || booking.reviewStatus === "EXPIRED") && booking.holdExpiresAt && (
                       <div>

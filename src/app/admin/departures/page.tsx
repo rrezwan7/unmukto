@@ -54,7 +54,7 @@ export default async function DeparturesPage() {
                             return (
                                 <tr key={departure.id} className="border-b hover:bg-muted/50">
                                     <td className="px-4 py-3">
-                                        <Link href={`/admin/departures/${departure.id}`} className="font-medium hover:underline">
+                                        <Link href={`/admin/departures/${departure.id}?tab=setup`} className="font-medium hover:underline">
                                             {tourMap.get(departure.tourId) ?? "Unknown Tour"}
                                         </Link>
                                     </td>

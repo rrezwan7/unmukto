@@ -31,10 +31,13 @@ async function readResponse(response: Response) {
 export default function DepartureHotelStays({
   departureId,
   bookingId,
+  mode,
 }: {
   departureId: number;
   bookingId?: number;
+  mode: "assignments" | "setup";
 }) {
+  const setup = mode === "setup";
   const router = useRouter();
   const [hotels, setHotels] = useState<StayHotel[]>([]);
   const [stays, setStays] = useState<Stay[]>([]);
@@ -57,10 +60,10 @@ export default function DepartureHotelStays({
     async function load() {
       try {
         const [hotelData, stayData] = await Promise.all([
-          fetch("/api/hotels", {
+          setup ? fetch("/api/hotels", {
             signal: controller.signal,
             cache: "no-store",
-          }).then(readResponse),
+          }).then(readResponse) : null,
           fetch(`/api/departures/${departureId}/hotel-stays`, {
             signal: controller.signal,
             cache: "no-store",
@@ -68,7 +71,7 @@ export default function DepartureHotelStays({
         ]);
 
         if (controller.signal.aborted) return;
-        setHotels(hotelData.hotels);
+        if (hotelData) setHotels(hotelData.hotels);
         setStays(stayData.stays);
         setStops(stayData.stops);
         setLoadError("");
@@ -84,7 +87,7 @@ export default function DepartureHotelStays({
 
     void load();
     return () => controller.abort();
-  }, [departureId, revision]);
+  }, [departureId, revision, setup]);
 
   function clearStayFeedback() {
     setStayError("");
@@ -146,11 +149,11 @@ export default function DepartureHotelStays({
   return (
     <div className="mt-6 space-y-6">
       {loadError && <p role="alert" className="text-sm text-destructive">{loadError} Reload to refresh the stay list.</p>}
-      <Card>
+      {setup && <Card>
         <CardHeader>
           <CardTitle>Hotels & Accommodations</CardTitle>
           <CardDescription>
-            Schedule partner hotel stays for this departure and assign passenger rooms.
+            Schedule partner hotel stays for this departure.
           </CardDescription>
         </CardHeader>
 
@@ -158,13 +161,13 @@ export default function DepartureHotelStays({
           <HotelStayForm departureId={departureId} hotels={hotels} stops={stops}
             onSaved={() => staySaved("Hotel stay scheduled.")} />
         </CardContent>
-      </Card>
+      </Card>}
 
       <Card>
         <CardHeader>
           <CardTitle>Scheduled Stays ({stays.length})</CardTitle>
           <CardDescription>
-            Stays scheduled for this departure. Manage passenger room assignments for each stay below.
+            {setup ? "Edit scheduled stays and set room allotments." : "Open a scheduled stay to assign rooms to passengers."}
           </CardDescription>
         </CardHeader>
 
@@ -173,7 +176,9 @@ export default function DepartureHotelStays({
           {stayError && <p role="alert" className="mb-4 text-sm text-destructive">{stayError}</p>}
           {stays.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No hotel stays scheduled for this departure yet. Add a hotel stay above.
+              No hotel stays scheduled for this departure yet.{" "}
+              {setup ? "Add a hotel stay above." : <Link className="underline"
+                href={`/admin/departures/${departureId}?tab=setup#departure-hotel-stays`}>Schedule a hotel stay</Link>}
             </p>
           ) : (
             <div className="space-y-4">
@@ -213,13 +218,13 @@ export default function DepartureHotelStays({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline" size="sm" disabled={editingStayId !== null || removingStayId !== null}
+                        {setup && <Button variant="outline" size="sm" disabled={editingStayId !== null || removingStayId !== null}
                           onClick={() => {
                             clearStayFeedback();
                             setEditingStayId(stay.id);
                           }}>
                           Edit Stay
-                        </Button>
+                        </Button>}
                         <Button
                           variant={isExpanded ? "default" : "outline"}
                           size="sm"
@@ -227,12 +232,11 @@ export default function DepartureHotelStays({
                             setExpandedStayId(isExpanded ? null : stay.id)
                           }
                         >
-                          {isExpanded
-                            ? "Close Room Assignment"
-                            : "Manage Room Assignment"}
+                          {setup ? (isExpanded ? "Close room allotments" : "Manage room allotments") :
+                            (isExpanded ? "Close Room Assignment" : "Manage Room Assignment")}
                         </Button>
 
-                        <Button
+                        {setup && <Button
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:bg-destructive/10"
@@ -240,7 +244,7 @@ export default function DepartureHotelStays({
                           onClick={() => void handleDeleteStay(stay.id)}
                         >
                           Remove Stay
-                        </Button>
+                        </Button>}
                       </div>
                     </div>
 
@@ -261,6 +265,7 @@ export default function DepartureHotelStays({
                         stayId={stay.id}
                         hotelId={stay.hotelId}
                         bookingId={bookingId}
+                        mode={mode}
                         onAssignmentChange={refreshStays}
                       />
                     )}

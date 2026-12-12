@@ -62,12 +62,14 @@ export default function StayRoomAssignmentPanel({
   stayId,
   hotelId,
   bookingId,
+  mode,
   onAssignmentChange,
 }: {
   departureId: number;
   stayId: number;
   hotelId: number;
   bookingId?: number;
+  mode: "assignments" | "setup";
   onAssignmentChange?: () => void;
 }) {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -247,7 +249,7 @@ export default function StayRoomAssignmentPanel({
         )}
       </div>
 
-      {rooms.length > 0 && (
+      {mode === "setup" && rooms.length > 0 && (
         <RoomAllotmentForm departureId={departureId} stayId={stayId} rooms={rooms}
           onSaved={() => {
             clearFeedback();
@@ -256,7 +258,7 @@ export default function StayRoomAssignmentPanel({
       )}
 
       {/* Passenger Assignment Table */}
-      <div>
+      {mode === "assignments" && <div>
         <h4 className="mb-2 text-sm font-semibold">
           Passengers ({visiblePassengers.length})
         </h4>
@@ -381,7 +383,7 @@ export default function StayRoomAssignmentPanel({
             </TableBody>
           </Table>
         )}
-      </div>
+      </div>}
 
       {message && (
         <p role="status" className="text-sm font-medium text-green-700">

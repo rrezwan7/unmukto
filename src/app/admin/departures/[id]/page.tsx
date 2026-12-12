@@ -1,122 +1,122 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/admin-auth";
+import { isDatabaseId } from "@/lib/tour-editor";
+import { departureHasHistory } from "@/lib/departure-editor";
+import { scheduleFields } from "@/lib/departure-schedule";
+import { checkoutLodgingSetting } from "@/lib/booking-room-holds";
+import { lodgingHoldSchemaAvailable } from "@/lib/room-inventory";
+import { db } from "@/prisma/db";
+import { adminLink } from "../../booking-navigation";
 import PricingForm from "./pricing-form";
 import RoomOptionsForm from "./room-options-form";
 import DepartureVehicles from "./departure-vehicles";
 import DepartureHotelStays from "./departure-hotel-stays";
 import GuestReservations from "./guest-reservations";
-import { bookingIdIsValid } from "@/lib/departure-booking-quote";
-import { departureHasHistory } from "@/lib/departure-editor";
-import { scheduleFields } from "@/lib/departure-schedule";
 import DepartureSettingsForm from "./departure-settings-form";
 import LodgingHoldSettings from "./lodging-hold-settings";
-import { checkoutLodgingSetting } from "@/lib/booking-room-holds";
+import { LegacyAssignmentLink } from "./legacy-assignment-link";
 
-type Props = {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ guestStatus?: string | string[]; guestPage?: string | string[]; assignmentBooking?: string | string[] }>;
-};
+const tabs = [
+  { value: "bookings", label: "Bookings" },
+  { value: "assignments", label: "Assignments" },
+  { value: "setup", label: "Setup" },
+] as const;
 
-export default async function DepartureDetailsPage({ params, searchParams }: Props) {
+export default async function DepartureDetailsPage({ params, searchParams }: PageProps<"/admin/departures/[id]">) {
   await requireAdminPage();
+  const departureId = Number((await params).id);
+  if (!isDatabaseId(departureId)) notFound();
 
-  const { id } = await params;
-  const departureId = Number(id);
+  const [departure, query] = await Promise.all([
+    db.orm.public.Departure.where({ id: departureId }).include("tour", (tour) => tour.select("title")).first(),
+    searchParams,
+  ]);
+  if (!departure) notFound();
 
-  if (!Number.isSafeInteger(departureId) || departureId <= 0) {
-    return <main className="p-6">Invalid departure ID.</main>;
-  }
+  const { guestStatus, guestPage, assignmentBooking } = query;
+  const assignmentId = typeof assignmentBooking === "string" ? Number(assignmentBooking) : 0;
+  const tab = tabs.find(({ value }) => value === query.tab)?.value ??
+    (isDatabaseId(assignmentId) ? "assignments" : "bookings");
+  const href = `/admin/departures/${departureId}`;
+  const schedule = scheduleFields(departure);
+  const bookingsQuery = new URLSearchParams({ tab: "bookings" });
+  if (typeof guestStatus === "string") bookingsQuery.set("guestStatus", guestStatus);
+  if (typeof guestPage === "string") bookingsQuery.set("guestPage", guestPage);
+  const assignmentsQuery = new URLSearchParams(bookingsQuery);
+  assignmentsQuery.set("tab", "assignments");
+  const allAssignments = `${href}?${assignmentsQuery}`;
 
-  const { db } = await import("@/prisma/db");
-
-  const departure = await db.orm.public.Departure
-    .where({ id: departureId })
-    .first();
-
-  if (!departure) {
-    return (
-      <main className="p-6">
-        <h1 className="text-2xl font-bold">Departure not found</h1>
-        <Link
-          href="/admin/departures"
-          className="mt-4 inline-block underline"
-        >
-          ← Back to Departures
-        </Link>
-      </main>
-    );
-  }
-
-  const [tour, pricing, hasHistory, lodging, { guestStatus, guestPage, assignmentBooking }] = await Promise.all([
-    db.orm.public.Tour.where({ id: departure.tourId }).first(),
+  const selectedBooking = tab === "assignments" && isDatabaseId(assignmentId) ? await db.orm.public.Booking
+    .where({ id: assignmentId, departureId, status: "CONFIRMED" }).select("id", "bookingNumber").first() : null;
+  const [pricing, hasHistory, lodging] = tab === "setup" ? await Promise.all([
     db.orm.public.DeparturePricing.where({ departureId }).first(),
     departureHasHistory(departureId),
     checkoutLodgingSetting(departureId),
-    searchParams,
-  ]);
-  const parsedBookingId = typeof assignmentBooking === "string" ? Number(assignmentBooking) : 0;
-  const selectedBooking = bookingIdIsValid(parsedBookingId) ? await db.orm.public.Booking
-    .where({ id: parsedBookingId, departureId, status: "CONFIRMED" })
-    .select("id", "bookingNumber")
-    .first() : null;
+  ]) : [null, false, null] as const;
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <div className="mb-6">
-        <Link
-          href="/admin/departures"
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← Back to Departures
-        </Link>
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      {query.tab === undefined && <LegacyAssignmentLink />}
+      <header className="space-y-2">
+        <Link href="/admin/departures" className="text-sm text-muted-foreground hover:underline">← Back to departures</Link>
+        <h1 className="text-2xl font-semibold">{departure.tour?.title ?? "Departure"}</h1>
+        <p className="text-sm text-muted-foreground">
+          {schedule.departureDate}{schedule.departureTime && ` at ${schedule.departureTime} (Bangladesh time)`}
+        </p>
+      </header>
 
-        <h1 className="mt-3 text-2xl font-bold">
-          {tour?.title ?? "Unknown Tour"}
-        </h1>
-        <p className="text-muted-foreground">Departure details</p>
-      </div>
+      <nav aria-label="Departure sections" className="mt-5 flex flex-wrap gap-2 border-b pb-3">
+        {tabs.map(({ value, label }) => {
+          const query = new URLSearchParams(bookingsQuery);
+          query.set("tab", value);
+          if (value === "assignments" && selectedBooking) query.set("assignmentBooking", String(selectedBooking.id));
+          return <Link key={value} href={`${href}?${query}`} aria-current={tab === value ? "page" : undefined}
+            className={`${adminLink} ${tab === value ? "border-foreground bg-muted" : ""}`}>{label}</Link>;
+        })}
+      </nav>
 
-      <DepartureSettingsForm id={departureId} initialSchedule={scheduleFields(departure)} initialUpdatedAt={departure.updatedAt}
-        initialVisible={departure.customerVisible} initialOpen={departure.bookingOpen} hasHistory={hasHistory} />
+      {tab === "bookings" && <GuestReservations lodgingAvailable={await lodgingHoldSchemaAvailable()}
+        departureId={departureId} requestedStatus={guestStatus} requestedPage={guestPage} />}
 
-      {lodging.available && <LodgingHoldSettings key={`lodging-${departureId}`} departureId={departureId} initialEnabled={lodging.enabled} />}
+      {tab === "assignments" && (
+        <>
+          {selectedBooking && <p className="mt-4 text-sm">
+            Assignments for <strong>{selectedBooking.bookingNumber}</strong>.{" "}
+            <Link className="underline" href={allAssignments}>Show all bookings</Link>
+          </p>}
+          <nav aria-label="Jump to assignments" className="mt-4 flex flex-wrap gap-4 text-sm underline underline-offset-4">
+            <a href="#departure-vehicles">Bus seats</a>
+            <a href="#departure-hotel-stays">Hotel rooms</a>
+          </nav>
+          <section id="departure-vehicles" aria-label="Bus seat assignments" className="scroll-mt-4">
+            <DepartureVehicles key={`seat-assignments-${departureId}-${selectedBooking?.id ?? "all"}`}
+              departureId={departureId} bookingId={selectedBooking?.id} mode="assignments" />
+          </section>
+          <section id="departure-hotel-stays" aria-label="Hotel room assignments" className="scroll-mt-4">
+            <DepartureHotelStays key={`room-assignments-${departureId}-${selectedBooking?.id ?? "all"}`}
+              departureId={departureId} bookingId={selectedBooking?.id} mode="assignments" />
+          </section>
+        </>
+      )}
 
-      <GuestReservations lodgingAvailable={lodging.available} departureId={departureId} requestedStatus={guestStatus} requestedPage={guestPage} />
-
-      <PricingForm
-        key={departureId}
-        departureId={departureId}
-        initialPricing={
-          pricing
-            ? {
-                adultFare: pricing.adultFare,
-                childFare: pricing.childFare,
-                childFeeEnabled: pricing.childFeeEnabled,
-              }
-            : null
-        }
-      />
-      <RoomOptionsForm key={`rooms-${departureId}`} departureId={departureId} />
-      <section id="departure-vehicles" aria-label="Departure vehicles" className="scroll-mt-4">
-        {selectedBooking && (
-          <p className="mt-6 text-sm">
-            Assigning seats for {selectedBooking.bookingNumber}.{" "}
-            <Link className="underline" href={`/admin/departures/${departureId}#departure-vehicles`}>Show all bookings</Link>
-          </p>
-        )}
-        <DepartureVehicles key={`vehicles-${departureId}-${selectedBooking?.id ?? "all"}`}
-          departureId={departureId} bookingId={selectedBooking?.id} />
-      </section>
-      <section id="departure-hotel-stays" aria-label="Departure hotel stays" className="scroll-mt-4">
-        {selectedBooking && (
-          <p className="mt-6 text-sm">
-            Assigning rooms for {selectedBooking.bookingNumber}.{" "}
-            <Link className="underline" href={`/admin/departures/${departureId}#departure-hotel-stays`}>Show all bookings</Link>
-          </p>
-        )}
-        <DepartureHotelStays key={`hotel-stays-${departureId}-${selectedBooking?.id ?? "all"}`}
-          departureId={departureId} bookingId={selectedBooking?.id} />
-      </section>
+      {lodging && (
+        <div className="mt-5">
+          <DepartureSettingsForm id={departureId} initialSchedule={schedule} initialUpdatedAt={departure.updatedAt}
+            initialVisible={departure.customerVisible} initialOpen={departure.bookingOpen} hasHistory={hasHistory} />
+          {lodging.available && <LodgingHoldSettings key={`lodging-${departureId}`} departureId={departureId} initialEnabled={lodging.enabled} />}
+          <PricingForm key={departureId} departureId={departureId} initialPricing={pricing && {
+            adultFare: pricing.adultFare, childFare: pricing.childFare, childFeeEnabled: pricing.childFeeEnabled,
+          }} />
+          <RoomOptionsForm key={`rooms-${departureId}`} departureId={departureId} />
+          <section id="departure-vehicles" aria-label="Vehicle setup" className="scroll-mt-4">
+            <DepartureVehicles key={`vehicle-setup-${departureId}`} departureId={departureId} mode="setup" />
+          </section>
+          <section id="departure-hotel-stays" aria-label="Hotel stay setup" className="scroll-mt-4">
+            <DepartureHotelStays key={`hotel-setup-${departureId}`} departureId={departureId} mode="setup" />
+          </section>
+        </div>
+      )}
     </main>
   );
 }

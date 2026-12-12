@@ -310,10 +310,17 @@ departure allocation/availability and passenger seat assignment before this sess
   the originating filter, search, and page.
 - **Setup** groups the existing tour, departure, fleet, accommodation, and
   booking settings screens. These routes keep their existing URLs.
-- Phase 1 adds no migration. On migration 8 the dashboard lists eligible
+- The dashboard adds no migration. On migration 8 it lists eligible
   free bookings and explains that payment and refund review requires the
-  payment migration. The upcoming departures view and departure tabs are
-  planned for phase 2.
+  payment migration.
+- **Upcoming departures** covers today and the next six Bangladesh calendar
+  days. It shows unassigned eligible seats, incomplete scheduled hotel stays,
+  missing stays when lodging was requested, and outstanding balances for
+  confirmed bookings. Each count opens the relevant trip section.
+- Departure details have **Bookings**, **Assignments**, and **Setup** tabs.
+  Assignments contains passenger seat and room tools. Setup contains schedule,
+  fares, room options, vehicle allocation, hotel stays, and room allotments.
+  Existing booking-specific assignment links continue to open the right tab.
 
 ## Stack and database
 
@@ -443,6 +450,10 @@ instructions.
   review of a booking beyond the departure's first page, payment and refund
   updates, return filters, and booking search. A separate migration 8
   database verified limited dashboard access and the payment notice.
+- On mobile and desktop, Chrome verified upcoming departure boundaries,
+  direct seat and hotel links, readiness counts after assignments, the
+  balance filter, and links saved before the departure tabs were introduced.
+  The readiness view also passed at migration 8 on isolated PostgreSQL.
 - Disposable PostgreSQL verified migration 9, audit idempotency, payment and
   assignment guards, and the race between release and staff confirmation.
   Chrome verified releasing a hold and reusing the seat with Google OAuth
