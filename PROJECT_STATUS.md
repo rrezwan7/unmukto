@@ -14,8 +14,9 @@ The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
 verified the schema, and the deployed homepage, catalog, and login continued
 to respond. Production deployed main merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
-appeared on the live My Bookings page. Paid checkout still needs an operator
-rehearsal and real per-tour payment instructions.
+appeared on the live My Bookings page. The operator completed an isolated
+paid booking and refund rehearsal. Live tours still need payment instructions
+and owner-selected cancellation terms.
 The guest reservation migration was applied and verified on that database on
 2026-11-22 (Asia/Dhaka). The feature branch adds manual confirmation and
 booking-specific assignment links. The manual confirmation migration has also
@@ -457,6 +458,11 @@ instructions.
   Staff recorded the completed refund and cancellation released the room.
   The isolated Chrome rehearsal passed again on December 13 with simulated
   sessions and transfers. The recorded refund was ৳720 on ৳1,200 verified.
+- On December 13 the owner also tested the full payment flow on isolated
+  localhost. Staff verified a simulated ৳1,200 bKash payment. The customer
+  cancelled and saw the completed ৳720 refund. The database retained the
+  original approved payment, cancellation time, staff audit and refund
+  reference. All four seats and four allotted room places were available.
 - Chrome on a mobile viewport verified the dashboard, queue order, direct
   review of a booking beyond the departure's first page, payment and refund
   updates, return filters, and booking search. A separate migration 8
@@ -543,8 +549,9 @@ configure only an isolated localhost test server to run those checks.
 
 ### 5. Complete checkout and verify a release
 
-- Rehearse a paid booking and refund with the operator in an isolated
-  environment before enabling paid checkout on the shared deployment.
+- Confirm real payment instructions and cancellation terms for each live
+  tour before enabling paid checkout. Check whether the cutoff has already
+  passed for near-term departures.
 - After payment gateway integration, add an admin setting to select manual
   or automatic verification. Make both modes use the same confirmation
   rules for capacity, expiry, and payment deduplication.
