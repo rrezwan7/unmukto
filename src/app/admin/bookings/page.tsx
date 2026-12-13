@@ -1,3 +1,4 @@
+import { BookingStatus } from "../booking-status";
 import Form from "next/form";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -50,7 +51,7 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
                   <p className="text-muted-foreground">
                     {adminDate.format(row.departure)} (Bangladesh time) · ৳{row.total}
                   </p>
-                  <p>{row.status}{row.paymentPending && " · Payment to review"}</p>
+                  <BookingStatus status={row.status} paymentPending={row.paymentPending} />
                 </div>
                 <Link href={`/admin/bookings/${row.id}?${query}`} className={adminLink} aria-label={`Open booking ${row.reference}`}>Open booking</Link>
               </li>

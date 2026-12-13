@@ -102,7 +102,7 @@ departure allocation/availability and passenger seat assignment before this sess
 - Shared public header (`src/components/public-header.tsx`) and footer (`src/components/public-footer.tsx`),
   linking navigation on the homepage directly to `/tours`.
 - The homepage shows a Bangla progress indicator at `/#progress`, calculated
-  from six of ten milestones, with completed and remaining work listed.
+  from nine of twelve milestones, with completed and remaining work listed.
 
 ## Tour and itinerary editing
 
@@ -332,7 +332,11 @@ departure allocation/availability and passenger seat assignment before this sess
   The voucher showed zero due after approval of ৳500 by bKash and ৳700 by
   bank transfer. The cancelled booking retained both payments and one recorded
   ৳720 refund (60%). My Bookings showed ফেরত দেওয়া হয়েছে.
-  Live inbox tests remain for rejection, returned transfer and staff release.
+  The owner also received the rejection, resubmission, returned transfer and
+  unpaid hold release emails with the original logo. All nine event types
+  reached the controlled inbox. The released reservation retained the staff
+  audit record and passenger, with no payments, balance, assignments or active
+  room holds. The separate pending payment test remains available for review.
   Production and real payment settings are unchanged.
 - The original `public/images/logo.png` is shared by public pages, the admin
   login and navigation, browser icon, voucher headers and inline HTML emails.
@@ -443,6 +447,12 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 admin hold review passed lint, type checking, the webpack
+  production build and 33 tests. Isolated Chrome checks verified the expired
+  hold and pending payment labels together in search and booking details,
+  the release restriction for pending and returned payments, and successful
+  release of an unpaid hold with no payment history.
 
 - 2026-12-14 logo checkpoint passed lint, TypeScript, the webpack production
   build and all 33 tests. Mobile Chrome loaded the logo on the homepage,
@@ -593,6 +603,9 @@ configure only an isolated localhost test server to run those checks.
   review. A replacement hold must check current capacity again.
 - Staff release of unpaid pending holds is implemented with an audit record.
   Booking-level payment terms govern self-service cancellations and staff refunds.
+- Admin booking search and details show payment review separately from hold
+  expiry. An active hold with payment history explains why staff cannot release
+  it. A pending submission still offers payment review after expiry.
 
 ### 3. Connect confirmed guests to bus and hotel assignment
 

@@ -1,3 +1,4 @@
+import { BookingStatus } from "../../booking-status";
 import Link from "next/link";
 import { Temporal } from "temporal-polyfill";
 import { or } from "@prisma/orm-postgres/orm-client";
@@ -268,8 +269,8 @@ export default async function GuestReservations({
             <li key={booking.id} className="py-3 text-sm">
               <details open={bookingId ? true : undefined}>
                 <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
-                  {booking.bookingNumber} <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">{booking.reviewStatus}</span>
-                  {pending && <span className="ml-2 text-xs">Payment to review</span>}
+                  {booking.bookingNumber}{" "}
+                  <BookingStatus status={booking.reviewStatus} paymentPending={Boolean(pending)} />
                   {booking.progress && <AssignmentSummary progress={booking.progress} />}
                 </summary>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -325,6 +326,17 @@ export default async function GuestReservations({
                 )}
                 {webReservation && canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
                   <ReservationReleaseForm release={releaseReservation.bind(null, departureId, booking.id)} />
+                )}
+                {webReservation && canRelease && booking.holdExpiresAt && booking.reviewStatus === "PENDING" && history.length > 0 && (
+                  <p className="mt-4 rounded-md border bg-muted p-3">
+                    This hold cannot be released because the booking has payment history.
+                    {pending && " Review the pending payment below."}
+                  </p>
+                )}
+                {webReservation && booking.reviewStatus === "EXPIRED" && (
+                  <p className="mt-4 text-muted-foreground">
+                    The hold has expired. There are no seats or rooms to release.
+                  </p>
                 )}
                 <ReleaseRecord release={releaseByBooking.get(booking.id)} />
                 {history.length > 0 && (
