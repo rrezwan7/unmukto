@@ -1,144 +1,167 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CheckoutSteps } from "@/components/checkout-steps";
 import type { BookingQuote, PassengerCounts } from "@/lib/booking-quote";
 import { ReservationForm } from "./reservation-form";
 
-type QuoteResponse = { quote: BookingQuote; quoteVersion: string; guestBookingEnabled: boolean; lodgingHoldsEnabled?: boolean;
-  manualPaymentSetupRequired?: boolean;
-  paymentTerms?: { deposit: string; cancellationDays: number; refundPercent: number } } | { error: string };
-type SubmittedParty = PassengerCounts & { roomOptionId: number };
+type QuoteResponse = {
+  quote: BookingQuote;
+  quoteVersion: string;
+  guestBookingEnabled: boolean;
+  lodgingHoldsEnabled: boolean;
+  manualPaymentSetupRequired: boolean;
+  paymentTerms?: { deposit: string; cancelBefore: number; cancellationOpen: boolean; refundPercent: number };
+} | { error: string };
 
-const banglaNumber = new Intl.NumberFormat("bn-BD");
-const banglaFraction = new Intl.NumberFormat("bn-BD", { minimumIntegerDigits: 2 });
-const inputClass = "mt-1 w-full rounded-lg border border-[#cad2c4] bg-white px-2 py-2 text-base text-[#193d32]";
-const passengerFields = [
-  { name: "adults", label: "প্রাপ্তবয়স্ক", minimum: 1 },
-  { name: "children", label: "শিশু", minimum: 0 },
-  { name: "infants", label: "২ বছরের কম", minimum: 0 },
-];
+type Party = PassengerCounts & { roomOptionId: number };
+type Departure = { id: number; date: string; rooms: { id: number; label: string; surcharge: string }[] };
+const fields = [
+  { name: "adults", label: "প্রাপ্তবয়স্ক", min: 1 },
+  { name: "children", label: "শিশু", min: 0 },
+  { name: "infants", label: "২ বছরের কম", min: 0 },
+] as const;
+const money = (value: string) => "৳" + Number(value).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
+const deadline = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
+const primary = "block w-full rounded-xl bg-[#254f3e] px-4 py-3 text-center font-semibold text-white hover:bg-[#193d32]";
+const input = "mt-1 w-full rounded-xl border border-[#cad2c4] bg-white px-3 py-3 text-base";
 
-function money(amount: string) {
-  const [taka, poisha] = amount.split(".");
-  const fraction = poisha === "00" ? "" : `.${banglaFraction.format(Number(poisha))}`;
-  return `৳${banglaNumber.format(BigInt(taka))}${fraction}`;
-}
-
-export function BookingQuoteForm({
-  departureId,
-  rooms,
-  customer,
-  signInHref,
-  openInitially = false,
-}: {
+export function BookingQuoteForm({ departures, departureId, initialParty, customer, signIn, path }: {
+  departures: Departure[];
   departureId: number;
-  rooms: { id: number; label: string }[];
+  initialParty: Party | null;
   customer?: { name?: string | null; email?: string | null };
-  signInHref?: string;
-  openInitially?: boolean;
+  signIn: boolean;
+  path: string;
 }) {
-  const [result, setResult] = useState<(QuoteResponse & { party: SubmittedParty }) | { error: string } | null>(null);
-  const [pending, setPending] = useState(false);
+  const router = useRouter();
+  const dep = departures.find((d) => d.id === departureId)!;
+  const [party, setParty] = useState<Party>(initialParty ?? {
+    adults: 1, children: 0, infants: 0, roomOptionId: dep.rooms[0].id,
+  });
+  const [travelers, setTravelers] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<QuoteResponse | null>(null);
+  const { adults, children, infants, roomOptionId } = party;
+  const room = dep.rooms.find((r) => r.id === roomOptionId);
+  const total = adults + children + infants;
+  const selection = [roomOptionId, adults, children, infants].join(",");
+  const next = path + "?reserve=" + departureId + "&party=" + selection;
 
-  async function requestQuote(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    const form = new FormData(event.currentTarget);
-    setPending(true);
+  useEffect(() => {
+    if (!room) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/booking-quote", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ departureId, ...party }), signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!controller.signal.aborted) setResult(data);
+      } catch {
+        if (!controller.signal.aborted) setResult({ error: "এখন ভাড়া হিসাব করা যাচ্ছে না। আবার চেষ্টা করুন।" });
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [party, departureId, retry, room]);
+
+  function change(update: Partial<Party>) {
     setResult(null);
-
-    try {
-      const party = {
-        roomOptionId: Number(form.get("roomOptionId")),
-        adults: Number(form.get("adults")),
-        children: Number(form.get("children")),
-        infants: Number(form.get("infants")),
-      };
-      const response = await fetch("/api/booking-quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ departureId, ...party }),
-      });
-      const quoteResponse = await response.json() as QuoteResponse;
-      setResult({ ...quoteResponse, party });
-    } catch {
-      setResult({ error: "এখন ভাড়া হিসাব করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।" });
-    } finally {
-      setPending(false);
-    }
+    setParty({ ...party, ...update });
   }
-
-  const quoted = result && "quote" in result ? result : null;
-  const quote = quoted?.quote;
-
+  function move(forward: boolean) {
+    setTravelers(forward);
+    if (!forward) {
+      setResult(null);
+      setRetry(retry + 1);
+    }
+    window.scrollTo(0, 0);
+  }
+  const valid = result && "quote" in result ? result : null;
+  const terms = valid?.paymentTerms;
   return (
-    <details open={openInitially || undefined} className="mt-4 border-t border-[#cad2c4] pt-3">
-      <summary className="cursor-pointer text-sm font-semibold text-[#193d32]">
-        দলের ভাড়া হিসাব করুন
-      </summary>
-      <form onSubmit={requestQuote} onChange={() => setResult(null)} className="mt-3 text-xs">
-        <fieldset disabled={pending} className="space-y-3 disabled:opacity-70">
-          <div className="grid grid-cols-2 gap-2 min-[375px]:grid-cols-3">
-            {passengerFields.map(({ name, label, minimum }) => (
-              <label key={name} className="min-w-0">
-                {label}
-                <input name={name} type="number" min={minimum} step="1" defaultValue={minimum} required className={inputClass} />
-              </label>
-            ))}
+    <>
+      <CheckoutSteps step={travelers ? 2 : 1} />
+      <section className="space-y-5 rounded-2xl border border-[#cad2c4] bg-white p-4 shadow-sm sm:p-7">
+        {travelers ? (
+          <div className="flex flex-wrap justify-between gap-2">
+            <p>{dep.date} · {total.toLocaleString("bn-BD")} জন · {room?.label}</p>
+            <button type="button" className="underline underline-offset-4" onClick={() => move(false)}>পরিবর্তন করুন</button>
           </div>
-          <label className="block">
-            রুমের ধরন
-            <select name="roomOptionId" className={inputClass} required defaultValue={rooms.length === 1 ? rooms[0].id : ""}>
-              <option value="" disabled>রুম বেছে নিন</option>
-              {rooms.map((room) => <option key={room.id} value={room.id}>{room.label}</option>)}
-            </select>
-          </label>
-          <button type="submit" className="w-full rounded-lg bg-[#254f3e] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#193d32]">
-            {pending ? "ভাড়া হিসাব হচ্ছে…" : "মোট ভাড়া দেখুন"}
-          </button>
-        </fieldset>
-      </form>
-      <div aria-live="polite" aria-atomic="true">
-        {result && "error" in result && <p className="mt-3 text-xs text-red-800">{result.error}</p>}
-        {quote && (
-          <div className="mt-3 rounded-lg bg-[#e9ecdf] p-3 text-xs">
-            <dl className="space-y-1.5">
-              <div className="flex justify-between gap-2"><dt>প্রাপ্তবয়স্কদের ভাড়া</dt><dd>{money(quote.adultSubtotal)}</dd></div>
-              <div className="flex justify-between gap-2"><dt>শিশুদের ভাড়া</dt><dd>{money(quote.childSubtotal)}</dd></div>
-              <div className="flex justify-between gap-2"><dt>রুম সারচার্জ</dt><dd>{money(quote.roomSurcharge)}</dd></div>
-              <div className="flex justify-between gap-2 border-t border-[#cad2c4] pt-1.5 font-bold"><dt>মোট ভাড়া</dt><dd>{money(quote.total)}</dd></div>
-              <div className="flex justify-between gap-2"><dt>প্রয়োজনীয় আসন</dt><dd>{banglaNumber.format(quote.seatsRequired)}টি</dd></div>
-            </dl>
-            {quoted.paymentTerms && (
-              <div className="mt-2 space-y-1 border-t border-[#cad2c4] pt-2">
-                <p>বুকিংয়ের ন্যূনতম জমা {money(quoted.paymentTerms.deposit)}। পুরো ভাড়াও পরিশোধ করতে পারবেন।</p>
-                <p>যাত্রার অন্তত {banglaNumber.format(quoted.paymentTerms.cancellationDays)} দিন আগে বাতিল করলে যাচাই করা পেমেন্টের {banglaNumber.format(quoted.paymentTerms.refundPercent)}% ফেরত দেওয়া হবে।</p>
-              </div>
-            )}
-            {quoted.manualPaymentSetupRequired && <p className="mt-2">এই ট্যুরের পেমেন্টের তথ্য এখনও প্রস্তুত হয়নি।</p>}
-            {!quoted.manualPaymentSetupRequired && (customer || quoted.guestBookingEnabled) && (
-              <ReservationForm
-                departureId={departureId}
-                roomOptionId={quoted.party.roomOptionId}
-                quoteVersion={quoted.quoteVersion}
-                counts={quoted.party}
-                lodgingHoldsEnabled={quoted.lodgingHoldsEnabled ?? false}
-                manualPayment={Boolean(quoted.paymentTerms)}
-                customer={customer}
-              />
-            )}
-            {!quoted.manualPaymentSetupRequired && !customer && !quoted.guestBookingEnabled && (
-              <p className="mt-2 text-[#526558]">এই মুহূর্তে অতিথি হিসেবে আসন সংরক্ষণ বন্ধ আছে।</p>
-            )}
-            {!quoted.manualPaymentSetupRequired && !customer && signInHref && (
-              <Link className="mt-2 inline-block font-semibold underline underline-offset-4" href={signInHref}>
-                আসন সংরক্ষণের জন্য সাইন ইন করুন
-              </Link>
-            )}
-          </div>
+        ) : (
+          <>
+            <label className="block font-semibold">যাত্রার তারিখ ও সময়
+              <select className={input} value={departureId} onChange={(e) => {
+                router.replace(path + "?reserve=" + e.target.value + "&party=" +
+                  [departures.find(d => d.id === Number(e.target.value))!.rooms[0].id, adults, children, infants].join(","));
+              }}>
+                {departures.map(d => <option key={d.id} value={d.id}>{d.date}</option>)}
+              </select>
+            </label>
+            <fieldset className="divide-y divide-[#edf0e4]">
+              <legend className="font-semibold">যাত্রী সংখ্যা</legend>
+              {fields.map(({ name, label, min }) => (
+                <div key={name} className="flex items-center justify-between py-2">
+                  <span>{label}</span>
+                  <div className="flex items-center gap-2">
+                    {[-1, 1].map(delta => (
+                      <button key={delta} type="button" aria-label={label + (delta < 0 ? " কমান" : " বাড়ান")}
+                        disabled={delta < 0 ? party[name] === min : total >= 20}
+                        className={`size-11 rounded-full border border-[#cad2c4] text-xl disabled:opacity-35 ${delta > 0 ? "order-last" : ""}`}
+                        onClick={() => change({ [name]: party[name] + delta })}>{delta < 0 ? "−" : "+"}</button>
+                    ))}
+                    <output className="w-7 text-center font-bold">{party[name].toLocaleString("bn-BD")}</output>
+                  </div>
+                </div>
+              ))}
+            </fieldset>
+            <label className="block font-semibold">রুমের ধরন
+              <select className={input} value={room ? roomOptionId : ""} onChange={e => change({ roomOptionId: Number(e.target.value) })}>
+                {!room && <option value="" disabled>আগের রুমটি নেই, অন্য রুম বেছে নিন</option>}
+                {dep.rooms.map(r => <option key={r.id} value={r.id}>{r.label} {Number(r.surcharge) > 0 && "+ " + money(r.surcharge)}</option>)}
+              </select>
+            </label>
+          </>
         )}
-      </div>
-    </details>
+        <div aria-live="polite">
+          {!result && room && <p>ভাড়া হিসাব হচ্ছে…</p>}
+          {result && "error" in result && <p role="alert" className="text-red-800">{result.error} <button className="underline" onClick={() => move(false)}>আবার চেষ্টা করুন</button></p>}
+          {valid && (
+            <div className="space-y-2 rounded-xl bg-[#edf2e9] p-4 text-sm">
+              {!travelers && <>
+                <p className="flex justify-between">প্রাপ্তবয়স্কদের ভাড়া <span>{money(valid.quote.adultSubtotal)}</span></p>
+                <p className="flex justify-between">শিশুদের ভাড়া <span>{money(valid.quote.childSubtotal)}</span></p>
+                <p className="flex justify-between">রুম সারচার্জ <span>{money(valid.quote.roomSurcharge)}</span></p>
+                <p>প্রয়োজনীয় আসন {valid.quote.seatsRequired.toLocaleString("bn-BD")}টি</p>
+              </>}
+              <p className="flex justify-between border-t border-[#cad2c4] pt-2 text-lg font-bold">মোট ভাড়া <span>{money(valid.quote.total)}</span></p>
+              {terms && <>
+                <p className="font-semibold">ন্যূনতম জমা {money(terms.deposit)}</p>
+                <p>{terms.cancellationOpen
+                  ? deadline.format(terms.cancelBefore) + " (বাংলাদেশ সময়) এর আগে বাতিল করলে যাচাই করা পেমেন্টের " + terms.refundPercent.toLocaleString("bn-BD") + "% ফেরত পাবেন।"
+                  : "এই যাত্রার জন্য অনলাইনে বুকিং বাতিলের সময় শেষ।"}</p>
+              </>}
+            </div>
+          )}
+        </div>
+        {valid && (valid.manualPaymentSetupRequired ? <p>এই ট্যুরের পেমেন্টের তথ্য এখনও প্রস্তুত হয়নি। এখন বুকিং বন্ধ আছে।</p>
+          : travelers ? (
+            <ReservationForm departureId={departureId} roomOptionId={roomOptionId} quoteVersion={valid.quoteVersion}
+              counts={party} lodgingHoldsEnabled={valid.lodgingHoldsEnabled} manualPayment={Boolean(terms)} customer={customer} />
+          ) : (
+            <div className="space-y-3 text-center">
+              {(customer || valid.guestBookingEnabled) && <button className={primary} onClick={() => move(true)}>
+                {customer ? "যাত্রীর তথ্য দিন" : "অতিথি হিসেবে এগিয়ে যান"}
+              </button>}
+              {!customer && signIn && <Link className={valid.guestBookingEnabled ? "block underline" : primary}
+                href={"/account/sign-in?next=" + encodeURIComponent(next)}>Google দিয়ে সাইন ইন করুন</Link>}
+              {!customer && !signIn && !valid.guestBookingEnabled && <p>এই মুহূর্তে বুকিং বন্ধ আছে।</p>}
+            </div>
+          ))}
+      </section>
+    </>
   );
 }

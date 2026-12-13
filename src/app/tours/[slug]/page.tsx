@@ -18,6 +18,7 @@ import { getPublicTourBySlug } from "@/lib/catalog";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
 import { TourCoverImage } from "@/components/tour-cover-image";
+import { parseParty } from "@/lib/customer-return";
 import { BookingQuoteForm } from "./booking-quote-form";
 
 const bengali = Noto_Sans_Bengali({
@@ -27,7 +28,7 @@ const bengali = Noto_Sans_Bengali({
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ reserve?: string | string[] }>;
+  searchParams: Promise<{ reserve?: string | string[]; party?: string | string[] }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -68,11 +69,36 @@ export default async function TourDetailPage({ params, searchParams }: Props) {
     notFound();
   }
 
-  const { tour, itineraries, departures } = data;
-  const [session, { reserve }] = await Promise.all([getCustomerSession(), searchParams]);
+  const { tour, itineraries } = data;
+  const departures = [...data.departures].sort((a, b) => Number(b.bookingOpen) - Number(a.bookingOpen));
+  const [session, { reserve, party }] = await Promise.all([getCustomerSession(), searchParams]);
   const customer = session ? { name: session.user?.name, email: session.user?.email } : undefined;
   const customerSignIn = isCustomerAuthConfigured();
-  const openDepartures = departures.filter((d) => d.bookingOpen);
+  const openDepartures = departures.filter((d) => d.bookingOpen && d.pricing && d.roomOptions.length);
+  const selected = openDepartures.find((d) => String(d.id) === reserve);
+  const path = `/tours/${encodeURIComponent(slug)}`;
+  if (typeof reserve === "string") {
+    return (
+      <div lang="bn" className={`min-h-screen bg-[#f7f7ee] text-[#193d32] ${bengali.className}`}>
+        <PublicHeader compact />
+        <main className="mx-auto max-w-2xl px-4 pb-16 pt-4">
+          <Link className="text-sm underline underline-offset-4" href={path}>ট্যুরের বিবরণে ফিরুন</Link>
+          <h1 className="mt-4 text-2xl font-bold">{tour.title}</h1>
+          {selected ? (
+            <BookingQuoteForm key={`${reserve}-${party}`} path={path} customer={customer} signIn={customerSignIn}
+              initialParty={parseParty(party)} departureId={selected.id}
+              departures={openDepartures.map((dep) => ({
+                id: dep.id,
+                date: [new Date(dep.departureDate).toLocaleDateString("bn-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" }), dep.departureTime].join(" "),
+                rooms: dep.roomOptions.map((room) => ({
+                  id: room.id, label: roomTypeTitles[room.roomType] ?? room.roomType, surcharge: room.surcharge,
+                })),
+              }))} />
+          ) : <p role="alert" className="mt-6">এই যাত্রায় এখন বুকিং করা যাচ্ছে না। ট্যুরের বিবরণে ফিরে অন্য তারিখ বেছে নিন।</p>}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -128,6 +154,12 @@ export default async function TourDetailPage({ params, searchParams }: Props) {
               <p className="relative mt-4 max-w-3xl text-base leading-relaxed text-[#f4f1d9] md:text-lg">
                 {tour.description}
               </p>
+            )}
+            {openDepartures.length > 0 && (
+              <Link href={`${path}?reserve=${openDepartures[0].id}`}
+                className="relative mt-5 inline-block rounded-full bg-[#f7f7ee] px-6 py-3 font-bold text-[#193d32]">
+                তারিখ ও ভাড়া দেখুন
+              </Link>
             )}
           </div>
         </section>
@@ -346,16 +378,10 @@ export default async function TourDetailPage({ params, searchParams }: Props) {
                           </div>
                         )}
                         {dep.bookingOpen && dep.pricing && dep.roomOptions.length > 0 && (
-                          <BookingQuoteForm
-                            departureId={dep.id}
-                            customer={customer}
-                            openInitially={Boolean(customer) && reserve === String(dep.id)}
-                            signInHref={customerSignIn ? `/account/sign-in?next=${encodeURIComponent(`/tours/${slug}#departure-${dep.id}`)}` : undefined}
-                            rooms={dep.roomOptions.map((room) => ({
-                              id: room.id,
-                              label: roomTypeTitles[room.roomType],
-                            }))}
-                          />
+                          <Link href={`${path}?reserve=${dep.id}`}
+                            className="mt-4 block rounded-xl bg-[#254f3e] px-4 py-3 text-center font-semibold text-white hover:bg-[#193d32]">
+                            বুকিং করুন
+                          </Link>
                         )}
                       </div>
                     ))}

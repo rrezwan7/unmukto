@@ -1,7 +1,7 @@
 import { bookingIdIsValid, getDepartureBookingQuote } from "@/lib/departure-booking-quote";
 import { checkoutLodgingSetting } from "@/lib/booking-room-holds";
 import { guestBookingIsEnabled } from "@/lib/booking-settings";
-import { depositRequired, takaString } from "@/lib/tour-payment-rules";
+import { cancellationDeadline, depositRequired, takaString } from "@/lib/tour-payment-rules";
 
 function countIsValid(value: unknown): value is number {
   return value === 0 || bookingIdIsValid(value);
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     if (result.error !== undefined) {
       return Response.json({ error: result.error }, { status: result.status });
     }
+    const cancelBefore = result.policy ? cancellationDeadline(result.departureMs, result.policy.cancellationDays) : 0;
     const lodging = await checkoutLodgingSetting(departureId);
     return Response.json({
       quote: result.quote,
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
         paymentTerms: {
           deposit: takaString(depositRequired(result.quote.total, result.policy.minimumDeposit)),
           cancellationDays: result.policy.cancellationDays,
+          cancelBefore,
+          cancellationOpen: Date.now() < cancelBefore,
           refundPercent: result.policy.refundPercent,
         },
       }),

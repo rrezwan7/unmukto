@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,11 +27,13 @@ const completedMilestones = [
   "যানবাহন ও আসনের নকশা সম্পাদনা এবং যাত্রীদের আসন বরাদ্দ",
   "হোটেল, রুম ও থাকার সময়সূচি সম্পাদনা এবং রুম বরাদ্দ",
   "সবার জন্য ট্যুর তালিকা, ভ্রমণসূচি ও ভাড়ার তথ্য",
+  "Google দিয়ে সাইন ইন, যাত্রীর তথ্য ও মোট ভাড়া দেখে বুকিং",
+  "জমা ও বাকি টাকা যাচাই, বুকিং বাতিল এবং ফেরতের অবস্থা দেখা",
+  "বাংলা ও ইংরেজিতে বুকিং ভাউচার ডাউনলোড এবং ইমেইল বিজ্ঞপ্তি পরীক্ষা",
 ];
 
 const remainingMilestones = [
-  "Google দিয়ে সাইন ইন করে আসন সংরক্ষণ, কর্মীর মাধ্যমে বুকিং নিশ্চিত করা এবং আমার বুকিং পাতায় নিশ্চিত অবস্থা দেখা পরীক্ষা করা হয়েছে। নির্বাচিত যাত্রায় আসনের সঙ্গে রুমও সাময়িকভাবে সংরক্ষণ করা যায়।",
-  "ট্যুরভেদে বুকিংয়ের জমা, বাতিলের সময়সীমা ও ফেরতের হার নির্ধারণের ব্যবস্থা তৈরি হয়েছে। কর্মীরা ট্রানজ্যাকশন আইডি মিলিয়ে জমা ও বাকি টাকা যাচাই করতে পারবেন।",
+  "পেমেন্টের তথ্য ও বাতিলের নিয়ম প্রকাশের পর সংশ্লিষ্ট ট্যুরের বুকিং চালু হবে।",
   "যোগাযোগ, ভ্রমণবিষয়ক লেখা ও প্রয়োজনীয় নীতিমালা",
   "মোবাইলে চূড়ান্ত পরীক্ষা ও ওয়েবসাইট চালু করা",
 ];
@@ -45,7 +48,7 @@ export default function Home() {
       <a href="#main" className={styles.skipLink}>মূল অংশে যান</a>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="উন্মুক্ত হোম">
-          <span className={styles.brandMark}><Compass size={26} strokeWidth={1.5} aria-hidden="true" /></span>
+          <BrandLogo />
           <span><strong lang="en">UNMUKTO<span className={styles.brandDot}>.</span></strong><small>খোলা পথে, নতুন গল্পে</small></span>
         </Link>
         <nav aria-label="প্রধান নেভিগেশন" className={styles.nav}>
@@ -112,7 +115,7 @@ export default function Home() {
           <div className={styles.aboutCopy}><p className={styles.eyebrow}>আমাদের কথা</p><h2 id="about-title">ভ্রমণ শুধু গন্তব্য নয়,<br />পথের গল্পও।</h2><p>উন্মুক্তর ভাবনা সহজ—দৈনন্দিন ব্যস্ততার বাইরে গিয়ে নতুন জায়গা দেখা, প্রকৃতির কাছে থাকা আর একসাথে সুন্দর কিছু স্মৃতি তৈরি করা।</p><p>আমরা নিজেদের ট্যুর আয়োজন নিয়ে কাজ করছি। প্রতিটি আয়োজনের তারিখ, যাত্রাপথ, খরচ ও প্রয়োজনীয় তথ্য এখানে প্রকাশ করা হবে, যাতে ভ্রমণের আগে আপনি পরিষ্কারভাবে সবকিছু জেনে নিতে পারেন।</p><span className={styles.aboutSignature}>চলুন, পথের দিকে তাকাই। <ArrowUpRight size={20} aria-hidden="true" /></span></div>
         </section>
       </main>
-      <footer className={styles.footer}><div><strong lang="en">UNMUKTO.</strong><span>খোলা পথে, নতুন গল্পে।</span></div><p lang="en">© {new Date().getFullYear()} Unmukto. All rights reserved.</p><a href="#progress">কাজের অগ্রগতি</a><a href="#main">উপরে ফিরুন ↑</a></footer>
+      <footer className={styles.footer}><div><BrandLogo size={36} /><strong lang="en">UNMUKTO.</strong><span>খোলা পথে, নতুন গল্পে।</span></div><p lang="en">© {new Date().getFullYear()} Unmukto. All rights reserved.</p><a href="#progress">কাজের অগ্রগতি</a><a href="#main">উপরে ফিরুন ↑</a></footer>
     </div>
   );
 }

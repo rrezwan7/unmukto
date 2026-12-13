@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/*": ["./public/images/logo.png"],
+    "/account/bookings/voucher": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
+  },
 
   ...(process.env.CODESPACES === "true" &&
   process.env.NODE_ENV === "development"

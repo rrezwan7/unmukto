@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-13 (Asia/Dhaka)
+Last updated: 2026-12-14 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -12,7 +12,11 @@ with GitHub works.
 The development workspace and Vercel share one hosted PostgreSQL database.
 The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
 verified the schema, and the deployed homepage, catalog, and login continued
-to respond. The feature branch still awaits a separately coordinated release.
+to respond. Production deployed main merge `7d1f139`. After the production
+Google OAuth configuration and redeploy, the owner confirmed their email
+appeared on the live My Bookings page. The operator completed an isolated
+paid booking and refund rehearsal. Live tours still need payment instructions
+and owner-selected cancellation terms.
 The guest reservation migration was applied and verified on that database on
 2026-11-22 (Asia/Dhaka). The feature branch adds manual confirmation and
 booking-specific assignment links. The manual confirmation migration has also
@@ -98,7 +102,7 @@ departure allocation/availability and passenger seat assignment before this sess
 - Shared public header (`src/components/public-header.tsx`) and footer (`src/components/public-footer.tsx`),
   linking navigation on the homepage directly to `/tours`.
 - The homepage shows a Bangla progress indicator at `/#progress`, calculated
-  from six of ten milestones, with completed and remaining work listed.
+  from nine of twelve milestones, with completed and remaining work listed.
 
 ## Tour and itinerary editing
 
@@ -277,6 +281,67 @@ departure allocation/availability and passenger seat assignment before this sess
   `/api/customer-auth/callback/google` as the redirect URI in Google Cloud.
   Localhost and Vercel each need their own registered callback origin.
 
+## Customer checkout phase 1
+
+- The feature branch has a four-step Bangla checkout. Open departures appear
+  first. The tour page links to package selection with `?reserve=<departure>`.
+  Room and traveller counts carry through sign-in, and the server recalculates
+  the fare, deposit and cancellation deadline. Contact details stay out of
+  the return URL. The first adult can use the contact name.
+- Paid reservations open a focused view of the customer's own booking at
+  `/account/bookings?checkout=<reference>`. Customers can also resume from
+  My Bookings. They can submit a deposit, full fare or custom amount within
+  the policy limits. Only the selected method's instructions appear.
+- The countdown uses the original hold deadline. Expiry hides transfer
+  instructions and keeps reporting available for prior transfers. Payment
+  submission leads to a review status. Staff still verify the transfer.
+- No migration or production payment configuration changes. The owner
+  deferred enabling real transfers.
+- The owner rehearsed a ৳500 bKash deposit and a ৳700 bank balance on an
+  isolated ৳1,200 booking. Both transfers were approved and the confirmed
+  booking showed zero due. This rehearsal used simulated transfers.
+
+## Customer dashboard phase 2
+
+- My Bookings groups trips into Upcoming, Pending and History. A confirmed
+  future trip stays in Upcoming during balance review. Expired holds with
+  transfers under review remain visible in Pending.
+- Open booking details for travellers, seat labels, rooms by hotel stay,
+  transaction history and cancellation terms. Eligible cancellations open
+  a confirmation dialog. The server checks the displayed refund against
+  the current verified amount and the terms saved at booking.
+- Bangla is the default. The language button remembers English or Bangla
+  for the dashboard and its payment view in the current browser. Tour names,
+  payment instructions and other operator-provided text stay as entered.
+- Admin booking search accepts formatted contact numbers, Bangla digits
+  and Bangladesh country codes. This checkpoint needs no migration.
+
+## Booking emails and vouchers
+
+- The owner verified Phase 2 and both voucher languages on localhost.
+  Confirmed and completed bookings offer PDF downloads. Each request checks
+  signed-in ownership and current status. The PDF uses the dashboard language
+  and includes the tour, dates, reference, verified payment totals, passenger
+  assignments and itinerary stops. No PDF is stored on the server.
+- Optional bilingual notices use Resend and the verified customer account
+  address. Delivery is disabled by default. See `docs/BOOKING_EMAIL.md` for
+  configuration and retry limits. On 2026-12-14 the owner completed the local
+  Resend rehearsal with an isolated database. The inbox received the hold,
+  both payment reviews, booking confirmation, balance verification, cancellation
+  and refund notices. The owner confirmed the logo from confirmation onward.
+  The voucher showed zero due after approval of ৳500 by bKash and ৳700 by
+  bank transfer. The cancelled booking retained both payments and one recorded
+  ৳720 refund (60%). My Bookings showed ফেরত দেওয়া হয়েছে.
+  The owner also received the rejection, resubmission, returned transfer and
+  unpaid hold release emails with the original logo. All nine event types
+  reached the controlled inbox. The released reservation retained the staff
+  audit record and passenger, with no payments, balance, assignments or active
+  room holds. The separate pending payment test remains available for review.
+  Production and real payment settings are unchanged.
+- The original `public/images/logo.png` is shared by public pages, the admin
+  login and navigation, browser icon, voucher headers and inline HTML emails.
+  No migration is needed.
+
 ## Manual deposits, balances, and cancellations
 
 - **Admin → Tours → Edit Tour → Payments and cancellations** configures the
@@ -302,6 +367,51 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Admin dashboard
 
+### Phase 2A and 2B
+
+- Three dashboard shortcuts open payments awaiting review, refunds due and
+  departures in the next seven Bangladesh calendar days. Money and task
+  counts cover the full queue before filtering and pagination. All actions
+  includes free reservations awaiting confirmation. Review forms stay on
+  the booking page and Back to dashboard retains the filter and page.
+- Queue items show the guest contact name when present, booking reference,
+  tour, departure, waiting time, active hold deadline and one review action.
+  The visible dashboard refreshes every minute and when the tab reopens.
+  Refresh is scoped to the dashboard so it cannot reset a booking review.
+- Trip summaries count confirmed bookings and travellers. Only adults and
+  children requiring a seat under the booked fare count toward seat progress.
+  A guest requesting lodging counts as assigned when every scheduled stay
+  has a room for them. Missing stays link to scheduling.
+- Still to collect subtracts pending submissions from the verified balance
+  separately for each booking, floored at zero. Awaiting verification shows
+  the submitted amount. Both link to the trip's Balances due list with that
+  breakdown. Only approval changes the official paid and due amounts.
+- Ready to depart covers confirmed guests, their required seat and lodging
+  assignments and settled balances. No migration or deployment is needed
+  for local testing.
+
+### Phase 2C
+
+- The dashboard and each departure link to **Passenger lists**. Only confirmed
+  bookings from that departure appear. Staff can search by passenger name,
+  phone or booking reference. A booking contact number is labelled when used
+  in place of a passenger phone.
+- **Bus seats** groups travellers by vehicle in seat order. It includes a
+  separate group for eligible passengers missing seats. **Hotel rooms**
+  groups by scheduled stay and room, excludes bookings without lodging, and
+  omits phones. Staff can select one bus or stay and filter missing assignments.
+  Browser printing respects the selected list and filters. Groups start on
+  separate pages and table headings repeat. Spreadsheet exports remain future work.
+- Use `npm run demo` for persistent local sample data. See README for details.
+  Dates are relative to initial seeding. Four tours and six departures show
+  incomplete and ready trips, a missing hotel schedule, free confirmation,
+  balance review, expired and active holds, refunds and release history.
+  Three sample holds start with 12 hours to allow time to explore. New
+  reservations retain the 15-minute rule. No hosted data, email settings,
+  assignment rules or booking records were changed by the demo.
+
+### Existing navigation and review rules
+
 - GitHub sign-in opens **Dashboard**. **Needs attention** shows submitted
   payments, refunds due, and active zero-fare holds awaiting confirmation.
   Live payment holds appear by deadline. Imminent departures get priority
@@ -320,7 +430,7 @@ departure allocation/availability and passenger seat assignment before this sess
   days. It shows unassigned eligible seats, incomplete scheduled hotel stays,
   missing stays when lodging was requested, and outstanding balances for
   confirmed bookings. Each count opens the relevant trip section.
-- Departure details have **Bookings**, **Assignments**, and **Setup** tabs.
+- Departure details have **Bookings**, **Assignments**, **Passenger lists** and **Setup** tabs.
   Assignments contains passenger seat and room tools. Setup contains schedule,
   fares, room options, vehicle allocation, hotel stays, and room allotments.
   Existing booking-specific assignment links continue to open the right tab.
@@ -383,12 +493,58 @@ instructions.
 
 ## Verification
 
+- 2026-12-14 Phase 2C passed lint, type checking, all 40 tests, the webpack
+  production build and browser checks
+  on isolated PostgreSQL. Chrome checked anonymous access, dashboard links,
+  the three views at 320–1080 px, phone search, missing assignments, filtering,
+  empty lists, missing stays and sample admin records. A4 printing produced
+  a confirmed roster, separate vehicle and hotel pages, a separate unassigned
+  seat list and a single page for one selected vehicle.
+
+- 2026-12-14 dashboard phases 2A and 2B passed lint, the webpack production build
+  and 37 tests. Isolated PostgreSQL and Chrome checks covered widths from
+  320 to 1280 pixels, 23 pending payments across two pages, queue filtering
+  and return navigation, refresh after refund recording, empty results,
+  partial collections, readiness and seat, hotel and balance links.
+
+- 2026-12-14 admin hold review passed lint, type checking, the webpack
+  production build and 33 tests. Isolated Chrome checks verified the expired
+  hold and pending payment labels together in search and booking details,
+  the release restriction for pending and returned payments, and successful
+  release of an unpaid hold with no payment history.
+
+- 2026-12-14 logo checkpoint passed lint, TypeScript, the webpack production
+  build and all 33 tests. Mobile Chrome loaded the logo on the homepage,
+  trial tour and login page. Both rendered voucher headers showed the logo.
+  All 14 mock notifications across nine event types embedded the original PNG.
+  The isolated browser rehearsal passed late deposit approval and room checks.
+
+- Chrome on isolated PostgreSQL downloaded Bangla and English vouchers after
+  deposit and balance approval. Anonymous access, another customer, a pending
+  booking and a cancelled booking were denied. Both PDFs were reviewed.
+  A 20-traveller fixture verified pagination. A mock transport captured all
+  nine notice types, including rejection, returned transfer and staff release.
+  Only the account address received test payloads. No external mail was sent.
+
+- Mobile Chrome on disposable PostgreSQL verified formatted Bangla phone
+  search with the country code, the Pending tab, English after reload,
+  per-traveller seat and room information, payment history and switching
+  back to Bangla. Keeping a booking and pressing Escape left it confirmed.
+  Changing the refund while the dialog was open blocked cancellation.
+  Explicit confirmation after review moved it to History for refund tracking.
+
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
-- `npm test`: 23 passed with an isolated PostgreSQL server.
+- `TEST_NEXT_MODE=start npm test`: 33 passed with an isolated PostgreSQL server.
 - `npm run build -- --webpack`: passed. Turbopack could not bind its worker
   port in the local tool environment.
 - `git diff --check`: passed.
+- Mobile Chrome on isolated PostgreSQL with simulated sign-in verified the
+  checkout return link, fare updates, amount limits, instruction switching
+  and copying, expiry, late bKash approval, bank balance, cancellation and
+  refund. A second checkout verified a ৳700.50 Nagad submission, Rocket
+  instructions and the missing-policy block. Real transfers remain disabled
+  on the two unconfigured live tours.
 - An isolated PostgreSQL integration check verified the guest toggle, updated
   quote revalidation, simultaneous last-seat requests, idempotent retries,
   the 15-minute expiry, and reuse of released capacity.
@@ -452,6 +608,13 @@ instructions.
   rejection of a mismatched verification amount, a bank transfer for the
   balance, and cancellation using the refund rate captured at checkout.
   Staff recorded the completed refund and cancellation released the room.
+  The isolated Chrome rehearsal passed again on December 13 with simulated
+  sessions and transfers. The recorded refund was ৳720 on ৳1,200 verified.
+- On December 13 the owner also tested the full payment flow on isolated
+  localhost. Staff verified a simulated ৳1,200 bKash payment. The customer
+  cancelled and saw the completed ৳720 refund. The database retained the
+  original approved payment, cancellation time, staff audit and refund
+  reference. All four seats and four allotted room places were available.
 - Chrome on a mobile viewport verified the dashboard, queue order, direct
   review of a booking beyond the departure's first page, payment and refund
   updates, return filters, and booking search. A separate migration 8
@@ -499,6 +662,9 @@ configure only an isolated localhost test server to run those checks.
   review. A replacement hold must check current capacity again.
 - Staff release of unpaid pending holds is implemented with an audit record.
   Booking-level payment terms govern self-service cancellations and staff refunds.
+- Admin booking search and details show payment review separately from hold
+  expiry. An active hold with payment history explains why staff cannot release
+  it. A pending submission still offers payment review after expiry.
 
 ### 3. Connect confirmed guests to bus and hotel assignment
 
@@ -538,8 +704,9 @@ configure only an isolated localhost test server to run those checks.
 
 ### 5. Complete checkout and verify a release
 
-- Rehearse a paid booking and refund with the operator in an isolated
-  environment before enabling paid checkout on the shared deployment.
+- Confirm real payment instructions and cancellation terms for each live
+  tour before enabling paid checkout. Check whether the cutoff has already
+  passed for near-term departures.
 - After payment gateway integration, add an admin setting to select manual
   or automatic verification. Make both modes use the same confirmation
   rules for capacity, expiry, and payment deduplication.

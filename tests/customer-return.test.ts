@@ -12,3 +12,11 @@ test("customer sign-in rejects external redirects and admin destinations", () =>
     assert.equal(customerReturnTo(value), "/account/bookings");
   }
 });
+
+test("checkout keeps only valid room and traveller counts across Google sign-in", () => {
+  const checkout = "/tours/river?reserve=12&party=4,2,1,0";
+  assert.equal(customerReturnTo(checkout + "&email=private#extra"), checkout);
+  for (const party of ["0,2,1,1", "1,0,1,0", "1,20,1,0", "1,1,0,-1", "1,1,1,0,2", "1,2,1,0%26next=/admin"]) {
+    assert.equal(customerReturnTo("/tours/river?reserve=12&party=" + party), "/tours/river");
+  }
+});

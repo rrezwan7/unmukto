@@ -34,6 +34,8 @@ export function ReservationForm({
   manualPayment: boolean;
   customer?: { name?: string | null; email?: string | null };
 }) {
+  const [contact, setContact] = useState(customer?.name ?? "");
+  const [sameName, setSameName] = useState(false);
   const reservationKey = useRef<string | null>(null);
   const [result, setResult] = useState<ReservationResponse | null>(null);
   const [pending, setPending] = useState(false);
@@ -59,7 +61,7 @@ export function ReservationForm({
           </>
         )}
         {customer && <Link className="inline-block underline underline-offset-4"
-          href={manualPayment ? `/account/bookings#${result.bookingNumber}` : "/account/bookings"}>
+          href={manualPayment ? `/account/bookings?checkout=${result.bookingNumber}` : "/account/bookings"}>
           {manualPayment && !confirmed ? "পেমেন্টের ধাপে যান" : "আমার বুকিং দেখুন"}
         </Link>}
       </div>
@@ -100,6 +102,9 @@ export function ReservationForm({
       });
       const data = await response.json() as ReservationResponse;
       setResult(data);
+      if (customer && manualPayment && "bookingNumber" in data) {
+        window.location.replace("/account/bookings?checkout=" + encodeURIComponent(data.bookingNumber));
+      }
     } catch {
       setResult({ error: "সংযোগে সমস্যা হয়েছে। একই তথ্য দিয়ে আবার চেষ্টা করুন।" });
     } finally {
@@ -118,7 +123,7 @@ export function ReservationForm({
           : "আসন ১৫ মিনিটের জন্য ধরে রাখা হবে। রুমের অনুরোধও জমা হবে।"}</p>
         <label className="block">
           যোগাযোগের নাম
-          <input name="contactName" defaultValue={customer?.name ?? ""} autoComplete="name" maxLength={100} required className={inputClass} />
+          <input name="contactName" value={contact} onChange={e => setContact(e.target.value)} autoComplete="name" maxLength={100} required className={inputClass} />
         </label>
         <label className="block">
           ফোন নম্বর
@@ -128,10 +133,16 @@ export function ReservationForm({
           ইমেইল (ঐচ্ছিক)
           <input name="contactEmail" defaultValue={customer?.email ?? ""} type="email" autoComplete="email" maxLength={254} className={inputClass} />
         </label>
+        <label className="flex items-center gap-2 py-2">
+          <input type="checkbox" checked={sameName} onChange={e => setSameName(e.target.checked)} />
+          প্রথম যাত্রীর নাম যোগাযোগের নামের মতোই
+        </label>
         {groups.flatMap(({ type, label, count }) => Array.from({ length: count }, (_, index) => (
           <label key={`${type}-${index}`} className="block">
             {label} {bangla.format(index + 1)}-এর নাম
-            <input name={`${type}-${index}`} maxLength={100} required className={inputClass} />
+            {sameName && type === "ADULT" && index === 0
+              ? <input name="ADULT-0" value={contact} readOnly className={inputClass} />
+              : <input name={`${type}-${index}`} maxLength={100} required className={inputClass} />}
           </label>
         )))}
         <button type="submit" className="w-full rounded-lg bg-[#254f3e] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#193d32]">

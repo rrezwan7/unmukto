@@ -6,6 +6,7 @@ import { bookingRoomHolds, checkoutLodgingSetting, planCheckoutRoomHolds } from 
 import { guestBookingIsEnabled } from "@/lib/booking-settings";
 import { bookingIdIsValid, getDepartureBookingQuote } from "@/lib/departure-booking-quote";
 import { lockDeparture } from "@/lib/reservation-inventory";
+import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 
 const holdMinutes = 15;
@@ -87,7 +88,8 @@ export async function POST(request: Request) {
       departureId, roomOptionId, quoteVersion, name, phone, email, travelers,
     ])).digest("hex");
 
-    return await db.transaction(async (tx) => {
+    let createdId: number | undefined;
+    const response = await db.transaction(async (tx) => {
       // Serialize availability checks and inserts for the same departure.
       if (!(await lockDeparture(tx, departureId))) return fail("এই যাত্রাটি পাওয়া যায়নি।", 404);
 
@@ -194,12 +196,15 @@ export async function POST(request: Request) {
         });
       }
 
+      createdId = booking.id;
       return Response.json({
         bookingNumber: booking.bookingNumber,
         holdExpiresAt: holdExpiresAt.toString(),
         lodgingHeld: roomHolds.length > 0,
       }, { status: 201 });
     });
+    if (customer && createdId) notifyCustomer(createdId, { kind: "held" });
+    return response;
   } catch (error) {
     console.error("CREATE RESERVATION ERROR:", error);
     return fail("এখন আসন সংরক্ষণ করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।", 500);

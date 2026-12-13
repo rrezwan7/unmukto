@@ -29,6 +29,8 @@ export function queueHref(filter: ReturnType<typeof queueFilter>, page = 1) {
   return query.size ? `/admin?${query}` : "/admin";
 }
 
+export const adminDay = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
+
 export const adminDate = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",
 });
