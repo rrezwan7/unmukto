@@ -1,3 +1,4 @@
+import PassengerLists from "./passenger-lists";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -20,6 +21,7 @@ import { LegacyAssignmentLink } from "./legacy-assignment-link";
 const tabs = [
   { value: "bookings", label: "Bookings" },
   { value: "assignments", label: "Assignments" },
+  { value: "lists", label: "Passenger lists" },
   { value: "setup", label: "Setup" },
 ] as const;
 
@@ -59,14 +61,14 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
       {query.tab === undefined && <LegacyAssignmentLink />}
       <header className="space-y-2">
-        <Link href="/admin/departures" className="text-sm text-muted-foreground hover:underline">← Back to departures</Link>
+        <Link href="/admin/departures" className="text-sm text-muted-foreground hover:underline print:hidden">← Back to departures</Link>
         <h1 className="text-2xl font-semibold">{departure.tour?.title ?? "Departure"}</h1>
         <p className="text-sm text-muted-foreground">
           {schedule.departureDate}{schedule.departureTime && ` at ${schedule.departureTime} (Bangladesh time)`}
         </p>
       </header>
 
-      <nav aria-label="Departure sections" className="mt-5 flex flex-wrap gap-2 border-b pb-3">
+      <nav aria-label="Departure sections" className="mt-4 grid grid-cols-2 gap-1.5 border-b pb-3 sm:flex sm:flex-wrap print:hidden">
         {tabs.map(({ value, label }) => {
           const query = new URLSearchParams(bookingsQuery);
           query.set("tab", value);
@@ -75,6 +77,8 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
             className={`${adminLink} ${tab === value ? "border-foreground bg-muted" : ""}`}>{label}</Link>;
         })}
       </nav>
+
+      {tab === "lists" && <PassengerLists departureId={departureId} trip={`${departure.tour?.title ?? "Departure"} · ${schedule.departureDate}`} />}
 
       {tab === "bookings" && <GuestReservations lodgingAvailable={await lodgingHoldSchemaAvailable()}
         departureId={departureId} requestedStatus={guestStatus} requestedPage={guestPage} />}

@@ -388,7 +388,27 @@ departure allocation/availability and passenger seat assignment before this sess
   breakdown. Only approval changes the official paid and due amounts.
 - Ready to depart covers confirmed guests, their required seat and lodging
   assignments and settled balances. No migration or deployment is needed
-  for local testing. Passenger manifests and exports remain separate work.
+  for local testing.
+
+### Phase 2C
+
+- The dashboard and each departure link to **Passenger lists**. Only confirmed
+  bookings from that departure appear. Staff can search by passenger name,
+  phone or booking reference. A booking contact number is labelled when used
+  in place of a passenger phone.
+- **Bus seats** groups travellers by vehicle in seat order. It includes a
+  separate group for eligible passengers missing seats. **Hotel rooms**
+  groups by scheduled stay and room, excludes bookings without lodging, and
+  omits phones. Staff can select one bus or stay and filter missing assignments.
+  Browser printing respects the selected list and filters. Groups start on
+  separate pages and table headings repeat. Spreadsheet exports remain future work.
+- Use `npm run demo` for persistent local sample data. See README for details.
+  Dates are relative to initial seeding. Four tours and six departures show
+  incomplete and ready trips, a missing hotel schedule, free confirmation,
+  balance review, expired and active holds, refunds and release history.
+  Three sample holds start with 12 hours to allow time to explore. New
+  reservations retain the 15-minute rule. No hosted data, email settings,
+  assignment rules or booking records were changed by the demo.
 
 ### Existing navigation and review rules
 
@@ -410,7 +430,7 @@ departure allocation/availability and passenger seat assignment before this sess
   days. It shows unassigned eligible seats, incomplete scheduled hotel stays,
   missing stays when lodging was requested, and outstanding balances for
   confirmed bookings. Each count opens the relevant trip section.
-- Departure details have **Bookings**, **Assignments**, and **Setup** tabs.
+- Departure details have **Bookings**, **Assignments**, **Passenger lists** and **Setup** tabs.
   Assignments contains passenger seat and room tools. Setup contains schedule,
   fares, room options, vehicle allocation, hotel stays, and room allotments.
   Existing booking-specific assignment links continue to open the right tab.
@@ -472,6 +492,14 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 Phase 2C passed lint, type checking, all 40 tests, the webpack
+  production build and browser checks
+  on isolated PostgreSQL. Chrome checked anonymous access, dashboard links,
+  the three views at 320–1080 px, phone search, missing assignments, filtering,
+  empty lists, missing stays and sample admin records. A4 printing produced
+  a confirmed roster, separate vehicle and hotel pages, a separate unassigned
+  seat list and a single page for one selected vehicle.
 
 - 2026-12-14 dashboard phases 2A and 2B passed lint, the webpack production build
   and 37 tests. Isolated PostgreSQL and Chrome checks covered widths from

@@ -12,7 +12,8 @@
     "contract:emit": "prisma contract emit",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:inventory:local": "node --import tsx scripts/test-inventory-local.ts"
+    "test:inventory:local": "node --import tsx scripts/test-inventory-local.ts",
+    "demo": "bash scripts/demo.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

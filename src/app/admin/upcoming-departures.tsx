@@ -51,6 +51,9 @@ export function UpcomingDepartures({ departures }: {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {trip.ready && <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800"><CheckCircle2 size={16} aria-hidden />Ready to depart</span>}
+                {trip.confirmedBookings > 0 && <Link href={href + "?tab=lists"}
+                  aria-label={`Passenger lists for ${trip.title} ${date.format(trip.departure)}`}
+                  className="inline-flex min-h-10 items-center font-medium underline underline-offset-4">Passenger lists</Link>}
                 <Link href={href} aria-label={`Manage trip ${trip.title} ${date.format(trip.departure)}`}
                   className="ml-auto inline-flex min-h-10 items-center rounded-lg border px-3 font-medium hover:bg-[#f6f7f1]">Manage trip</Link>
               </div>

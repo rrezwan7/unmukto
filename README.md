@@ -10,6 +10,26 @@ are in [Architecture review](ARCHITECTURE_REVIEW.md); see
 
 Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+## Local admin demo
+
+Run `npm run demo` with port 3000 free, then sign in at
+[Dashboard](http://localhost:3000/admin) using your configured admin GitHub
+account. The **Demo** badge identifies the isolated environment. To use an
+existing production build locally, run `npm run demo -- --start`.
+
+The launcher requires Bash, OpenSSL and local PostgreSQL tools including
+`pg_config` and `initdb`. It starts a private PostgreSQL cluster on
+127.0.0.1 port 55492, applies the existing migrations there, and loads
+sample data on first use. Data persists under `~/.local/share/unmukto-demo`.
+The launcher disables booking email and overrides the database connection
+for this process only. Ordinary `npm run dev` still uses your normal settings.
+No real transfers are needed. The sample transactions are fictional.
+
+Try [Sajek passenger lists](http://localhost:3000/admin/departures/1?tab=lists)
+for multiple vehicles, two hotels and missing assignments. Print list uses
+the current search and filters. Choose Save as PDF in the print dialog to
+keep a copy. Admin printouts can contain contact details.
+
 ## Getting Started
 
 First, run the development server:
