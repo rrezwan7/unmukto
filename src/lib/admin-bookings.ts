@@ -1,4 +1,5 @@
 import "server-only";
+import { phoneSearchDigits } from "./booking-search";
 import { db } from "@/prisma/db";
 
 export const adminPageSize = 20;
@@ -25,9 +26,11 @@ export function adminPageNumber(value: string | string[] | undefined) {
 }
 
 export async function adminBookingList(search: string, pendingOnly: boolean, page: number, paymentReview: boolean) {
+  const phone = phoneSearchDigits(search);
   return db.runtime().query(db.raw.sql`
     SELECT b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure,
            coalesce(b."guestContactName", u.name, '') AS customer,
+           coalesce(b."guestContactPhone", u.phone, '') AS phone,
            b."totalAmount"::text AS total,
            CASE WHEN b.status = 'PENDING' AND b."holdExpiresAt" <= statement_timestamp()
                 THEN 'Expired' ELSE initcap(b.status::text) END AS status,
@@ -41,16 +44,21 @@ export async function adminBookingList(search: string, pendingOnly: boolean, pag
         SELECT 1 FROM "Payment" p WHERE p."bookingId" = b.id AND p.status = 'PENDING'
       ) AS pending
     ) payment
-    WHERE position(lower(${search}::text) in lower(concat_ws(' ', b."bookingNumber", b."guestContactName",
+    WHERE (position(lower(${search}::text) in lower(concat_ws(' ', b."bookingNumber", b."guestContactName",
       b."guestContactEmail", b."guestContactPhone", u.name, u.email, u.phone, t.title,
       to_char(d."departureDate" AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD')))) > 0
+      OR (${phone}::text <> '' AND EXISTS (
+        SELECT 1 FROM (VALUES (b."guestContactPhone"), (u.phone)) AS contacts(number)
+        WHERE position(${phone}::text in regexp_replace(
+          translate(contacts.number, '০১২৩৪৫৬৭৮৯', '0123456789'), '[^0-9]', '', 'g')) > 0
+      )))
       AND (NOT ${pendingOnly}::boolean OR (
         b.status = 'PENDING' AND (b."holdExpiresAt" IS NULL OR b."holdExpiresAt" > statement_timestamp() OR payment.pending)
       ))
     ORDER BY b.id DESC
     LIMIT ${adminPageSize + 1}::int OFFSET ${(page - 1) * adminPageSize}::int
   `.returnsRow({
-    ...bookingColumns, customer: "pg/text@1", total: "pg/text@1", status: "pg/text@1", paymentPending: "pg/bool@1",
+    ...bookingColumns, phone: "pg/text@1", customer: "pg/text@1", total: "pg/text@1", status: "pg/text@1", paymentPending: "pg/bool@1",
   }).build());
 }
 

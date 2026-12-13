@@ -296,7 +296,25 @@ departure allocation/availability and passenger seat assignment before this sess
   instructions and keeps reporting available for prior transfers. Payment
   submission leads to a review status. Staff still verify the transfer.
 - No migration or production payment configuration changes. The owner
-  deferred enabling real transfers. The My Bookings redesign remains separate.
+  deferred enabling real transfers.
+- The owner rehearsed a ৳500 bKash deposit and a ৳700 bank balance on an
+  isolated ৳1,200 booking. Both transfers were approved and the confirmed
+  booking showed zero due. This rehearsal used simulated transfers.
+
+## Customer dashboard phase 2
+
+- My Bookings groups trips into Upcoming, Pending and History. A confirmed
+  future trip stays in Upcoming during balance review. Expired holds with
+  transfers under review remain visible in Pending.
+- Open booking details for travellers, seat labels, rooms by hotel stay,
+  transaction history and cancellation terms. Eligible cancellations open
+  a confirmation dialog. The server checks the displayed refund against
+  the current verified amount and the terms saved at booking.
+- Bangla is the default. The language button remembers English or Bangla
+  for the dashboard and its payment view in the current browser. Tour names,
+  payment instructions and other operator-provided text stay as entered.
+- Admin booking search accepts formatted contact numbers, Bangla digits
+  and Bangladesh country codes. This checkpoint needs no migration.
 
 ## Manual deposits, balances, and cancellations
 
@@ -404,9 +422,16 @@ instructions.
 
 ## Verification
 
+- Mobile Chrome on disposable PostgreSQL verified formatted Bangla phone
+  search with the country code, the Pending tab, English after reload,
+  per-traveller seat and room information, payment history and switching
+  back to Bangla. Keeping a booking and pressing Escape left it confirmed.
+  Changing the refund while the dialog was open blocked cancellation.
+  Explicit confirmation after review moved it to History for refund tracking.
+
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
-- `TEST_NEXT_MODE=start npm test`: 27 passed with an isolated PostgreSQL server.
+- `TEST_NEXT_MODE=start npm test`: 29 passed with an isolated PostgreSQL server.
 - `npm run build -- --webpack`: passed. Turbopack could not bind its worker
   port in the local tool environment.
 - `git diff --check`: passed.

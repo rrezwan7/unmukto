@@ -19,7 +19,7 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
       <h1 className="text-2xl font-semibold tracking-tight">Bookings</h1>
       <Form action="/admin/bookings" className="space-y-2">
         {pending && <input type="hidden" name="status" value="pending" />}
-        <label htmlFor="booking-search" className="text-sm font-medium">Search by booking reference, customer, or departure</label>
+        <label htmlFor="booking-search" className="text-sm font-medium">Search by booking reference, customer, phone number, or departure</label>
         <div className="flex flex-wrap gap-2">
           <input id="booking-search" key={search} name="q" type="search" defaultValue={search} maxLength={100}
             className="h-10 min-w-0 grow rounded-md border bg-background px-3 sm:max-w-md" />
@@ -46,7 +46,7 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 text-sm">
                 <div className="min-w-0 space-y-1">
                   <p className="wrap-anywhere font-semibold">{row.reference} · {row.tour}</p>
-                  {row.customer && <p className="wrap-anywhere">{row.customer}</p>}
+                  {(row.customer || row.phone) && <p className="wrap-anywhere">{[row.customer, row.phone].filter(Boolean).join(" · ")}</p>}
                   <p className="text-muted-foreground">
                     {adminDate.format(row.departure)} (Bangladesh time) · ৳{row.total}
                   </p>

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Compass, ArrowUpRight } from "lucide-react";
 
-export function PublicHeader({ activePath, compact }: { activePath?: string; compact?: boolean }) {
+export function PublicHeader({ activePath, compact, english }: { activePath?: string; compact?: boolean; english?: boolean }) {
   return (
     <header className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-12 md:py-7">
       <Link
         href="/"
         className="flex items-center gap-3 text-inherit transition-opacity hover:opacity-90"
-        aria-label="উন্মুক্ত হোম"
+        aria-label={english ? "Unmukto home" : "উন্মুক্ত হোম"}
       >
         <span className="grid size-11 place-items-center rounded-full border border-[#193d32] text-[#193d32]">
           <Compass size={24} strokeWidth={1.5} aria-hidden="true" />
@@ -17,7 +17,7 @@ export function PublicHeader({ activePath, compact }: { activePath?: string; com
             UNMUKTO<span className="text-[#b27433]">.</span>
           </strong>
           <small className="block text-[10px] tracking-wider text-[#61746a]">
-            খোলা পথে, নতুন গল্পে
+            {english ? "Open roads, new stories" : "খোলা পথে, নতুন গল্পে"}
           </small>
         </span>
       </Link>

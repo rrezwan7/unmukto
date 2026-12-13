@@ -6,36 +6,40 @@ import { customerAuth, getCustomerSession } from "@/customer-auth";
 import { PublicHeader } from "@/components/public-header";
 import { CheckoutSteps } from "@/components/checkout-steps";
 import { PaymentForm } from "./payment-form";
-import { ActionForm } from "@/components/action-form";
+import { CalendarDays, Bus, BedDouble, ChevronDown, Users } from "lucide-react";
+import { passengerNeedsSeat } from "@/lib/reservation-inventory";
+import { bookingTab, dashboardFormat } from "@/lib/customer-bookings";
+import { CancelBooking } from "./cancel-booking";
+import { englishBookings, switchLanguage } from "./language";
 import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
 import { cancellationDeadline, depositRequired, paymentChannels, refundFor, takaMinor, takaString } from "@/lib/tour-payment-rules";
-import { manageBookingPayment } from "./payment-actions";
 
 export const dynamic = "force-dynamic";
 
 const bengali = Noto_Sans_Bengali({ subsets: ["bengali", "latin"], display: "swap" });
-const date = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
-const deadline = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
-const statusLabels = {
-  CONFIRMED: "নিশ্চিত",
-  PENDING: "নিশ্চিতকরণের অপেক্ষায়",
-  CANCELLED: "বাতিল",
-  COMPLETED: "সম্পন্ন",
-  REFUNDED: "টাকা ফেরত দেওয়া হয়েছে",
-  EXPIRED: "সংরক্ষণের মেয়াদ শেষ",
-};
+const tabs = ["upcoming", "pending", "history"] as const;
+const primary = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#254f3e] px-4 py-2 font-semibold text-white hover:bg-[#193d32]";
 
 export default async function CustomerBookingsPage({ searchParams }: {
-  searchParams: Promise<{ checkout?: string | string[] }>;
+  searchParams: Promise<{ checkout?: string | string[]; tab?: string | string[] }>;
 }) {
-  const { checkout } = await searchParams;
+  const { checkout, tab } = await searchParams;
   const customer = await getCustomerSession();
   if (!customer) redirect("/account/sign-in");
 
   const { db } = await import("@/prisma/db");
   const allBookings = await db.orm.public.CustomerBooking.where({ customerAccountId: customer.customerAccountId })
-    .include("booking", (booking) => booking.select("bookingNumber", "status", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "departureId")
+    .include("booking", (booking) => booking.select("bookingNumber", "status", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "departureId", "childFeeEnabledAtBooking", "roomOptionId")
+      .include("passengers", passengers => passengers.select("id", "name", "passengerType")
+        .include("seatAssignment", seat => seat.select("departureId")
+          .include("seat", row => row.select("seatNumber"))
+          .include("departureVehicle", allocation => allocation.select("visibleToCustomer", "displayName")
+            .include("vehicle", vehicle => vehicle.select("name"))))
+        .include("roomAssignments", rooms => rooms.select("hotelStayId")
+          .include("room", room => room.select("roomNumber"))))
       .include("departure", (departure) => departure.select("departureDate")
+        .include("hotelStays", stays => stays.select("id", "checkInDate")
+          .include("hotel", hotel => hotel.select("name")).orderBy(stay => stay.checkInDate.asc()))
         .include("tour", (tour) => tour.select("title"))))
     .orderBy((link) => link.bookingId.desc())
     .all();
@@ -46,112 +50,213 @@ export default async function CustomerBookingsPage({ searchParams }: {
     ? await db.orm.public.BookingPaymentTerms.where((row) => row.bookingId.in(bookingIds)).all()
     : [];
   const termsById = new Map(terms.map((row) => [row.bookingId, row]));
-  const paymentBookingIds = terms.map(({ bookingId }) => bookingId);
-  const payments = paymentBookingIds.length
-    ? await db.orm.public.Payment.where((payment) => payment.bookingId.in(paymentBookingIds))
-      .select("id", "bookingId", "amount", "method", "status").orderBy((payment) => payment.id.desc()).all()
+  const payments = bookingIds.length
+    ? await db.orm.public.Payment.where((payment) => payment.bookingId.in(bookingIds))
+      .select("id", "bookingId", "amount", "method", "status", "referenceNumber").orderBy((payment) => payment.id.desc()).all()
     : [];
 
   const now = Temporal.Now.instant().epochMilliseconds;
 
+  const en = await englishBookings();
+  const fmt = dashboardFormat(en);
+  const labels = {
+    upcoming: en ? "Upcoming" : "আসন্ন",
+    pending: en ? "Pending" : "অপেক্ষমাণ",
+    history: en ? "History" : "ইতিহাস",
+  };
+  const statuses = {
+    CONFIRMED: en ? "Confirmed" : "নিশ্চিত",
+    PENDING: en ? "Awaiting confirmation" : "নিশ্চিতকরণের অপেক্ষায়",
+    CANCELLED: en ? "Cancelled" : "বাতিল",
+    COMPLETED: en ? "Completed" : "সম্পন্ন",
+    REFUNDED: en ? "Refunded" : "টাকা ফেরত দেওয়া হয়েছে",
+    EXPIRED: en ? "Hold expired" : "সংরক্ষণের মেয়াদ শেষ",
+  };
+  const paymentStatuses = {
+    PENDING: en ? "Under review" : "যাচাই চলছে", APPROVED: en ? "Verified" : "যাচাই হয়েছে",
+    REJECTED: en ? "Rejected" : "গ্রহণ করা হয়নি", REFUNDED: en ? "Refunded" : "ফেরত দেওয়া হয়েছে",
+  };
+  const rows = owned.flatMap(({ bookingId, booking }) => {
+    const departure = booking?.departure;
+    if (!booking || !departure) return [];
+    const departureMs = departure.departureDate.epochMilliseconds;
+    const expired = booking.status === "PENDING" && booking.holdExpiresAt && booking.holdExpiresAt.epochMilliseconds <= now;
+    const status = expired ? "EXPIRED" as const : booking.status;
+    const history = payments.filter(p => p.bookingId === bookingId);
+    const reviewing = history.some(p => p.status === "PENDING");
+    return [{ bookingId, booking, departure, departureMs, status, history, reviewing,
+      group: bookingTab(status, departureMs, now, reviewing) }];
+  });
+  const selected = (checkout ? rows[0]?.group : tabs.find(key => key === tab))
+    ?? tabs.find(key => rows.some(row => row.group === key)) ?? "upcoming";
+  const shown = checkout ? rows : rows.filter(row => row.group === selected);
+  if (selected === "upcoming") shown.sort((a, b) => a.departureMs - b.departureMs);
+
   return (
-    <div lang="bn" className={`min-h-screen bg-[#f7f7ee] text-[#193d32] ${bengali.className}`}>
-      <PublicHeader activePath="/account/bookings" compact={Boolean(checkout)} />
-      <main className="mx-auto max-w-2xl px-4 pb-10 pt-2">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div lang={en ? "en" : "bn"} className={`min-h-screen bg-[#f7f7ee] text-[#193d32] ${bengali.className}`}>
+      <PublicHeader compact english={en} />
+      <main className="mx-auto max-w-3xl px-4 pb-16">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold">{checkout ? "ট্যুর বুকিং" : "আমার বুকিং"}</h1>
-            {!checkout && customer.user?.email && <p className="mt-2 break-all text-[#526558]">{customer.user.email}</p>}
+            <h1 className="text-3xl font-bold tracking-tight">{checkout ? (en ? "Tour booking" : "ট্যুর বুকিং") : (en ? "My bookings" : "আমার বুকিং")}</h1>
+            {!checkout && <p className="mt-1 break-all text-sm text-[#526558]">{customer.user?.email}</p>}
           </div>
-          {checkout ? <Link href="/account/bookings" className="underline underline-offset-4">আমার বুকিং দেখুন</Link> :
-          <form action={async () => {
-            "use server";
-            if (!await getCustomerSession()) redirect("/account/sign-in");
-            await customerAuth.signOut({ redirectTo: "/tours" });
-          }}>
-            <button type="submit" className="rounded-lg border border-[#cad2c4] px-3 py-2">সাইন আউট</button>
-          </form>}
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <form action={switchLanguage}>
+              <button type="submit" name="language" value={en ? "bn" : "en"} lang={en ? "bn" : "en"}
+                className="min-h-10 rounded-full border border-[#cad2c4] bg-white px-4 font-semibold">{en ? "বাংলা" : "English"}</button>
+            </form>
+            {checkout ? <Link href={`/account/bookings?tab=${selected}#${checkout}`} className="underline underline-offset-4">{en ? "My bookings" : "আমার বুকিং দেখুন"}</Link> :
+              <form action={async () => {
+                "use server";
+                if (!await getCustomerSession()) redirect("/account/sign-in");
+                await customerAuth.signOut({ redirectTo: "/tours" });
+              }}>
+                <button className="min-h-10 underline underline-offset-4" type="submit">{en ? "Sign out" : "সাইন আউট"}</button>
+              </form>}
+          </div>
         </div>
-        {owned.length === 0 ? (
-          <p className="mt-8 rounded-lg border border-[#cad2c4] p-4">
-            এখনো কোনো বুকিং নেই। <Link href="/tours" className="underline underline-offset-4">ট্যুর দেখুন</Link>
-          </p>
-        ) : (
-          <ul className="mt-8 divide-y divide-[#cad2c4] rounded-lg border border-[#cad2c4] bg-white">
-            {owned.map(({ bookingId, booking }) => {
-              if (!booking?.departure) return null;
-              const expired = booking.status === "PENDING" && booking.holdExpiresAt &&
-                booking.holdExpiresAt.epochMilliseconds <= now;
-              const status = expired ? "EXPIRED" : booking.status;
-              const policy = termsById.get(bookingId);
-              const history = payments.filter((payment) => payment.bookingId === bookingId);
-              const pendingPayment = history.some((payment) => payment.status === "PENDING");
-              const departureMs = booking.departure.departureDate.epochMilliseconds;
-              const cancelBefore = policy ? cancellationDeadline(departureMs, policy.cancellationDays) : 0;
-              const active = booking.status === "PENDING" || booking.status === "CONFIRMED";
-              const due = takaMinor(booking.dueAmount) ?? BigInt(0);
-              const minimum = policy && booking.status === "PENDING"
-                ? takaString(depositRequired(booking.totalAmount, policy.minimumDeposit)) : booking.dueAmount;
-              const canPay = policy && active && due > BigInt(0) && !pendingPayment && now < departureMs;
-              return (
-                <li key={bookingId} id={booking.bookingNumber} className="scroll-mt-8 space-y-1 p-4 text-sm">
-                  {checkout && <CheckoutSteps step={canPay ? 3 : 4} />}
-                  {pendingPayment && (
-                    <div role="status" className="mb-4 rounded-xl bg-[#edf2e9] p-4">
-                      <p className="text-lg font-bold">পেমেন্টের তথ্য জমা হয়েছে</p>
-                      <p>যাচাই চলছে। একই টাকা আবার পাঠাবেন না।</p>
-                      {booking.status === "PENDING" && <p>বুকিং এখনও নিশ্চিত হয়নি। সংরক্ষণের মেয়াদ শেষ হলে আসন ও রুমের প্রাপ্যতা আবার যাচাই করা হবে।</p>}
-                    </div>
-                  )}
-                  <h2 className="text-lg font-semibold">{booking.departure.tour?.title}</h2>
-                  <p>{date.format(booking.departure.departureDate.epochMilliseconds)}</p>
-                  <p className="break-all">{booking.bookingNumber} · {checkout && canPay && status === "PENDING" ? "পেমেন্ট বাকি" : statusLabels[status]}</p>
-                  <p>মোট ভাড়া ৳{booking.totalAmount}</p>
-                  {!(checkout && canPay) && status === "PENDING" && booking.holdExpiresAt && (
-                    <p>আসন সংরক্ষণের সময় {deadline.format(booking.holdExpiresAt.epochMilliseconds)} পর্যন্ত (বাংলাদেশ সময়)।</p>
-                  )}
-                  {policy && (
-                    <div className="space-y-3 border-t pt-3">
-                      {(!checkout || history.length > 0) && <p>যাচাই করা পেমেন্ট ৳{booking.paidAmount} · বাকি ৳{booking.dueAmount}</p>}
-                      {history.length > 0 && <ul>
-                        {history.map((payment) => <li key={payment.id}>
-                          {paymentChannels.find(({ method }) => method === payment.method)?.label ?? payment.method} · ৳{payment.amount} · {
-                            { PENDING: "যাচাই চলছে", APPROVED: "যাচাই হয়েছে", REJECTED: "গ্রহণ করা হয়নি", REFUNDED: "ফেরত দেওয়া হয়েছে" }[payment.status]
-                          }
-                        </li>)}
-                      </ul>}
-                      {canPay && (checkout ? (
-                        <PaymentForm bookingId={bookingId} departureId={booking.departureId} minimum={minimum} due={booking.dueAmount}
-                          serverNow={now} departureMs={departureMs}
-                          holdUntil={booking.status === "PENDING" ? booking.holdExpiresAt?.epochMilliseconds : undefined}
-                          channels={paymentChannels.flatMap(({ method, field, label }) => {
-                            const instructions = policy[field];
-                            return instructions ? [{ method, label, instructions }] : [];
-                          })} />
-                      ) : (
-                        <Link className="inline-block rounded-xl bg-[#254f3e] px-4 py-3 font-semibold text-white"
-                          href={`/account/bookings?checkout=${booking.bookingNumber}`}>
-                          {expired ? "আগে পাঠানো পেমেন্ট জমা দিন" : booking.status === "CONFIRMED" ? "বাকি টাকা পরিশোধ করুন" : "পেমেন্টের ধাপে যান"}
-                        </Link>
-                      ))}
-                      {!checkout && active && now < cancelBefore && !pendingPayment && (
-                        <details>
-                          <summary className="cursor-pointer font-semibold">বুকিং বাতিল করুন</summary>
-                          <p className="my-2">{deadline.format(cancelBefore)} (বাংলাদেশ সময়)-এর আগে বাতিল করা যাবে। এখন বাতিল করলে ফেরত ৳{refundFor(booking.paidAmount, policy.refundPercent)}।</p>
-                          <ActionForm action={manageBookingPayment.bind(null, booking.departureId, bookingId, "cancel")} submit="বুকিং বাতিল নিশ্চিত করুন" />
-                        </details>
-                      )}
-                      {policy.cancelledAt && policy.refundAmount && (
-                        <p>ফেরতের পরিমাণ ৳{policy.refundAmount}{(takaMinor(policy.refundAmount) ?? BigInt(0)) > BigInt(0) &&
-                          (policy.refundedAt ? " · ফেরত দেওয়া হয়েছে" : " · ফেরতের অপেক্ষায়")}</p>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        {!checkout && (
+          <nav className="my-6 flex rounded-2xl bg-[#e4ebdf] p-1" aria-label={en ? "Booking status" : "বুকিংয়ের অবস্থা"}>
+            {tabs.map(key => (
+              <Link key={key} href={`/account/bookings?tab=${key}`} scroll={false} aria-current={selected === key ? "page" : undefined}
+                className="flex min-h-12 flex-1 flex-wrap items-center justify-center gap-1 rounded-xl px-1 text-sm font-semibold aria-[current=page]:bg-white aria-[current=page]:shadow-sm">
+                {labels[key]} <span className="text-xs text-[#526558]">({fmt.number(rows.filter(row => row.group === key).length)})</span>
+              </Link>
+            ))}
+          </nav>
         )}
+        {!shown.length && <p className="my-6 rounded-2xl border border-[#cad2c4] bg-white p-8 text-center">
+          {en ? "No bookings to show here." : "এখানে কোনো বুকিং নেই।"}
+        </p>}
+        <ul className="my-5 space-y-5">
+          {shown.map(({ bookingId, booking, departure, departureMs, status, history, reviewing }) => {
+            const policy = termsById.get(bookingId);
+            const cancelBefore = policy ? cancellationDeadline(departureMs, policy.cancellationDays) : 0;
+            const active = booking.status === "PENDING" || booking.status === "CONFIRMED";
+            const due = takaMinor(booking.dueAmount) ?? BigInt(0);
+            const minimum = policy && booking.status === "PENDING"
+              ? takaString(depositRequired(booking.totalAmount, policy.minimumDeposit)) : booking.dueAmount;
+            const canPay = policy && active && due > BigInt(0) && !reviewing && now < departureMs;
+            const title = departure.tour?.title ?? booking.bookingNumber;
+            const showAssignments = status === "CONFIRMED" || status === "COMPLETED";
+            const awaiting = en ? "Awaiting assignment" : "বরাদ্দের অপেক্ষায়";
+            const seats = booking.passengers.flatMap(p => p.seatAssignment?.departureId === booking.departureId && p.seatAssignment.seat
+              ? [p.seatAssignment.seat.seatNumber] : []);
+            const rooms = new Set(booking.passengers.flatMap(p => p.roomAssignments.flatMap(a =>
+              a.room && departure.hotelStays.some(s => s.id === a.hotelStayId) ? [a.room.roomNumber] : [])));
+            const refund = policy && refundFor(booking.paidAmount, policy.refundPercent);
+            return (
+              <li key={bookingId} id={booking.bookingNumber} className="space-y-4 rounded-2xl border border-[#cad2c4] bg-white p-4 text-sm shadow-sm sm:p-6">
+                {checkout && <CheckoutSteps step={canPay ? 3 : 4} english={en} />}
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="break-all font-mono text-xs text-[#526558]">{booking.bookingNumber}</p>
+                    <h2 className="my-2 break-words text-xl font-bold">{title}</h2>
+                    <p className="flex flex-wrap items-center gap-2 text-[#526558]">
+                      <CalendarDays size={16} />{fmt.date(departureMs)}
+                      <Users size={16} className="ml-2" />{fmt.number(booking.passengers.length)} {en ? (booking.passengers.length === 1 ? "traveller" : "travellers") : "জন"}
+                    </p>
+                  </div>
+                  <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === "CONFIRMED" ? "bg-emerald-100 text-emerald-900" : status === "PENDING" ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-700"}`}>
+                    {status === "PENDING" && canPay ? (en ? "Payment due" : "পেমেন্ট বাকি") : statuses[status]}
+                  </span>
+                </div>
+                {reviewing && (
+                  <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-950">
+                    <p className="font-bold">{en ? "Payment submitted" : "পেমেন্টের তথ্য জমা হয়েছে"}</p>
+                    <p>{en ? "Under review. Please do not send the same payment again." : "যাচাই চলছে। একই টাকা আবার পাঠাবেন না।"}</p>
+                    {booking.status === "PENDING" && <p>{en ? "Your booking is still unconfirmed. Availability is checked again if the hold expires." : "বুকিং এখনও নিশ্চিত হয়নি। সংরক্ষণের মেয়াদ শেষ হলে আসন ও রুমের প্রাপ্যতা আবার যাচাই করা হবে।"}</p>}
+                  </div>
+                )}
+                <dl className="grid grid-cols-3 gap-2 rounded-xl bg-[#edf2e9] p-3 sm:p-4">
+                  {[[en ? "Total" : "মোট ভাড়া", booking.totalAmount], [en ? "Verified" : "যাচাই করা", booking.paidAmount],
+                    [en ? "Due" : "বাকি", booking.dueAmount]].map(([label, amount]) => (
+                    <div key={label}><dt className="text-xs text-[#526558]">{label}</dt>
+                      <dd className="mt-1 break-all text-base font-bold sm:text-xl">{fmt.money(amount)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {!(checkout && canPay) && status === "PENDING" && booking.holdExpiresAt && (
+                  <p>{en ? "Held until" : "সংরক্ষণের শেষ সময়"} {fmt.deadline(booking.holdExpiresAt.epochMilliseconds)} ({en ? "Bangladesh time" : "বাংলাদেশ সময়"})</p>
+                )}
+                {!checkout && showAssignments && <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  <p className="flex items-center gap-2"><Bus size={17} />{en ? "Seats" : "আসন"} · {seats.join(", ") || awaiting}</p>
+                  {booking.roomOptionId && <p className="flex items-center gap-2"><BedDouble size={17} />{en ? "Rooms" : "রুম"} · {[...rooms].join(", ") || awaiting}</p>}
+                </div>}
+                {policy?.refundAmount && policy.cancelledAt && (
+                  <p className="rounded-xl bg-[#edf2e9] p-3 font-semibold">
+                    {en ? "Refund" : "ফেরতের পরিমাণ"} · {fmt.money(policy.refundAmount)}
+                    {takaMinor(policy.refundAmount)! > BigInt(0) && (policy.refundedAt
+                      ? (en ? " · Refunded" : " · ফেরত দেওয়া হয়েছে") : (en ? " · Refund pending" : " · ফেরতের অপেক্ষায়"))}
+                  </p>
+                )}
+                {canPay && (checkout ? (
+                  <PaymentForm english={en} bookingId={bookingId} departureId={booking.departureId} minimum={minimum} due={booking.dueAmount}
+                    serverNow={now} departureMs={departureMs}
+                    holdUntil={booking.status === "PENDING" ? booking.holdExpiresAt?.epochMilliseconds : undefined}
+                    channels={paymentChannels.flatMap(({ method, field, label }) => {
+                      const instructions = policy[field];
+                      return instructions ? [{ method, label, instructions }] : [];
+                    })} />
+                ) : (
+                  <Link className={primary} href={`/account/bookings?checkout=${booking.bookingNumber}`}>
+                    {status === "EXPIRED" ? (en ? "Report a previous transfer" : "আগে পাঠানো পেমেন্ট জমা দিন")
+                      : status === "CONFIRMED" ? (en ? "Pay balance" : "বাকি টাকা পরিশোধ করুন") : (en ? "Go to payment" : "পেমেন্টের ধাপে যান")}
+                  </Link>
+                ))}
+                <details open={Boolean(checkout && history.length)} className="group border-t border-[#e0e6da] pt-3">
+                  <summary className="flex min-h-10 cursor-pointer items-center justify-between font-semibold">
+                    {en ? "Booking details" : "বুকিংয়ের বিস্তারিত"} <ChevronDown size={18} className="group-open:rotate-180" />
+                  </summary>
+                  <h3 className="mt-3 font-bold">{en ? "Travellers" : "যাত্রীদের তথ্য"}</h3>
+                  <ul className="divide-y">
+                    {booking.passengers.map(p => {
+                      const assignment = p.seatAssignment?.departureId === booking.departureId ? p.seatAssignment : null;
+                      const vehicle = assignment?.departureVehicle;
+                      return (
+                        <li key={p.id} className="space-y-1 break-words py-2">
+                          <strong>{p.name}</strong>
+                          {showAssignments && <>
+                            <p>{en ? "Seat" : "আসন"} · {passengerNeedsSeat(p.passengerType, booking.childFeeEnabledAtBooking)
+                              ? assignment?.seat?.seatNumber ?? awaiting : (en ? "No separate seat" : "আলাদা আসন নেই")}
+                              {vehicle?.visibleToCustomer && " · " + (vehicle.displayName || vehicle.vehicle?.name || "")}</p>
+                            {booking.roomOptionId && departure.hotelStays.map(stay => (
+                              <p key={stay.id}>{stay.hotel?.name} · {fmt.date(stay.checkInDate.epochMilliseconds)} · {en ? "Room" : "রুম"} {p.roomAssignments.find(a => a.hotelStayId === stay.id)?.room?.roomNumber ?? awaiting}</p>
+                            ))}
+                          </>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {history.length > 0 && <>
+                    <h3 className="mt-3 font-bold">{en ? "Payment history" : "পেমেন্টের ইতিহাস"}</h3>
+                    <ul>{history.map(payment => (
+                      <li key={payment.id} className="break-words py-1">
+                        {paymentChannels.find(c => c.method === payment.method)?.label ?? payment.method} · {fmt.money(payment.amount)} · {paymentStatuses[payment.status]}
+                        {payment.referenceNumber && <span className="ml-2 font-mono text-xs">{payment.referenceNumber}</span>}
+                      </li>
+                    ))}</ul>
+                  </>}
+                  {!checkout && policy && active && status !== "EXPIRED" && (
+                    <div className="mt-4 space-y-2 border-t pt-4">
+                      {now >= cancelBefore ? <p>{en ? "The cancellation deadline has passed." : "বুকিং বাতিলের সময় শেষ হয়েছে।"}</p> : <>
+                        <p>{en ? "Cancel before" : "বাতিলের শেষ সময়"} {fmt.deadline(cancelBefore)} ({en ? "Bangladesh time" : "বাংলাদেশ সময়"})</p>
+                        {reviewing ? <p>{en ? "Cancellation is unavailable during payment review." : "পেমেন্ট যাচাই চলাকালে বুকিং বাতিল করা যাবে না।"}</p>
+                          : refund && <>
+                            <p>{en ? "Estimated refund" : "সম্ভাব্য ফেরত"} · {fmt.money(refund)} ({fmt.number(policy.refundPercent)}%)</p>
+                            <CancelBooking bookingId={bookingId} departureId={booking.departureId} title={title}
+                              reference={booking.bookingNumber} refund={refund} deadline={cancelBefore} english={en} />
+                          </>}
+                      </>}
+                    </div>
+                  )}
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+        {!checkout && <Link href="/tours" className="font-semibold underline underline-offset-4">{en ? "Browse tours" : "ট্যুর দেখুন"}</Link>}
       </main>
     </div>
   );
