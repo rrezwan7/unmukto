@@ -325,9 +325,14 @@ departure allocation/availability and passenger seat assignment before this sess
   assignments and itinerary stops. No PDF is stored on the server.
 - Optional bilingual notices use Resend and the verified customer account
   address. Delivery is disabled by default. See `docs/BOOKING_EMAIL.md` for
-  configuration and retry limits. The owner received the local Resend test
-  message and the automatic reservation and deposit-review emails. The next
-  live inbox check is the confirmation after admin approval of the test deposit.
+  configuration and retry limits. On 2026-12-14 the owner completed the local
+  Resend rehearsal with an isolated database. The inbox received the hold,
+  both payment reviews, booking confirmation, balance verification, cancellation
+  and refund notices. The owner confirmed the logo from confirmation onward.
+  The voucher showed zero due after approval of ৳500 by bKash and ৳700 by
+  bank transfer. The cancelled booking retained both payments and one recorded
+  ৳720 refund (60%). My Bookings showed ফেরত দেওয়া হয়েছে.
+  Live inbox tests remain for rejection, returned transfer and staff release.
   Production and real payment settings are unchanged.
 - The original `public/images/logo.png` is shared by public pages, the admin
   login and navigation, browser icon, voucher headers and inline HTML emails.
