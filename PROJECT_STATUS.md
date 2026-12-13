@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-12 (Asia/Dhaka)
+Last updated: 2026-12-13 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -9,8 +9,11 @@ Working branch: `feature/gemini-next-task`. Vercel deploys production from
 the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
-The development workspace and Vercel share one hosted PostgreSQL database. The
-guest reservation migration was applied and verified on that database on
+The development workspace and Vercel share one hosted PostgreSQL database.
+The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
+verified the schema, and the deployed homepage, catalog, and login continued
+to respond. The feature branch still awaits a separately coordinated release.
+The guest reservation migration was applied and verified on that database on
 2026-11-22 (Asia/Dhaka). The feature branch adds manual confirmation and
 booking-specific assignment links. The manual confirmation migration has also
 been applied and verified on the shared database. The owner tested booking
@@ -359,8 +362,11 @@ adds separate customer account and booking ownership tables. The owner approved
 applying it to the shared database, and Prisma advanced the shared database to
 migration 8. Migration 9 adds the release audit. Migration 10 adds opt-in settings
 and room holds. Migration 11 adds per-tour settings and booking-level payment
-terms. Migrations 9–11 remain pending approval on the shared database. The existing
-manual booking and room inventory workflows continue before the new migrations.
+terms. After the owner approved migrations 9–11, the isolated rehearsal
+preserved existing booking records and Prisma applied all three to the shared
+database. Full `db verify` passed and the migration preview found no pending
+migrations. Paid tours still need payment instructions configured before accepting
+paid bookings on the feature branch.
 Hold release and checkout lodging can be enabled with Google OAuth unconfigured.
 Use a disposable PostgreSQL instance for automated mutation and concurrency tests. See `docs/INVENTORY_MODEL.md` for isolated local runner
 instructions.
