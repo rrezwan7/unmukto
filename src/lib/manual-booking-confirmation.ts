@@ -1,5 +1,7 @@
 import "server-only";
 import { Temporal } from "temporal-polyfill";
+import type { BookingNotice } from "@/lib/booking-email";
+import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 import { bookingRoomHolds, checkoutLodgingSetting, lockHeldRooms, planCheckoutRoomHolds } from "@/lib/booking-room-holds";
 import { committedSeatCounts, lockDeparture, passengerNeedsSeat, transportSeatCapacity } from "@/lib/reservation-inventory";
@@ -31,7 +33,8 @@ export async function confirmGuestBookingManually({
   paymentId?: number;
 }): Promise<ManualConfirmation> {
   try {
-    return await db.transaction(async (tx) => {
+    let notice: BookingNotice | undefined;
+    const result = await db.transaction(async (tx): Promise<ManualConfirmation> => {
       if (!(await lockDeparture(tx, departureId))) return { error: "Departure not found." };
       const [lockedBooking] = await tx.query(db.raw.sql`
         SELECT id, coalesce("holdExpiresAt" > clock_timestamp(), false) AS active
@@ -78,6 +81,7 @@ export async function confirmGuestBookingManually({
           status: "APPROVED", manualVerificationKey: submittedKey, paymentDate: Temporal.Now.instant(),
           notes: `Verified by GitHub admin ${adminGithubId}`,
         });
+        notice = { kind: "verified", paymentId: payment.id, amount: payment.amount };
         return { confirmed: true };
       }
       if (booking.status === "CONFIRMED") return { confirmed: true };
@@ -213,8 +217,11 @@ export async function confirmGuestBookingManually({
         });
       }
 
+      notice = { kind: "confirmed" };
       return { confirmed: true };
     });
+    if (notice) notifyCustomer(bookingId, notice);
+    return result;
   } catch (error) {
     if (error instanceof Error && /Payment_manualVerificationKey_key/.test(error.message)) {
       return { error: "This payment reference has already been recorded for that method." };

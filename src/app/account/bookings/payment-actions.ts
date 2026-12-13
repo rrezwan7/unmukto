@@ -9,6 +9,8 @@ import type { ActionMessage } from "@/components/action-form";
 import { lockDeparture } from "@/lib/reservation-inventory";
 import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
 import { cancellationDeadline, depositRequired, paymentChannels, refundFor, takaMinor, takaString } from "@/lib/tour-payment-rules";
+import type { BookingNotice } from "@/lib/booking-email";
+import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 
 export async function manageBookingPayment(
@@ -23,6 +25,7 @@ export async function manageBookingPayment(
   if (!customer) return { error: en ? "Please sign in again." : "আবার সাইন ইন করুন।" };
 
   let result: ActionMessage;
+  let notice: BookingNotice | undefined;
   try {
     result = await db.transaction(async (tx) => {
       const missing = { error: en ? "Booking unavailable." : "বুকিংটি পাওয়া যায়নি।" };
@@ -74,6 +77,7 @@ export async function manageBookingPayment(
         await BookingPaymentTerms.where({ bookingId }).update({
           cancelledAt: now, refundAmount: refund,
         });
+        notice = { kind: "cancelled", amount: refund };
         return { message: en ? "Booking cancelled." : "বুকিং বাতিল হয়েছে।" };
       }
 
@@ -97,11 +101,13 @@ export async function manageBookingPayment(
       }
       const existing = await Payment.where({ manualVerificationKey: `${channel.method}:${reference.toUpperCase()}` }).first();
       if (existing) return { error: en ? "That transaction ID has already been verified." : "এই ট্রানজ্যাকশন আইডি আগে যাচাই করা হয়েছে।" };
-      await Payment.create({
+      const payment = await Payment.create({
         bookingId, method: channel.method, amount: takaString(amount), referenceNumber: reference, status: "PENDING",
       });
+      notice = { kind: "submitted", paymentId: payment.id, amount: payment.amount };
       return { message: en ? "Payment submitted for review." : "পেমেন্ট যাচাইয়ের জন্য জমা হয়েছে।" };
     });
+    if (notice) notifyCustomer(bookingId, notice);
     revalidatePath("/account/bookings");
     revalidatePath(`/admin/departures/${departureId}`);
   } catch (error) {

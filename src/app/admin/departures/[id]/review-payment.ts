@@ -8,6 +8,8 @@ import { confirmGuestBookingManually } from "@/lib/manual-booking-confirmation";
 import { lockDeparture } from "@/lib/reservation-inventory";
 import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
 import { takaMinor } from "@/lib/tour-payment-rules";
+import type { BookingNotice } from "@/lib/booking-email";
+import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 
 export async function reviewPayment(
@@ -28,6 +30,7 @@ export async function reviewPayment(
       const confirmation = await confirmGuestBookingManually({ departureId, bookingId, adminGithubId, form, paymentId });
       result = "error" in confirmation ? confirmation : { message: "Payment verified." };
     } else {
+      let notice: BookingNotice | undefined;
       result = await db.transaction(async (tx) => {
         if (!await tourPaymentsAvailable(tx) || !await lockDeparture(tx, departureId)) {
           return { error: "The payment record is unavailable." };
@@ -44,6 +47,7 @@ export async function reviewPayment(
             await Payment.where({ id: paymentId }).update({
               status: "REJECTED", notes: `Rejected by GitHub admin ${adminGithubId}`,
             });
+            notice = { kind: "rejected", paymentId, amount: payment.amount };
             return { message: "Payment submission rejected." };
           }
           if (decision !== "returned" || !reference || reference.length > 120 || !payment.referenceNumber ||
@@ -57,6 +61,7 @@ export async function reviewPayment(
             status: "REFUNDED", manualVerificationKey: key, paymentDate: Temporal.Now.instant(),
             notes: `Return ${reference} recorded by GitHub admin ${adminGithubId}`,
           });
+          notice = { kind: "returned", paymentId, amount: payment.amount };
           return { message: "Returned payment recorded." };
         }
         const refundAmount = takaMinor(terms.refundAmount);
@@ -71,8 +76,10 @@ export async function reviewPayment(
         await BookingPaymentTerms.where({ bookingId }).update({
           refundReference: reference, refundedAt: Temporal.Now.instant(), refundedByGithubId: adminGithubId,
         });
+        notice = { kind: "refunded", amount: terms.refundAmount! };
         return { message: "Refund recorded." };
       });
+      if (notice) notifyCustomer(bookingId, notice);
     }
     revalidatePath(`/admin/departures/${departureId}`);
     revalidatePath(`/admin/bookings/${bookingId}`);

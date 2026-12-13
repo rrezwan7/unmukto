@@ -6,7 +6,8 @@ import { customerAuth, getCustomerSession } from "@/customer-auth";
 import { PublicHeader } from "@/components/public-header";
 import { CheckoutSteps } from "@/components/checkout-steps";
 import { PaymentForm } from "./payment-form";
-import { CalendarDays, Bus, BedDouble, ChevronDown, Users } from "lucide-react";
+import { ownedBookings } from "@/lib/owned-bookings";
+import { Download, CalendarDays, Bus, BedDouble, ChevronDown, Users } from "lucide-react";
 import { passengerNeedsSeat } from "@/lib/reservation-inventory";
 import { bookingTab, dashboardFormat } from "@/lib/customer-bookings";
 import { CancelBooking } from "./cancel-booking";
@@ -28,21 +29,7 @@ export default async function CustomerBookingsPage({ searchParams }: {
   if (!customer) redirect("/account/sign-in");
 
   const { db } = await import("@/prisma/db");
-  const allBookings = await db.orm.public.CustomerBooking.where({ customerAccountId: customer.customerAccountId })
-    .include("booking", (booking) => booking.select("bookingNumber", "status", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "departureId", "childFeeEnabledAtBooking", "roomOptionId")
-      .include("passengers", passengers => passengers.select("id", "name", "passengerType")
-        .include("seatAssignment", seat => seat.select("departureId")
-          .include("seat", row => row.select("seatNumber"))
-          .include("departureVehicle", allocation => allocation.select("visibleToCustomer", "displayName")
-            .include("vehicle", vehicle => vehicle.select("name"))))
-        .include("roomAssignments", rooms => rooms.select("hotelStayId")
-          .include("room", room => room.select("roomNumber"))))
-      .include("departure", (departure) => departure.select("departureDate")
-        .include("hotelStays", stays => stays.select("id", "checkInDate")
-          .include("hotel", hotel => hotel.select("name")).orderBy(stay => stay.checkInDate.asc()))
-        .include("tour", (tour) => tour.select("title"))))
-    .orderBy((link) => link.bookingId.desc())
-    .all();
+  const allBookings = await ownedBookings(customer.customerAccountId);
   const owned = checkout ? allBookings.filter(row => row.booking?.bookingNumber === checkout) : allBookings;
   if (checkout && !owned.length) notFound();
   const bookingIds = owned.map(({ bookingId }) => bookingId);
@@ -205,6 +192,12 @@ export default async function CustomerBookingsPage({ searchParams }: {
                       : status === "CONFIRMED" ? (en ? "Pay balance" : "বাকি টাকা পরিশোধ করুন") : (en ? "Go to payment" : "পেমেন্টের ধাপে যান")}
                   </Link>
                 ))}
+                {showAssignments && (
+                  <a href={`/account/bookings/voucher?booking=${bookingId}`} download
+                    className="flex min-h-11 w-fit items-center gap-2 rounded-xl border border-[#cad2c4] px-4 py-2 font-semibold hover:bg-[#edf2e9]">
+                    <Download size={17} /> {en ? "Download voucher (PDF)" : "ভাউচার ডাউনলোড করুন (PDF)"}
+                  </a>
+                )}
                 <details open={Boolean(checkout && history.length)} className="group border-t border-[#e0e6da] pt-3">
                   <summary className="flex min-h-10 cursor-pointer items-center justify-between font-semibold">
                     {en ? "Booking details" : "বুকিংয়ের বিস্তারিত"} <ChevronDown size={18} className="group-open:rotate-180" />

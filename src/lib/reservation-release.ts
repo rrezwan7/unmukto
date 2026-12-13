@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 import { lockDeparture, type BookingTransaction } from "@/lib/reservation-inventory";
 
@@ -29,7 +30,8 @@ export async function releaseUnpaidReservation({
   }
 
   try {
-    return await db.transaction(async (tx) => {
+    let changed = false;
+    const result = await db.transaction(async (tx): Promise<ReservationReleaseResult> => {
       if (!await reservationReleaseAvailable(tx)) return { error: "The reservation release migration is pending." };
       // Staff confirmation and seat reservations take the same departure lock.
       if (!await lockDeparture(tx, departureId)) return { error: "Departure not found." };
@@ -76,8 +78,11 @@ export async function releaseUnpaidReservation({
         reason: reason.trim(),
         releasedAt: released.releasedAt.toISOString(),
       });
+      changed = true;
       return { released: true };
     });
+    if (changed) notifyCustomer(bookingId, { kind: "released" });
+    return result;
   } catch (error) {
     console.error("RESERVATION RELEASE ERROR:", error);
     return { error: "Could not release the hold. Check its status before trying again." };

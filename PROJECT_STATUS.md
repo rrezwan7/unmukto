@@ -316,6 +316,18 @@ departure allocation/availability and passenger seat assignment before this sess
 - Admin booking search accepts formatted contact numbers, Bangla digits
   and Bangladesh country codes. This checkpoint needs no migration.
 
+## Booking emails and vouchers
+
+- The owner verified Phase 2 on localhost. The next feature checkpoint adds
+  PDF downloads for confirmed and completed bookings. Each request checks
+  signed-in ownership and current status. The PDF uses the dashboard language
+  and includes the tour, dates, reference, verified payment totals, passenger
+  assignments and itinerary stops. No PDF is stored on the server.
+- Optional bilingual notices use Resend and the verified customer account
+  address. Delivery is disabled by default. See `docs/BOOKING_EMAIL.md` for
+  configuration and retry limits. No provider key or live sender was set up.
+  No migration is needed. Production and real payment settings are unchanged.
+
 ## Manual deposits, balances, and cancellations
 
 - **Admin → Tours → Edit Tour → Payments and cancellations** configures the
@@ -422,6 +434,13 @@ instructions.
 
 ## Verification
 
+- Chrome on isolated PostgreSQL downloaded Bangla and English vouchers after
+  deposit and balance approval. Anonymous access, another customer, a pending
+  booking and a cancelled booking were denied. Both PDFs were reviewed.
+  A 20-traveller fixture verified pagination. A mock transport captured all
+  nine notice types, including rejection, returned transfer and staff release.
+  Only the account address received test payloads. No external mail was sent.
+
 - Mobile Chrome on disposable PostgreSQL verified formatted Bangla phone
   search with the country code, the Pending tab, English after reload,
   per-traveller seat and room information, payment history and switching
@@ -431,7 +450,7 @@ instructions.
 
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
-- `TEST_NEXT_MODE=start npm test`: 29 passed with an isolated PostgreSQL server.
+- `TEST_NEXT_MODE=start npm test`: 33 passed with an isolated PostgreSQL server.
 - `npm run build -- --webpack`: passed. Turbopack could not bind its worker
   port in the local tool environment.
 - `git diff --check`: passed.
