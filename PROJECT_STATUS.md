@@ -281,6 +281,23 @@ departure allocation/availability and passenger seat assignment before this sess
   `/api/customer-auth/callback/google` as the redirect URI in Google Cloud.
   Localhost and Vercel each need their own registered callback origin.
 
+## Customer checkout phase 1
+
+- The feature branch has a four-step Bangla checkout. Open departures appear
+  first. The tour page links to package selection with `?reserve=<departure>`.
+  Room and traveller counts carry through sign-in, and the server recalculates
+  the fare, deposit and cancellation deadline. Contact details stay out of
+  the return URL. The first adult can use the contact name.
+- Paid reservations open a focused view of the customer's own booking at
+  `/account/bookings?checkout=<reference>`. Customers can also resume from
+  My Bookings. They can submit a deposit, full fare or custom amount within
+  the policy limits. Only the selected method's instructions appear.
+- The countdown uses the original hold deadline. Expiry hides transfer
+  instructions and keeps reporting available for prior transfers. Payment
+  submission leads to a review status. Staff still verify the transfer.
+- No migration or production payment configuration changes. The owner
+  deferred enabling real transfers. The My Bookings redesign remains separate.
+
 ## Manual deposits, balances, and cancellations
 
 - **Admin → Tours → Edit Tour → Payments and cancellations** configures the
@@ -389,10 +406,16 @@ instructions.
 
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
-- `npm test`: 23 passed with an isolated PostgreSQL server.
+- `TEST_NEXT_MODE=start npm test`: 27 passed with an isolated PostgreSQL server.
 - `npm run build -- --webpack`: passed. Turbopack could not bind its worker
   port in the local tool environment.
 - `git diff --check`: passed.
+- Mobile Chrome on isolated PostgreSQL with simulated sign-in verified the
+  checkout return link, fare updates, amount limits, instruction switching
+  and copying, expiry, late bKash approval, bank balance, cancellation and
+  refund. A second checkout verified a ৳700.50 Nagad submission, Rocket
+  instructions and the missing-policy block. Real transfers remain disabled
+  on the two unconfigured live tours.
 - An isolated PostgreSQL integration check verified the guest toggle, updated
   quote revalidation, simultaneous last-seat requests, idempotent retries,
   the 15-minute expiry, and reuse of released capacity.

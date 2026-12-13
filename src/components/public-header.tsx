@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Compass, ArrowUpRight } from "lucide-react";
 
-export function PublicHeader({ activePath }: { activePath?: string }) {
+export function PublicHeader({ activePath, compact }: { activePath?: string; compact?: boolean }) {
   return (
     <header className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-12 md:py-7">
       <Link
@@ -22,7 +22,7 @@ export function PublicHeader({ activePath }: { activePath?: string }) {
         </span>
       </Link>
 
-      <nav
+      {!compact && <nav
         aria-label="প্রধান নেভিগেশন"
         className="flex items-center gap-5 text-sm font-medium text-[#193d32] md:gap-7"
       >
@@ -64,7 +64,7 @@ export function PublicHeader({ activePath }: { activePath?: string }) {
           <span>ট্যুর সমূহ</span>
           <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
-      </nav>
+      </nav>}
     </header>
   );
 }

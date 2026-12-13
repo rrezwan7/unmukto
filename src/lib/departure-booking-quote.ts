@@ -63,5 +63,5 @@ export async function getDepartureBookingQuote(
     ...(policy ? [policy] : []),
   ])).digest("hex");
 
-  return { quote, quoteVersion, pricing, roomType: room.roomType, policy, manualPaymentSetupRequired };
+  return { quote, quoteVersion, departureMs: departure.departureDate.epochMilliseconds, pricing, roomType: room.roomType, policy, manualPaymentSetupRequired };
 }
