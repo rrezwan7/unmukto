@@ -48,9 +48,14 @@ async function readResponse(response: Response) {
 
 export default function DepartureVehicles({
   departureId,
+  bookingId,
+  mode,
 }: {
   departureId: number;
+  bookingId?: number;
+  mode: "assignments" | "setup";
 }) {
+  const setup = mode === "setup";
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [allocations, setAllocations] = useState<Allocation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,17 +76,17 @@ export default function DepartureVehicles({
     async function load() {
       try {
         const [vehicleData, allocationData] = await Promise.all([
-          fetch("/api/vehicles", {
+          setup ? fetch("/api/vehicles", {
             signal: controller.signal,
             cache: "no-store",
-          }).then(readResponse),
+          }).then(readResponse) : null,
           fetch(`/api/departures/${departureId}/vehicles`, {
             signal: controller.signal,
             cache: "no-store",
           }).then(readResponse),
         ]);
 
-        setVehicles(vehicleData.vehicles);
+        if (vehicleData) setVehicles(vehicleData.vehicles);
         setAllocations(allocationData.vehicles);
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -98,7 +103,7 @@ export default function DepartureVehicles({
 
     void load();
     return () => controller.abort();
-  }, [departureId]);
+  }, [departureId, setup]);
 
   function clearFeedback() {
     setMessage("");
@@ -118,67 +123,87 @@ export default function DepartureVehicles({
     clearFeedback();
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (saving || !selected) return;
-
+  async function updateAllocation(url: string, options: RequestInit, success: string) {
     setSaving(true);
     clearFeedback();
-
-    let saved = false;
+    let updated = false;
 
     try {
-      await fetch(`/api/departures/${departureId}/vehicles`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          vehicleId: Number(selected),
-          displayName: displayName.trim() || null,
-          displayOrder: Number(displayOrder),
-          visibleToCustomer: visible,
-        }),
-      }).then(readResponse);
-
-      saved = true;
-
+      await fetch(url, options).then(readResponse);
+      updated = true;
       const result = await fetch(
         `/api/departures/${departureId}/vehicles`,
         { cache: "no-store" }
       ).then(readResponse);
 
       setAllocations(result.vehicles);
-      setMessage("Vehicle assignment saved.");
+      setMessage(success);
     } catch (error) {
       setError(
-        saved
-          ? "Assignment saved, but the list could not refresh. Reload this page."
+        updated
+          ? `${success} Reload this page to refresh the vehicle list.`
           : error instanceof Error
             ? error.message
-            : "Unable to assign vehicle."
+            : "Unable to update vehicle allocation."
       );
     } finally {
       setSaving(false);
     }
+    return updated;
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || !selected) return;
+
+    await updateAllocation(`/api/departures/${departureId}/vehicles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vehicleId: Number(selected),
+        displayName: displayName.trim() || null,
+        displayOrder: Number(displayOrder),
+        visibleToCustomer: visible,
+      }),
+    }, "Vehicle assignment saved.");
+  }
+
+  async function remove(allocation: Allocation) {
+    const name = allocation.displayName || allocation.vehicle?.name || `vehicle #${allocation.vehicleId}`;
+    if (saving || !window.confirm(`Remove ${name} from this departure?`)) return;
+
+    const removed = await updateAllocation(
+      `/api/departures/${departureId}/vehicles/${allocation.vehicleId}`,
+      { method: "DELETE" },
+      "Vehicle removed from this departure.",
+    );
+    if (removed && Number(selected) === allocation.vehicleId) {
+      setSelected("");
+      setDisplayName("");
+      setDisplayOrder("0");
+      setVisible(false);
+    }
   }
 
   const eligibleVehicles = vehicles.filter(
-    (vehicle) => vehicle.isActive && vehicle.seatLayoutId !== null
+    (vehicle) => (vehicle.isActive && vehicle.seatLayoutId !== null) ||
+      allocations.some((allocation) => allocation.vehicleId === vehicle.id)
   );
 
   return (
     <Card className="mt-6">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>Departure Vehicles</CardTitle>
-          <Link
+          <CardTitle>{setup ? "Departure vehicles" : "Bus seat assignments"}</CardTitle>
+          {setup && <Link
             href="/admin/vehicles"
             className="text-sm underline underline-offset-4"
           >
             Manage vehicles
-          </Link>
+          </Link>}
         </div>
         <CardDescription>
-          Assign vehicles and manage their display settings and passenger seats.
+          {setup ? "Allocate vehicles and manage how they appear to customers." : "Assign seats on the vehicles allocated to this departure."}
         </CardDescription>
       </CardHeader>
 
@@ -193,7 +218,7 @@ export default function DepartureVehicles({
           </p>
         ) : (
           <>
-            {eligibleVehicles.length === 0 ? (
+            {setup && (eligibleVehicles.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Add an active vehicle and assign its seat layout first.
               </p>
@@ -294,18 +319,18 @@ export default function DepartureVehicles({
                     </p>
                   </div>
                 </fieldset>
-
-                {message && (
-                  <p role="status" className="mt-4 text-sm text-green-700">
-                    {message}
-                  </p>
-                )}
-                {error && (
-                  <p role="alert" className="mt-4 text-sm text-destructive">
-                    {error}
-                  </p>
-                )}
               </form>
+            ))}
+
+            {message && (
+              <p role="status" className="mt-4 text-sm text-green-700">
+                {message}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-destructive">
+                {error}
+              </p>
             )}
 
             <div className="mt-8 space-y-5">
@@ -313,7 +338,9 @@ export default function DepartureVehicles({
 
               {allocations.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No vehicles assigned to this departure.
+                  No vehicles assigned to this departure.{!setup && <>{" "}
+                    <Link className="underline" href={`/admin/departures/${departureId}?tab=setup#departure-vehicles`}>Set up vehicles</Link>.
+                  </>}
                 </p>
               ) : (
                 allocations.map((allocation) => (
@@ -330,6 +357,7 @@ export default function DepartureVehicles({
                         {allocation.visibleToCustomer
                           ? "Visible to customers"
                           : "Hidden from customers"}
+                        {allocation.vehicle && !allocation.vehicle.isActive ? " · Inactive vehicle" : ""}
                       </CardDescription>
                     </CardHeader>
 
@@ -343,10 +371,20 @@ export default function DepartureVehicles({
                         </Link>
                       )}
 
-                      <SeatAssignmentPanel
+                      {setup ? <div className="mt-3">
+                        <Button
+                          variant="outline"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void remove(allocation)}
+                        >
+                          Remove vehicle from departure
+                        </Button>
+                      </div> : <SeatAssignmentPanel
                         departureId={departureId}
                         vehicleId={allocation.vehicleId}
-                      />
+                        bookingId={bookingId}
+                      />}
                     </CardContent>
                   </Card>
                 ))

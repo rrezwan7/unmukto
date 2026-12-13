@@ -1,0 +1,164 @@
+[
+  {
+    "id": "table.BookingPaymentTerms",
+    "label": "Create table \"BookingPaymentTerms\"",
+    "summary": "Creates table \"BookingPaymentTerms\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BookingPaymentTerms"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BookingPaymentTerms\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingPaymentTerms\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BookingPaymentTerms\"",
+        "sql": "CREATE TABLE \"public\".\"BookingPaymentTerms\" (\n  \"bankTransfer\" text,\n  \"bkash\" text,\n  \"bookingId\" int4 NOT NULL,\n  \"cancellationDays\" int4 NOT NULL,\n  \"cancelledAt\" timestamptz,\n  \"minimumDeposit\" int4 NOT NULL,\n  \"nagad\" text,\n  \"refundAmount\" numeric,\n  \"refundPercent\" int4 NOT NULL,\n  \"refundReference\" text,\n  \"refundedAt\" timestamptz,\n  \"refundedByGithubId\" text,\n  \"rocket\" text,\n  PRIMARY KEY (\"bookingId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BookingPaymentTerms\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingPaymentTerms\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TourPaymentPolicy",
+    "label": "Create table \"TourPaymentPolicy\"",
+    "summary": "Creates table \"TourPaymentPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TourPaymentPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TourPaymentPolicy\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TourPaymentPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TourPaymentPolicy\"",
+        "sql": "CREATE TABLE \"public\".\"TourPaymentPolicy\" (\n  \"bankTransfer\" text,\n  \"bkash\" text,\n  \"cancellationDays\" int4 DEFAULT 7 NOT NULL,\n  \"minimumDeposit\" int4 DEFAULT 500 NOT NULL,\n  \"nagad\" text,\n  \"refundPercent\" int4 DEFAULT 100 NOT NULL,\n  \"rocket\" text,\n  \"tourId\" int4 NOT NULL,\n  PRIMARY KEY (\"tourId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TourPaymentPolicy\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TourPaymentPolicy\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BookingPaymentTerms.BookingPaymentTerms_bookingId_fkey",
+    "label": "Add foreign key \"BookingPaymentTerms_bookingId_fkey\" on \"BookingPaymentTerms\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BookingPaymentTerms_bookingId_fkey",
+        "table": "BookingPaymentTerms"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BookingPaymentTerms_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingPaymentTerms_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingPaymentTerms\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BookingPaymentTerms_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BookingPaymentTerms\"\nADD CONSTRAINT \"BookingPaymentTerms_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"Booking\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BookingPaymentTerms_bookingId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingPaymentTerms_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingPaymentTerms\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TourPaymentPolicy.TourPaymentPolicy_tourId_fkey",
+    "label": "Add foreign key \"TourPaymentPolicy_tourId_fkey\" on \"TourPaymentPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TourPaymentPolicy_tourId_fkey",
+        "table": "TourPaymentPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TourPaymentPolicy_tourId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TourPaymentPolicy_tourId_fkey",
+          "public",
+          "\"public\".\"TourPaymentPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TourPaymentPolicy_tourId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TourPaymentPolicy\"\nADD CONSTRAINT \"TourPaymentPolicy_tourId_fkey\"\nFOREIGN KEY (\"tourId\")\nREFERENCES \"public\".\"Tour\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TourPaymentPolicy_tourId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TourPaymentPolicy_tourId_fkey",
+          "public",
+          "\"public\".\"TourPaymentPolicy\""
+        ]
+      }
+    ]
+  }
+]

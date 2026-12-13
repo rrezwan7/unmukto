@@ -1,5 +1,6 @@
 import { checkAdminApi } from "@/lib/admin-auth";
-import { Temporal } from "temporal-polyfill";
+import { parseDepartureSchedule } from "@/lib/departure-schedule";
+import { isDatabaseId, isRecord, lockTour } from "@/lib/tour-editor";
 
 export async function GET() {
     const denied = await checkAdminApi();
@@ -18,32 +19,26 @@ export async function POST(request: Request) {
     if (denied) return denied;
     const { db } = await import("@/prisma/db");
     try {
-        const body = await request.json();
+        const body: unknown = await request.json().catch(() => null);
+        if (!isRecord(body)) return Response.json({ success: false, error: "Enter valid departure details." }, { status: 400 });
 
-        const departure = await db.orm.public.Departure.create({
-            tourId: Number(body.tourId),
+        const tourId = Number(body.tourId);
+        if (!isDatabaseId(tourId)) {
+            return Response.json({ success: false, error: "Choose a valid tour." }, { status: 400 });
+        }
+        const parsed = parseDepartureSchedule(body);
+        if (parsed.error) {
+            return Response.json({ success: false, error: parsed.error }, { status: 400 });
+        }
+        return await db.transaction(async (tx) => {
+            const tour = await lockTour(tx, tourId);
+            if (!tour?.isActive) {
+                return Response.json({ success: false, error: "Choose a published tour." }, { status: 409 });
+            }
+            const departure = await tx.orm.public.Departure.create({ tourId, ...parsed.schedule });
 
-            departureDate: Temporal.Instant.from(
-                `${body.departureDate}T${body.departureTime || "00:00"}:00+06:00`
-            ),
-
-            returnDate: body.returnDate
-                ? Temporal.Instant.from(
-                    `${body.returnDate}T${body.returnTime || "00:00"}:00+06:00`
-                )
-                : null,
-
-            departureTime: body.departureTime || null,
-            returnTime: body.returnTime || null,
+            return Response.json({ success: true, departure }, { status: 201 });
         });
-
-        return Response.json(
-            {
-                success: true,
-                departure,
-            },
-            { status: 201 }
-        );
     } catch (error) {
         console.error("CREATE DEPARTURE ERROR:", error);
 

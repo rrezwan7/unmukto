@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export function AdminNav() {
+  const pathname = usePathname();
+  const active = pathname === "/admin" ? "/admin" :
+    pathname.startsWith("/admin/bookings") ? "/admin/bookings" : "/admin/setup";
+  return (
+    <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-1">
+      {[
+        { href: "/admin", label: "Dashboard" },
+        { href: "/admin/bookings", label: "Bookings" },
+        { href: "/admin/setup", label: "Setup" },
+      ].map(({ href, label }) => (
+        <Link key={href} href={href} aria-current={active === href ? (pathname === href ? "page" : "location") : undefined}
+          className={`rounded-md px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${active === href ? "bg-muted text-foreground" : "text-muted-foreground"}`}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

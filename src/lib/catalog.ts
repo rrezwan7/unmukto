@@ -1,4 +1,6 @@
 import "server-only";
+import { committedSeatCounts } from "@/lib/reservation-inventory";
+import { localDepartureDay } from "@/lib/departure-schedule";
 
 export type PublicTourSummary = {
   id: number;
@@ -72,18 +74,10 @@ export type PublicTourDetail = {
   departures: PublicDeparture[];
 };
 
-function formatIsoDate(instant: { toString: () => string }): string {
-  try {
-    return instant.toString().split("T")[0];
-  } catch {
-    return String(instant);
-  }
-}
-
 export async function getPublicTours(): Promise<PublicTourSummary[]> {
   const { db } = await import("@/prisma/db");
 
-  const [tours, departures, itineraries, pricingRecords, allocations, vehicles, seats, assignments] =
+  const [tours, departures, itineraries, pricingRecords, allocations, vehicles, seats, committedSeats] =
     await Promise.all([
       db.orm.public.Tour.where({ isActive: true }).all(),
       db.orm.public.Departure.where({ customerVisible: true }).all(),
@@ -92,7 +86,7 @@ export async function getPublicTours(): Promise<PublicTourSummary[]> {
       db.orm.public.DepartureVehicle.where({ visibleToCustomer: true }).all(),
       db.orm.public.Vehicle.where({ isActive: true }).all(),
       db.orm.public.Seat.where({ isAvailable: true }).all(),
-      db.orm.public.SeatAssignment.all(),
+      committedSeatCounts(),
     ]);
 
   const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
@@ -103,15 +97,6 @@ export async function getPublicTours(): Promise<PublicTourSummary[]> {
     seatCountByLayout.set(
       s.seatLayoutId,
       (seatCountByLayout.get(s.seatLayoutId) ?? 0) + 1
-    );
-  }
-
-  // Count assignments per departure
-  const assignmentCountByDeparture = new Map<number, number>();
-  for (const a of assignments) {
-    assignmentCountByDeparture.set(
-      a.departureId,
-      (assignmentCountByDeparture.get(a.departureId) ?? 0) + 1
     );
   }
 
@@ -147,8 +132,9 @@ export async function getPublicTours(): Promise<PublicTourSummary[]> {
 
   tours.sort((a, b) => a.id - b.id);
 
+  const now = Date.now();
   return tours.map((tour) => {
-    const tourDepartures = departuresByTour.get(tour.id) ?? [];
+    const tourDepartures = (departuresByTour.get(tour.id) ?? []).filter((departure) => departure.departureDate.epochMilliseconds > now);
     tourDepartures.sort((a, b) => {
       const aTime = a.departureDate.epochNanoseconds;
       const bTime = b.departureDate.epochNanoseconds;
@@ -172,7 +158,9 @@ export async function getPublicTours(): Promise<PublicTourSummary[]> {
         }
       }
 
-      // Calculate seats for this departure
+      if (!dep.bookingOpen) continue;
+
+      // Calculate seats for open departures only.
       const depAllocations = allocationsByDeparture.get(dep.id) ?? [];
       let depCapacity = 0;
       for (const alloc of depAllocations) {
@@ -181,12 +169,12 @@ export async function getPublicTours(): Promise<PublicTourSummary[]> {
           depCapacity += seatCountByLayout.get(v.seatLayoutId) ?? 0;
         }
       }
-      const depAssigned = assignmentCountByDeparture.get(dep.id) ?? 0;
+      const depAssigned = committedSeats.get(dep.id) ?? 0;
       totalAvailSeats += Math.max(0, depCapacity - depAssigned);
     }
 
     const nextDep = tourDepartures[0];
-    const nextDepartureDate = nextDep ? formatIsoDate(nextDep.departureDate) : null;
+    const nextDepartureDate = nextDep ? localDepartureDay(nextDep.departureDate).toString() : null;
 
     const daysCount = itineraryCountByTour.get(tour.id) ?? 0;
     const durationLabel =
@@ -223,50 +211,36 @@ export async function getPublicTourBySlug(
     return null;
   }
 
-  const [itineraries, destinations, departures, pricingRecords, roomOptions, allocations, vehicles, seats, assignments] =
+  const [itineraries, departures, pricingRecords, roomOptions, allocations, vehicles, seats, committedSeats] =
     await Promise.all([
-      db.orm.public.Itinerary.where({ tourId: tour.id }).all(),
-      db.orm.public.Destination.all(),
+      db.orm.public.Itinerary.where({ tourId: tour.id })
+        .include("destinations", (stops) => stops.orderBy([(stop) => stop.displayOrder.asc(), (stop) => stop.id.asc()]))
+        .orderBy((day) => day.dayNumber.asc())
+        .all(),
       db.orm.public.Departure.where({ tourId: tour.id }).all(),
       db.orm.public.DeparturePricing.all(),
       db.orm.public.DepartureRoomOption.where({ isAvailable: true }).all(),
       db.orm.public.DepartureVehicle.where({ visibleToCustomer: true }).all(),
       db.orm.public.Vehicle.where({ isActive: true }).all(),
       db.orm.public.Seat.where({ isAvailable: true }).all(),
-      db.orm.public.SeatAssignment.all(),
+      committedSeatCounts(),
     ]);
 
   const visibleDepartures = departures.filter((d) => d.customerVisible);
 
-  // Sort itineraries
-  itineraries.sort((a, b) => a.dayNumber - b.dayNumber || a.id - b.id);
-
-  // Group destinations by itineraryId
-  const destinationsByItinerary = new Map<number, typeof destinations>();
-  for (const dest of destinations) {
-    const list = destinationsByItinerary.get(dest.itineraryId) ?? [];
-    list.push(dest);
-    destinationsByItinerary.set(dest.itineraryId, list);
-  }
-
-  const structuredItineraries: PublicItinerary[] = itineraries.map((it) => {
-    const itDests = destinationsByItinerary.get(it.id) ?? [];
-    itDests.sort((a, b) => a.id - b.id);
-
-    return {
-      id: it.id,
-      dayNumber: it.dayNumber,
-      title: it.title,
-      description: it.description,
-      destinations: itDests.map((d) => ({
-        id: d.id,
-        name: d.name,
-        description: d.description,
-        arrivalTime: d.arrivalTime,
-        departureTime: d.departureTime,
-      })),
-    };
-  });
+  const structuredItineraries: PublicItinerary[] = itineraries.map((it) => ({
+    id: it.id,
+    dayNumber: it.dayNumber,
+    title: it.title,
+    description: it.description,
+    destinations: it.destinations.map((d) => ({
+      id: d.id,
+      name: d.name,
+      description: d.description,
+      arrivalTime: d.arrivalTime,
+      departureTime: d.departureTime,
+    })),
+  }));
 
   // Sort departures chronologically
   visibleDepartures.sort((a, b) => {
@@ -284,14 +258,6 @@ export async function getPublicTourBySlug(
     seatCountByLayout.set(
       s.seatLayoutId,
       (seatCountByLayout.get(s.seatLayoutId) ?? 0) + 1
-    );
-  }
-
-  const assignmentCountByDeparture = new Map<number, number>();
-  for (const a of assignments) {
-    assignmentCountByDeparture.set(
-      a.departureId,
-      (assignmentCountByDeparture.get(a.departureId) ?? 0) + 1
     );
   }
 
@@ -333,15 +299,15 @@ export async function getPublicTourBySlug(
       }
     }
 
-    const assignedCount = assignmentCountByDeparture.get(dep.id) ?? 0;
+    const assignedCount = committedSeats.get(dep.id) ?? 0;
     const availableSeats = Math.max(0, depCapacity - assignedCount);
     const isSoldOut = depCapacity > 0 && availableSeats === 0;
 
     return {
       id: dep.id,
-      departureDate: formatIsoDate(dep.departureDate),
+      departureDate: localDepartureDay(dep.departureDate).toString(),
       departureTime: dep.departureTime,
-      returnDate: dep.returnDate ? formatIsoDate(dep.returnDate) : null,
+      returnDate: dep.returnDate ? localDepartureDay(dep.returnDate).toString() : null,
       returnTime: dep.returnTime,
       bookingOpen: dep.bookingOpen && availableSeats > 0 && dep.departureDate.epochMilliseconds > Date.now(),
       pricing: pricing

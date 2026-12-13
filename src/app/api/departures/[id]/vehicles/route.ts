@@ -1,4 +1,8 @@
 import { checkAdminApi } from "@/lib/admin-auth";
+import { lockVehicle, vehicleScheduleConflict } from "@/lib/departure-editor";
+import { lockDeparture } from "@/lib/reservation-inventory";
+import { lockTransportConfiguration, seatCapacityConflict } from "@/lib/transport-editor";
+import { isDatabaseId } from "@/lib/tour-editor";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -11,7 +15,7 @@ export async function GET(_request: Request, { params }: Props) {
   const { id } = await params;
   const departureId = Number(id);
 
-  if (!Number.isSafeInteger(departureId) || departureId <= 0) {
+  if (!isDatabaseId(departureId)) {
     return Response.json(
       { success: false, error: "Invalid departure ID." },
       { status: 400 }
@@ -74,7 +78,7 @@ export async function POST(request: Request, { params }: Props) {
   const badRequest = (error: string) =>
     Response.json({ success: false, error }, { status: 400 });
 
-  if (!Number.isSafeInteger(departureId) || departureId <= 0) {
+  if (!isDatabaseId(departureId)) {
     return badRequest("Invalid departure ID.");
   }
 
@@ -92,11 +96,7 @@ export async function POST(request: Request, { params }: Props) {
 
   const vehicleId = body.vehicleId;
 
-  if (
-    typeof vehicleId !== "number" ||
-    !Number.isSafeInteger(vehicleId) ||
-    vehicleId <= 0
-  ) {
+  if (!isDatabaseId(vehicleId)) {
     return badRequest("Choose a valid vehicle.");
   }
 
@@ -124,17 +124,17 @@ export async function POST(request: Request, { params }: Props) {
     const { db } = await import("@/prisma/db");
 
     return await db.transaction(async (tx) => {
-      const departure = await tx.orm.public.Departure
-        .where({ id: departureId })
-        .first();
-
-      if (!departure) {
+      await lockTransportConfiguration(tx);
+      if (!(await lockDeparture(tx, departureId))) {
         return Response.json(
           { success: false, error: "Departure not found." },
           { status: 404 }
         );
       }
 
+      if (!(await lockVehicle(tx, vehicleId))) {
+        return Response.json({ success: false, error: "Vehicle not found." }, { status: 404 });
+      }
       const vehicle = await tx.orm.public.Vehicle
         .where({ id: vehicleId })
         .first();
@@ -146,23 +146,30 @@ export async function POST(request: Request, { params }: Props) {
         );
       }
 
-      if (!vehicle.isActive) {
-        return badRequest("Choose an active vehicle.");
-      }
+      const existing = await tx.orm.public.DepartureVehicle.where({ departureId, vehicleId }).first();
+      if (!existing) {
+        if (!vehicle.isActive) return badRequest("Choose an active vehicle.");
+        if (vehicle.seatLayoutId === null) {
+          return badRequest("Assign a seat layout to this vehicle first.");
+        }
+        const enabledSeat = await tx.orm.public.Seat
+          .where({ seatLayoutId: vehicle.seatLayoutId, isAvailable: true })
+          .first();
+        if (!enabledSeat) return badRequest("The vehicle layout needs at least one enabled seat.");
 
-      if (vehicle.seatLayoutId === null) {
-        return badRequest("Assign a seat layout to this vehicle first.");
-      }
-
-      const enabledSeat = await tx.orm.public.Seat
-        .where({
-          seatLayoutId: vehicle.seatLayoutId,
-          isAvailable: true,
-        })
-        .first();
-
-      if (!enabledSeat) {
-        return badRequest("The vehicle layout needs at least one enabled seat.");
+        const departure = await tx.orm.public.Departure.where({ id: departureId }).first();
+        if (!departure) return Response.json({ success: false, error: "Departure not found." }, { status: 404 });
+        const conflict = await vehicleScheduleConflict(tx, departureId, vehicleId, departure);
+        if (conflict) {
+          return Response.json({ success: false, error: `This vehicle is already scheduled for departure #${conflict.id} at that time.` }, { status: 409 });
+        }
+      } else if (existing.visibleToCustomer && !body.visibleToCustomer &&
+          vehicle.isActive && vehicle.seatLayoutId !== null) {
+        const seats = await tx.orm.public.Seat.where({
+          seatLayoutId: vehicle.seatLayoutId, isAvailable: true,
+        }).select("id").all();
+        const conflict = await seatCapacityConflict(tx, departureId, seats.length);
+        if (conflict) return Response.json({ success: false, error: conflict }, { status: 409 });
       }
 
       const values = {

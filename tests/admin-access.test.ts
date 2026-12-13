@@ -10,11 +10,25 @@ let base: string;
 let serverOutput = "";
 const secret = randomBytes(32).toString("hex");
 const cookieName = "authjs.session-token";
-const paths = [
+const customerSecret = randomBytes(32).toString("hex");
+const customerCookieName = "unmukto.customer.session";
+const readWritePaths = [
   "/api/tours", "/api/departures", "/api/departures/1/pricing",
+  "/api/vehicles", "/api/departures/1/vehicles",
   "/api/seat-layouts", "/api/seat-layouts/1/seats",
   "/api/hotels", "/api/hotels/1/rooms",
   "/api/departures/1/hotel-stays", "/api/departures/1/hotel-stays/1/room-assignments",
+];
+const routes = [
+  ...readWritePaths.flatMap((path) => [{ path, method: "GET" }, { path, method: "POST" }]),
+  { path: "/api/vehicles/1", method: "PATCH" },
+  { path: "/api/seat-layouts/1/seats", method: "PATCH" },
+  { path: "/api/departures/1/vehicles/1", method: "DELETE" },
+  { path: "/api/hotels/1", method: "PATCH" },
+  { path: "/api/hotels/1/rooms/1", method: "PATCH" },
+  { path: "/api/departures/1/hotel-stays/1", method: "PATCH" },
+  { path: "/api/departures/1/hotel-stays/1/room-allotments", method: "PUT" },
+  { path: "/api/departures/1/lodging-holds", method: "PUT" },
 ];
 
 async function sessionCookie(id: string, maxAge = 3600) {
@@ -32,11 +46,12 @@ before(async () => {
   assert(address && typeof address !== "string");
   const port = address.port;
   await new Promise<void>((resolve) => listener.close(() => resolve()));
-  base = `http://127.0.0.1:${port}`;
+  base = `http://localhost:${port}`;
   const env: NodeJS.ProcessEnv = {
     ...process.env, AUTH_SECRET: secret, AUTH_URL: base,
     AUTH_GITHUB_ID: "test-client", AUTH_GITHUB_SECRET: "test-secret",
-    AUTH_TRUST_HOST: "true", ADMIN_GITHUB_IDS: "123"
+    AUTH_TRUST_HOST: "true", ADMIN_GITHUB_IDS: "123",
+    AUTH_CUSTOMER_SECRET: customerSecret, AUTH_GOOGLE_ID: "customer-client", AUTH_GOOGLE_SECRET: "customer-secret",
   };
   // Denied requests must work even without the booking database configured.
   delete env.DATABASE_URL;
@@ -67,19 +82,17 @@ after(() => {
 });
 
 test("admin APIs deny anonymous reads and writes before database access", async () => {
-  for (const path of paths) {
-    for (const method of ["GET", "POST"]) {
-      const response = await fetch(`${base}${path}`, { method });
-      assert.equal(response.status, 401, `${method} ${path}`);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-    }
+  for (const { path, method } of routes) {
+    const response = await fetch(`${base}${path}`, { method });
+    assert.equal(response.status, 401, `${method} ${path}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
   }
 });
 
 test("invalid, expired and non-admin sessions cannot access management APIs", async () => {
   for (const cookie of ["authjs.session-token=forged", await sessionCookie("123", -120), await sessionCookie("456")]) {
-    for (const path of paths) {
-      const response = await fetch(`${base}${path}`, { headers: { cookie } });
+    for (const { path, method } of routes) {
+      const response = await fetch(`${base}${path}`, { method, headers: { cookie } });
       assert([401, 403].includes(response.status), `${path}: ${response.status}`);
     }
   }
@@ -87,11 +100,12 @@ test("invalid, expired and non-admin sessions cannot access management APIs", as
 
 test("even an admin session cannot make cross-origin or originless writes", async () => {
   const cookie = await sessionCookie("123");
-  for (const path of paths) {
+  for (const { path, method } of routes) {
+    if (method === "GET") continue;
     for (const origin of [undefined, "https://evil.example"]) {
       const headers: Record<string, string> = { cookie };
       if (origin) headers.origin = origin;
-      const response = await fetch(`${base}${path}`, { method: "POST", headers });
+      const response = await fetch(`${base}${path}`, { method, headers });
       assert.equal(response.status, 403, path);
     }
   }
@@ -99,10 +113,11 @@ test("even an admin session cannot make cross-origin or originless writes", asyn
 
 test("admin pages redirect anonymous users and allow an authorized session", async () => {
   for (const path of [
+    "/admin", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
     "/admin/tours", "/admin/departures", "/admin/departures/1",
     "/admin/tours/new", "/admin/departures/new",
-    "/admin/seat-layouts", "/admin/seat-layouts/1",
-    "/admin/hotels", "/admin/hotels/1"
+    "/admin/vehicles", "/admin/vehicles/1", "/admin/seat-layouts", "/admin/seat-layouts/1",
+    "/admin/hotels", "/admin/hotels/1", "/admin/hotels/1/rooms/1", "/admin/booking-settings"
   ]) {
     const response = await fetch(`${base}${path}`, { redirect: "manual" });
     // Streaming server component redirects may be encoded in an HTTP 200 body.
@@ -119,4 +134,30 @@ test("admin pages redirect anonymous users and allow an authorized session", asy
   const body = await response.text();
   assert.match(body, /Create Tour/);
   assert.doesNotMatch(body, /NEXT_REDIRECT/);
+});
+
+test("customer and admin sessions are isolated", async () => {
+  const customerToken = await encode({
+    secret: customerSecret, salt: customerCookieName, maxAge: 3600,
+    token: { name: "Test customer", email: "customer@example.test", customerAccountId: 1 },
+  });
+  const customerCookie = `${customerCookieName}=${customerToken}`;
+  const admin = await sessionCookie("123");
+
+  const customerSession = await fetch(`${base}/api/customer-auth/session`, { headers: { cookie: customerCookie } });
+  assert.equal(customerSession.status, 200);
+  assert.equal((await customerSession.json()).customerAccountId, 1);
+
+  const customerProviders = await fetch(`${base}/api/customer-auth/providers`);
+  const customerProviderData = await customerProviders.json();
+  assert.deepEqual(Object.keys(customerProviderData), ["google"]);
+  assert.equal(customerProviderData.google.callbackUrl, `${base}/api/customer-auth/callback/google`);
+
+  const adminProviders = await fetch(`${base}/api/auth/providers`);
+  assert.deepEqual(Object.keys(await adminProviders.json()), ["github"]);
+
+  const noCustomerSession = await fetch(`${base}/api/customer-auth/session`, { headers: { cookie: admin } });
+  assert.equal(await noCustomerSession.json(), null);
+  const noAdminAccess = await fetch(`${base}/api/tours`, { headers: { cookie: customerCookie } });
+  assert.equal(noAdminAccess.status, 401);
 });

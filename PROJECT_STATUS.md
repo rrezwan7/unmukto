@@ -1,15 +1,37 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-11-14 (UTC)
+Last updated: 2026-12-13 (Asia/Dhaka)
 
 ## Current checkpoint
 
-Working branch: `feature/admin-ui`. Production database migration and merging
-into `main` are deferred. This session adds no schema changes or migrations.
-The pre-existing uncommitted `package-lock.json` change must be preserved.
+Working branch: `feature/gemini-next-task`. Vercel deploys production from
+`main`. The owner reports that the homepage, catalog, and fare calculator from
+the previous release work on Vercel and confirmed that production admin login
+with GitHub works.
 
-Use current code and the contract as the source of truth. Earlier status notes
-incorrectly listed pricing and vehicle features as pending; they are implemented.
+The development workspace and Vercel share one hosted PostgreSQL database.
+The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
+verified the schema, and the deployed homepage, catalog, and login continued
+to respond. The feature branch still awaits a separately coordinated release.
+The guest reservation migration was applied and verified on that database on
+2026-11-22 (Asia/Dhaka). The feature branch adds manual confirmation and
+booking-specific assignment links. The manual confirmation migration has also
+been applied and verified on the shared database. The owner tested booking
+confirmation, bus seat assignment, and hotel room assignment successfully on
+localhost. Vehicle and seat editing and guarded departure vehicle removal have
+passed browser checks on a disposable database. Hotel, room, and scheduled
+stay editing passed the same verification. Confirmed guest reservations now show
+bus seat and hotel room assignment progress. Staff room allotments and
+overlapping-departure capacity checks passed on disposable PostgreSQL. The
+owner approved applying the room allotment migration to the shared database,
+where Prisma verified the resulting schema. The feature branch adds customer
+sign-in and signed-in checkout. The customer account migration is applied to the
+shared database. The owner verified live Google sign-in on localhost in
+Microsoft Edge and completed a signed-in checkout and staff confirmation
+rehearsal on isolated PostgreSQL. Staff can release unpaid seat holds
+after the reservation release migration. Checkout can hold seats and rooms
+together for departures where staff enable lodging holds. Both tools work with
+guest booking.
 
 ## Implemented
 
@@ -22,9 +44,10 @@ incorrectly listed pricing and vehicle features as pending; they are implemented
   cannot switch layouts. Seat-layout list and detail map pages are available.
 - Departure vehicle allocation and departure-specific seat availability.
 - Admin passenger seat assignment with booking/departure membership, allocation,
-  seat/layout membership, enabled-seat and passenger eligibility checks. Eligible
-  passengers are adults and paid children on pending/confirmed bookings; child
-  eligibility uses the booking pricing snapshot. Infants do not consume seats.
+  seat/layout membership, enabled-seat and passenger eligibility checks. Adults
+  and paid children on confirmed bookings and older pending bookings without an
+  expiry can be assigned. Child eligibility uses the booking pricing snapshot.
+  Infants do not consume seats.
 - Departure-scoped seat assignment uniqueness and per-hotel-stay room assignment
   uniqueness are represented in the contract and migration packages.
 
@@ -42,8 +65,8 @@ departure allocation/availability and passenger seat assignment before this sess
   The form displays server errors, preserves input on failure, prevents repeated
   submissions while saving, and refreshes the map/counts on success.
 - Detail pages link back to the layout list. Layout changes affect all vehicles
-  sharing that layout; gaps can represent aisles. Editing/removing existing seats
-  and bulk seat-entry controls are not implemented.
+  sharing that layout; gaps can represent aisles. Adding or editing a seat
+  requires confirmation when multiple vehicles use the layout.
 
 ## Hotel & Room Stays Management milestone
 
@@ -57,7 +80,7 @@ departure allocation/availability and passenger seat assignment before this sess
   - Stays are scheduled with check-in and check-out dates (`POST /api/departures/[id]/hotel-stays`).
   - Stays can be removed when unassigned (`DELETE /api/departures/[id]/hotel-stays/[stayId]`).
   - Per-stay room assignment engine (`POST/DELETE /api/departures/[id]/hotel-stays/[stayId]/room-assignments`)
-    enforces departure membership, active booking checks (`PENDING`/`CONFIRMED`), stay
+    enforces departure membership, booking eligibility, stay
     membership, room capacity limits, and per-stay uniqueness `(passengerId, hotelStayId)`.
 - The in-memory table scans in `GET /api/departures/[id]/pricing` were replaced with
   database-filtered queries (`.where({ departureId }).first()` and `.all()`).
@@ -74,6 +97,233 @@ departure allocation/availability and passenger seat assignment before this sess
   room option surcharge breakdown, and traveler inclusions.
 - Shared public header (`src/components/public-header.tsx`) and footer (`src/components/public-footer.tsx`),
   linking navigation on the homepage directly to `/tours`.
+- The homepage shows a Bangla progress indicator at `/#progress`, calculated
+  from six of ten milestones, with completed and remaining work listed.
+
+## Tour and itinerary editing
+
+- Open **Admin → Tours → Edit tour** for the title, description, cover image,
+  and publication status. Existing public tour URLs keep their slug. The
+  catalog cards and tour detail pages display the saved cover.
+- Archiving hides a tour from visitors and new departure creation. Staff can
+  republish it from the same editor. Departures, bookings, and assignments
+  remain accessible to staff.
+- The **Itinerary** section adds, edits, removes, and reorders days and stops.
+  Save writes the whole itinerary in one transaction. Existing day and stop
+  IDs persist through reordering, and the public itinerary uses the saved
+  order. Times can retain Bengali digits.
+- Stops linked to hotel stays and days containing those stops cannot be
+  removed. The server checks this again on save. Stale saves return a conflict
+  and leave the current itinerary intact.
+
+## Departure editing
+
+- Open **Admin → Departures → Select a departure → Edit departure**. Staff can
+  edit departure and return dates and times, customer visibility, and whether
+  to accept new bookings. Dates are entered and displayed in Bangladesh time.
+- Booking or assignment history locks the schedule. Staff can still close or
+  hide that departure and manage its existing reservations and assignments.
+- For a public departure to reopen booking, its tour must be published and
+  it needs a future schedule, pricing, an available room option, and an
+  active customer-visible vehicle with enabled seats.
+- Schedule changes and new vehicle allocations check for overlaps. A vehicle
+  can start another trip at the previous one's known return time. With a
+  blank return time, the vehicle is considered in use through the return
+  date, or through the departure date if the return date is blank.
+- Hotel stays must fit within the known travel dates. Creating a second
+  overlapping stay for the same hotel on one departure is blocked. Room
+  availability accounts for other departures that share the hotel.
+
+## Vehicle and seat layout editing
+
+- Open **Admin → Vehicles → Edit** to change the name, type, registration,
+  description, and active status. Deactivation hides the vehicle from customers
+  and new allocations. Historical allocations and assigned seats stay readable.
+- On a seat layout page, choose an existing seat to edit its label, row, column,
+  or enabled status. Labels and positions must be unique within the layout.
+  An assigned seat keeps its label, position, and availability. Disable unused
+  seats to retire them.
+- **Admin → Departures → Departure Vehicles** can remove an allocation after
+  confirmation if it has no passenger seat assignments and enough capacity
+  remains. Active trips keep enough customer-visible seats for bookings and
+  active holds. Future public departures open for booking must retain at
+  least one enabled seat on a customer-visible vehicle.
+- Transport configuration changes, seat assignment, and reservation holds
+  coordinate through database locks so concurrent requests enforce the same
+  assignment and capacity rules.
+
+## Hotel, room, and stay editing
+
+- Open **Admin → Hotels → Manage hotel** to update the hotel's details and
+  active status. Inactive hotels are excluded from new stays. Existing stays
+  and room assignments remain manageable.
+- Open a room from the hotel detail page to change its number, type, capacity,
+  or notes. Room numbers are unique within a hotel. A room's capacity must
+  cover the passengers already assigned to it on each stay.
+- Open **Admin → Departures → Scheduled Stays → Edit Stay** to change the hotel,
+  check-in and check-out dates, or optional itinerary stop. Dates use the
+  Bangladesh calendar and must fit within the trip. A hotel's stays on the
+  same departure may meet at checkout and must otherwise be disjoint.
+- Room assignments and allotments lock a stay's hotel and dates. Staff can
+  still link the stay to a stop on the departure's itinerary. Removing a stay
+  requires releasing its allotments and unassigning its passengers.
+
+## Room allotments across departures
+
+- Open **Admin → Departures → Scheduled Stays → Manage Room Assignment → Room
+  allotments** to reserve shared places or a whole private or couple room for a
+  stay. Capacity is measured per Bangladesh calendar night. Another stay may
+  check in on the previous stay's checkout day.
+- A shared room uses the larger of its allotment and the sum of assigned
+  passengers and active checkout holds for each stay. A private or couple room uses one whole room on each night,
+  and new assignments within that room are limited to a single booking.
+  Assignments also use available inventory when there is no explicit allotment.
+- Assignment history stays intact. Releasing an allotment leaves assigned
+  places committed. If legacy assignments overlap beyond capacity, the room
+  panel marks the conflict and blocks new assignments until it is resolved.
+- Allotment changes, assignments, and room edits lock the same physical room
+  before they validate capacity. Room edits cannot reduce capacity below
+  reservations and assignments, or switch between shared and exclusive while
+  commitments exist. Staff still verify payment and lodging before confirming.
+
+## Guest reservations and seat holds (Phase 5)
+
+- `POST /api/booking-quote` calculates fares on the server for the selected
+  departure, passenger counts, and room option. The quote includes a version
+  for detecting fare changes at submission.
+- **Admin → Booking Settings → Allow guest booking** is off by default. Fare
+  quotes remain available when guest booking is off. Signed-in customers can
+  submit reservations while guest booking is off.
+- When enabled, `POST /api/reservations` saves contact details, passengers,
+  pricing snapshots, a booking reference, and a 15-minute seat hold in one
+  transaction. The departure row lock serializes last-seat requests, and the
+  reservation key makes retries idempotent.
+- Availability checks exclude expired holds as soon as their deadline passes.
+  **Admin → Departures → Open a departure → Reservations** shows
+  contact details, passenger names and types, the requested room, payment
+  amounts, and hold deadlines. Staff can filter pending, confirmed, expired,
+  and cancelled reservations. **Allow guest booking** controls who can
+  submit a hold. **Confirm booking** is the separate staff action for
+  approving an active hold.
+- For manual verification, staff enter the full amount independently verified
+  as received, the payment method, and its receipt or transaction reference.
+  Staff verify lodging for every stay when the booking includes a room
+  request. A zero-fare booking needs no payment record.
+- Confirmation locks the departure and booking, rechecks the hold and transport
+  capacity, switches the booking to `CONFIRMED`, and records the verified
+  payment, staff GitHub ID, and confirmation time in one transaction.
+  Duplicate confirmation keeps the existing result. A manual payment reference
+  can be recorded once per payment method. Expired holds are sent to staff
+  review. The original quoted fare and passenger eligibility are preserved.
+- Staff can release an active unpaid hold from **Reservations** after verifying
+  that no money was received and entering a reason. Releasing sets the
+  reservation to **Cancelled** and frees its seats immediately. The record
+  keeps the quote, passengers, reason, staff GitHub ID, and time of release.
+  Recorded payments or assignments block release. A repeat release keeps the
+  original audit record.
+- The existing bus seat and hotel room assignment tools are on the departure
+  detail page under the allocated vehicle and **Hotel Stays → Manage Room
+  Assignment**. The assignment APIs accept confirmed bookings and older
+  pending bookings that have no expiry. A new pending guest hold is ineligible
+  for both kinds of assignment until it is confirmed. Links on a confirmed
+  booking open the assignment tools filtered to that booking's passengers.
+  Confirmed reservations show assigned and required bus seats based on their
+  pricing snapshot, plus completed hotel stays for bookings that requested a
+  room. Opening a reservation shows how many passengers have a room at each
+  scheduled stay. Assigning seats or rooms, removing room assignments, or
+  changing the stay list refreshes the summary.
+  Room assignment edits and stay removal now lock the stay before
+  checking occupancy or existing assignments.
+- The booking records one requested room option. Where checkout lodging holds
+  are disabled, staff coordinate availability and assign rooms manually.
+  Gateway payment verification and automatic confirmation remain future work.
+
+## Checkout lodging holds
+
+- Open **Admin → Departures → Checkout lodging holds** to enable room holds
+  for a departure. Every scheduled stay needs allotments for its published
+  room types. Resolve pending manual lodging requests and finish room
+  assignments for existing confirmed bookings before enabling.
+- Checkout reserves bus seats and lodging in one transaction. The entire
+  group must fit at every stay. Shared guests may be split across allotted
+  rooms. Private and couple bookings take one allotted room at each stay.
+  Infants count for lodging even when they do not need bus seats.
+- A room hold uses the same 15-minute deadline as the seat hold. Expiry or
+  staff release returns both to inventory. Staff confirmation converts the
+  held places into passenger room assignments in the same transaction as
+  confirming the booking. Staff still verify payment and lodging.
+- The room availability panel distinguishes held places from assigned places.
+  Active checkout holds protect room type, capacity and allotments. Active
+  or confirmed checkout lodging protects the scheduled stays. Turning off
+  lodging holds changes new reservations while existing holds keep their
+  deadline.
+
+## Customer sign-in and booking history
+
+- Customers sign in with Google. A verified Google subject identifies the
+  customer account. Customer sessions and booking ownership are separate from
+  the GitHub admin session and existing legacy user records.
+- From a tour, signed-in customers can request the same 15-minute seat hold
+  even when guest booking is disabled. **My bookings** lists only that
+  customer's reservations and shows pending, expired, and confirmed status.
+- **Admin → Departures → Reservations** includes guest and signed-in bookings.
+  The same fare snapshots, capacity checks, and manual payment and lodging
+  verification apply to both.
+- Before enabling sign-in, apply migration 8 to the target database. Set
+  `AUTH_CUSTOMER_SECRET` to a separate random secret and configure
+  `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. Use the environment's canonical
+  origin for `AUTH_URL` (for example, `http://localhost:3000` for local
+  development). Register that origin plus
+  `/api/customer-auth/callback/google` as the redirect URI in Google Cloud.
+  Localhost and Vercel each need their own registered callback origin.
+
+## Manual deposits, balances, and cancellations
+
+- **Admin → Tours → Edit Tour → Payments and cancellations** configures the
+  minimum deposit (at least ৳500, capped at the booking total), cancellation
+  cutoff in days, refund percentage, and instructions for bKash, Rocket,
+  Nagad, and bank transfer. The starting values are ৳500, 7 days, and a
+  100% refund before the cutoff. Saving requires at least one payment method.
+- On migration 11, paid tours require payment setup and a signed-in customer.
+  Checkout shows the deposit and refund terms and creates a temporary hold.
+  The customer can submit a deposit or the full fare with a transaction ID
+  from **My bookings**. A verified deposit confirms the booking and leaves
+  the balance due before departure. The customer can submit that balance
+  for staff to verify separately.
+- Staff match the amount and transaction ID in **Departures → Reservations**.
+  A submitted transfer does not extend the hold. Staff approval of an expired
+  initial hold rechecks seats and applicable room availability. Staff can
+  reject unmatched submissions or record a verified transfer already returned.
+- The deposit and cancellation terms are saved with the booking. Eligible
+  cancellations release capacity and calculate the refund on verified money
+  received. Staff send the refund through the original payment method and log
+  the amount and refund reference. Pending transfers require staff review
+  before self-service cancellation. There is no gateway or automatic transfer.
+
+## Admin dashboard
+
+- GitHub sign-in opens **Dashboard**. **Needs attention** shows submitted
+  payments, refunds due, and active zero-fare holds awaiting confirmation.
+  Live payment holds appear by deadline. Imminent departures get priority
+  among the remaining reviews, and outstanding work remains visible by age.
+- **Bookings** searches all departures by reference, customer details,
+  tour title, or departure date (`YYYY-MM-DD`). **Pending** includes open
+  holds and expired reservations with a payment still to review. The
+  focused booking page reuses the existing review forms and returns to
+  the originating filter, search, and page.
+- **Setup** groups the existing tour, departure, fleet, accommodation, and
+  booking settings screens. These routes keep their existing URLs.
+- The dashboard adds no migration. On migration 8 it lists eligible
+  free bookings and explains that payment and refund review requires the
+  payment migration.
+- **Upcoming departures** covers today and the next six Bangladesh calendar
+  days. It shows unassigned eligible seats, incomplete scheduled hotel stays,
+  missing stays when lodging was requested, and outstanding balances for
+  confirmed bookings. Each count opens the relevant trip section.
+- Departure details have **Bookings**, **Assignments**, and **Setup** tabs.
+  Assignments contains passenger seat and room tools. Setup contains schedule,
+  fares, room options, vehicle allocation, hotel stays, and room allotments.
+  Existing booking-specific assignment links continue to open the right tab.
 
 ## Stack and database
 
@@ -93,11 +343,33 @@ Migration packages on disk:
 1. `20261004T2132_baseline`
 2. `20261004T2133_pricing_and_room_options`
 3. `20261011T2242_departure_scoped_assignments`
+4. `20261121T1722_guest_reservation_holds`
+5. `20261121T2144_manual_booking_confirmation`
+6. `20261121T2205_itinerary_stop_order`
+7. `20261122T0950_room_allotments`
+8. `20261122T1014_customer_accounts`
+9. `20261122T1047_reservation_releases`
+10. `20261122T1109_checkout_lodging_holds`
+11. `20261212T1500_manual_tour_payments`
 
-Packages on disk do not prove a database has applied them. Production migration
-status has not been checked in this session. See `docs/INVENTORY_MODEL.md` for
-migration scope and isolated local runner instructions. Its historical notes about
-assignment validation predate the implemented admin seat-assignment APIs.
+The stop-order column defaults to zero, so existing stops keep their previous
+ID-based order until staff save an itinerary. Migration 7 adds allotments and
+an index for room occupancy checks. It preserves existing assignments and
+passed `db migrate` and `db verify` on isolated PostgreSQL. After the owner
+approved applying it to the shared database on 2026-11-22 (Asia/Dhaka), Prisma
+verified that the marker and live schema match migration 7. Migration 8
+adds separate customer account and booking ownership tables. The owner approved
+applying it to the shared database, and Prisma advanced the shared database to
+migration 8. Migration 9 adds the release audit. Migration 10 adds opt-in settings
+and room holds. Migration 11 adds per-tour settings and booking-level payment
+terms. After the owner approved migrations 9–11, the isolated rehearsal
+preserved existing booking records and Prisma applied all three to the shared
+database. Full `db verify` passed and the migration preview found no pending
+migrations. Paid tours still need payment instructions configured before accepting
+paid bookings on the feature branch.
+Hold release and checkout lodging can be enabled with Google OAuth unconfigured.
+Use a disposable PostgreSQL instance for automated mutation and concurrency tests. See `docs/INVENTORY_MODEL.md` for isolated local runner
+instructions.
 
 ## Business rules to preserve
 
@@ -113,29 +385,167 @@ assignment validation predate the implemented admin seat-assignment APIs.
 
 - `npm run lint`: passed.
 - `npm run typecheck`: passed.
-- `npm test`: 9 passed, 2 skipped (no `TEST_DATABASE_URL`). The successful run
-  followed stopping the pre-existing dev server; sandbox process inspection did
-  not see that server, and earlier attempts failed before completing HTTP tests.
-- `npm run build`: passed.
-- `git diff --check`: passed; the existing lockfile checksum is unchanged.
+- `npm test`: 23 passed with an isolated PostgreSQL server.
+- `npm run build -- --webpack`: passed. Turbopack could not bind its worker
+  port in the local tool environment.
+- `git diff --check`: passed.
+- An isolated PostgreSQL integration check verified the guest toggle, updated
+  quote revalidation, simultaneous last-seat requests, idempotent retries,
+  the 15-minute expiry, and reuse of released capacity.
+- The production-built admin form persisted both guest booking settings against
+  the isolated database.
+- The production-built guest review page rendered the pending, confirmed,
+  expired, and cancelled filters against isolated PostgreSQL. Guest contact
+  details stayed behind admin sign-in.
+- Isolated PostgreSQL checks verified full payment validation, expired hold
+  rejection, payment reference deduplication, unchanged capacity on
+  confirmation, and exactly one payment for repeat confirmation. The
+  production-built admin form confirmed a booking, and HTTP checks exercised
+  its assignment links, a bus seat assignment, and two simultaneous requests
+  for the last place in a room.
+- Manual room checks covered assignment/removal after reload, one passenger at
+  two hotels, and rejection of a stale selection for a room that just filled.
+- The tour editor passed authenticated production-build checks on disposable
+  PostgreSQL covering archive and republish, legacy Bengali times, stable IDs,
+  public itinerary order, concurrent saves, and blocking removal of a
+  hotel-linked stop.
+- Departure editing passed authenticated production-build checks for date and
+  time changes, Bangladesh dates around midnight, closing and reopening,
+  preserving reservation history, and rejecting concurrent vehicle and
+  hotel-stay overlaps.
+- Authenticated transport checks on disposable PostgreSQL verified vehicle
+  edits and historical seat assignments, shared layout confirmation, duplicate
+  labels and positions, stale edits, booking and hold capacity checks, and
+  concurrent seat edits and assignments. Headless Chrome verified saving a
+  vehicle, confirming a shared seat edit, and removing a departure vehicle.
+- Authenticated accommodation checks on disposable PostgreSQL verified hotel
+  archive and reactivation, per-stay occupancy, duplicate room numbers,
+  Bangladesh date boundaries, itinerary stop ownership, and concurrent
+  edits and assignments. Headless Chrome verified saving all three edit
+  forms and showed that room assignments lock a stay's hotel and dates.
+- Headless Chrome verified that confirmed reservation summaries use the
+  booking's child seat eligibility and count room assignments separately for
+  each hotel stay. It also verified booking-specific links, pending and empty
+  states, and live count changes after assigning a bus seat, assigning a room,
+  and removing a room assignment on disposable PostgreSQL.
+- Authenticated allotment checks on disposable PostgreSQL verified overlapping
+  shared places, exclusive rooms, same-day reuse, legacy conflicts, room and
+  stay edit guards, and concurrent claims on the last capacity. Headless Chrome
+  verified saving and releasing shared places and releasing an exclusive room.
+- After fixing duplicate hotel form keys, Chrome loaded both forms without the
+  duplicate-key warning. The authenticated hotel-stays endpoint returned a
+  scheduled stay against disposable PostgreSQL.
+- Disposable PostgreSQL verified migration 8. Tests using a mock OAuth provider
+  verified Google account provisioning, customer and admin session isolation,
+  rejection of unverified email, booking ownership, and concurrent claims on
+  the last seat. Chrome verified signed-in checkout with guest booking off,
+  private booking history, staff confirmation, and customer sign-out while
+  the admin session stayed active. With migration 8 applied to the shared
+  database, the owner signed in with Google on localhost in Microsoft Edge
+  and saw their Google email on the bookings page.
+- For the live rehearsal, the owner used Google sign-in to reserve a seat
+  on a zero-fare test trip and GitHub sign-in to confirm the booking as staff.
+  The bookings page showed the confirmed status. A read-only check of isolated
+  PostgreSQL verified the customer ownership link and staff confirmation audit.
+- Isolated PostgreSQL passed migration 11 and schema verification. Chrome
+  verified tour policy setup, a late bKash deposit with room revalidation,
+  rejection of a mismatched verification amount, a bank transfer for the
+  balance, and cancellation using the refund rate captured at checkout.
+  Staff recorded the completed refund and cancellation released the room.
+- Chrome on a mobile viewport verified the dashboard, queue order, direct
+  review of a booking beyond the departure's first page, payment and refund
+  updates, return filters, and booking search. A separate migration 8
+  database verified limited dashboard access and the payment notice.
+- On mobile and desktop, Chrome verified upcoming departure boundaries,
+  direct seat and hotel links, readiness counts after assignments, the
+  balance filter, and links saved before the departure tabs were introduced.
+  The readiness view also passed at migration 8 on isolated PostgreSQL.
+- Disposable PostgreSQL verified migration 9, audit idempotency, payment and
+  assignment guards, and the race between release and staff confirmation.
+  Chrome verified releasing a hold and reusing the seat with Google OAuth
+  disabled. The earlier shared-schema version still rendered reservations and
+  manual confirmation before the audit migration.
+- Disposable PostgreSQL verified migration 10, multi-stay holds, shared-room
+  splits, private-room exclusivity, concurrent guest requests, expiry and
+  inventory guards. Chrome verified holding rooms with guest checkout,
+  converting them to assignments on confirmation, and releasing them with an
+  unpaid hold. Reservations and inventory still load on migration 7.
 
 `npm test` includes auth policy/HTTP access tests and embedded PostgreSQL migration
-checks. The HTTP suite now covers seat-layout endpoints, hotel endpoints, room endpoints,
-departure stay endpoints, room assignment endpoints, and page protection.
+checks. The HTTP suite covers vehicle and seat layout edits, departure vehicle
+removal, hotel, room, and stay edits, room allotments and assignments, and page
+protection.
 Stop any running `next dev` server before tests: the HTTP suite starts its own.
 Two native PostgreSQL migration tests may skip without `TEST_DATABASE_URL`;
 configure only an isolated localhost test server to run those checks.
 
-## Remaining work
+## Implementation plan
 
-Manually verify the new layout/seat forms with an authorized admin and local DB:
-create a layout, add enabled/disabled seats, leave an aisle, reject duplicate
-labels/positions, reload the map, then assign the layout to a vehicle. This
-session does not use live OAuth or write application database records.
+### 1. Production admin access
 
-Customer booking/reservations, holds/capacity enforcement, customer seat selection,
-and payment flows remain future work (Phase 5 & 6).
-Payment methods are separate from pricing.
+- The owner confirmed GitHub sign-in works on Vercel. The production OAuth
+  callback is `https://unmukto.vercel.app/api/auth/callback/github`. See
+  `docs/ADMIN_SETUP.md` for configuration.
+- Before opening live guest booking, verify opening a departure, saving a
+  booking setting, and sign-out on the production hostname.
 
-Do not run production migrations or merge into `main`. Coordinate migration and
-deployment separately. Never print environment files or credentials.
+### 2. Guest reservation review and approval
+
+- Manual verification is the current mode, as requested by the owner. For this
+  release, staff can confirm a configured paid tour after reviewing the
+  customer's submitted deposit and the lodging request. Older bookings
+  retain the full-payment confirmation flow.
+- Expiry is derived from `holdExpiresAt` and the record remains available for
+  review. A replacement hold must check current capacity again.
+- Staff release of unpaid pending holds is implemented with an audit record.
+  Booking-level payment terms govern self-service cancellations and staff refunds.
+
+### 3. Connect confirmed guests to bus and hotel assignment
+
+- **Assign bus seats** and **Assign hotel rooms** now link from confirmed
+  bookings to the existing departure tools with that booking selected.
+  Reservations shows seat counts and room assignment progress by stay
+  for each confirmed booking.
+- Reuse the seat and room assignment APIs. Filter buses to the departure's
+  allocated vehicles and seats to its enabled layout entries. Respect seat
+  eligibility from the booking snapshot. Keep each room assignment scoped to
+  one hotel stay so the same guest can have a room at every stop.
+- Staff can set by-stay allotments. Shared and exclusive room availability
+  accounts for overlapping departures and existing assignments. Checkout can
+  reserve the allotted rooms for every stay alongside transport seats.
+- Acceptance checks cover a new guest from quote through confirmation and
+  assignments, independent assignments at two hotels, an infant excluded
+  from bus seating, concurrent attempts for the last seat or room place, and
+  refresh after assignment. Assigning a bus seat must count the confirmed
+  passenger only once in capacity.
+
+### 4. Add editing and archiving for admin records
+
+| Area | Missing controls and acceptance criteria |
+| --- | --- |
+| **Tours and itineraries** | **Edit Tour** and the day and stop editor are implemented and verified on disposable PostgreSQL. Verify the normal browser editing flow on localhost. |
+| **Departures** | Editing the schedule, visibility, and booking status is implemented. Use hide and close to retire departures with history. |
+| **Vehicles and seat layouts** | Vehicle details and active status, shared seat layout edits, and guarded departure vehicle removal are implemented and verified on disposable PostgreSQL. |
+| **Hotels, rooms, and stays** | Hotel details and active status, physical room editing, and guarded hotel stay editing are implemented and verified on disposable PostgreSQL. |
+
+- Reuse the existing admin forms and protected write patterns. Keep new edit
+  pages discoverable from the matching list or detail page. Show validation
+  errors without losing edits.
+- Prefer reversible archive or close actions for records with history. Allow
+  permanent removal only after explicit confirmation and a transaction-level
+  dependency check. Ensure archived entries leave public listings and new
+  selections while historical bookings and assignments remain readable.
+
+### 5. Complete checkout and verify a release
+
+- Rehearse a paid booking and refund with the operator in an isolated
+  environment before enabling paid checkout on the shared deployment.
+- After payment gateway integration, add an admin setting to select manual
+  or automatic verification. Make both modes use the same confirmation
+  rules for capacity, expiry, and payment deduplication.
+- For each slice, run lint, typecheck, tests, and the production build. Use an
+  isolated PostgreSQL instance for mutations and concurrency tests, since
+  local development and Vercel share the hosted database. Review any new
+  migration and coordinate merge to `main` and deployment separately.
+- Update this document and the Bangla homepage milestone copy when an
+  acceptance check passes and changes the current project status.

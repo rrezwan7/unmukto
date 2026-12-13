@@ -24,8 +24,32 @@
       "model": "Booking",
       "namespace": "public"
     },
+    "BookingPaymentTerms": {
+      "model": "BookingPaymentTerms",
+      "namespace": "public"
+    },
+    "BookingRoomHold": {
+      "model": "BookingRoomHold",
+      "namespace": "public"
+    },
+    "BookingSettings": {
+      "model": "BookingSettings",
+      "namespace": "public"
+    },
+    "CustomerAccount": {
+      "model": "CustomerAccount",
+      "namespace": "public"
+    },
+    "CustomerBooking": {
+      "model": "CustomerBooking",
+      "namespace": "public"
+    },
     "Departure": {
       "model": "Departure",
+      "namespace": "public"
+    },
+    "DepartureLodgingSettings": {
+      "model": "DepartureLodgingSettings",
       "namespace": "public"
     },
     "DeparturePricing": {
@@ -64,8 +88,16 @@
       "model": "Payment",
       "namespace": "public"
     },
+    "ReservationRelease": {
+      "model": "ReservationRelease",
+      "namespace": "public"
+    },
     "Room": {
       "model": "Room",
+      "namespace": "public"
+    },
+    "RoomAllotment": {
+      "model": "RoomAllotment",
       "namespace": "public"
     },
     "RoomAssignment": {
@@ -86,6 +118,10 @@
     },
     "Tour": {
       "model": "Tour",
+      "namespace": "public"
+    },
+    "TourPaymentPolicy": {
+      "model": "TourPaymentPolicy",
       "namespace": "public"
     },
     "User": {
@@ -748,6 +784,20 @@
                   "kind": "scalar"
                 }
               },
+              "confirmedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "confirmedByGithubId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -756,7 +806,7 @@
                 }
               },
               "customerId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -776,10 +826,38 @@
                   "kind": "scalar"
                 }
               },
+              "guestContactEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "guestContactName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "guestContactPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "guideId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "holdExpiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -801,6 +879,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "reservationFingerprint": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reservationKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -847,9 +939,25 @@
               }
             },
             "relations": {
+              "accountBooking": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerBooking",
+                  "namespace": "public"
+                }
+              },
               "customer": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "customerId"
@@ -910,6 +1018,22 @@
                   "namespace": "public"
                 }
               },
+              "paymentTerms": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingPaymentTerms",
+                  "namespace": "public"
+                }
+              },
               "payments": {
                 "cardinality": "1:N",
                 "on": {
@@ -922,6 +1046,37 @@
                 },
                 "to": {
                   "model": "Payment",
+                  "namespace": "public"
+                }
+              },
+              "release": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "ReservationRelease",
+                  "namespace": "public"
+                }
+              },
+              "roomHolds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingRoomHold",
                   "namespace": "public"
                 }
               },
@@ -956,6 +1111,12 @@
                 "childFeeEnabledAtBooking": {
                   "column": "childFeeEnabledAtBooking"
                 },
+                "confirmedAt": {
+                  "column": "confirmedAt"
+                },
+                "confirmedByGithubId": {
+                  "column": "confirmedByGithubId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -968,8 +1129,20 @@
                 "dueAmount": {
                   "column": "dueAmount"
                 },
+                "guestContactEmail": {
+                  "column": "guestContactEmail"
+                },
+                "guestContactName": {
+                  "column": "guestContactName"
+                },
+                "guestContactPhone": {
+                  "column": "guestContactPhone"
+                },
                 "guideId": {
                   "column": "guideId"
+                },
+                "holdExpiresAt": {
+                  "column": "holdExpiresAt"
                 },
                 "id": {
                   "column": "id"
@@ -979,6 +1152,12 @@
                 },
                 "paidAmount": {
                   "column": "paidAmount"
+                },
+                "reservationFingerprint": {
+                  "column": "reservationFingerprint"
+                },
+                "reservationKey": {
+                  "column": "reservationKey"
                 },
                 "roomOptionId": {
                   "column": "roomOptionId"
@@ -998,6 +1177,456 @@
               },
               "namespaceId": "public",
               "table": "Booking"
+            }
+          },
+          "BookingPaymentTerms": {
+            "fields": {
+              "bankTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bkash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "minimumDeposit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nagad": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundAmount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundReference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundedByGithubId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rocket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bankTransfer": {
+                  "column": "bankTransfer"
+                },
+                "bkash": {
+                  "column": "bkash"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "cancellationDays": {
+                  "column": "cancellationDays"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "minimumDeposit": {
+                  "column": "minimumDeposit"
+                },
+                "nagad": {
+                  "column": "nagad"
+                },
+                "refundAmount": {
+                  "column": "refundAmount"
+                },
+                "refundPercent": {
+                  "column": "refundPercent"
+                },
+                "refundReference": {
+                  "column": "refundReference"
+                },
+                "refundedAt": {
+                  "column": "refundedAt"
+                },
+                "refundedByGithubId": {
+                  "column": "refundedByGithubId"
+                },
+                "rocket": {
+                  "column": "rocket"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingPaymentTerms"
+            }
+          },
+          "BookingRoomHold": {
+            "fields": {
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "hotelStayId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "places": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "hotelStay": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "hotelStayId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "HotelStay",
+                  "namespace": "public"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "hotelStayId": {
+                  "column": "hotelStayId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "places": {
+                  "column": "places"
+                },
+                "roomId": {
+                  "column": "roomId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingRoomHold"
+            }
+          },
+          "BookingSettings": {
+            "fields": {
+              "guestBookingEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "guestBookingEnabled": {
+                  "column": "guestBookingEnabled"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingSettings"
+            }
+          },
+          "CustomerAccount": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "googleSubject": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bookings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerAccountId"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerBooking",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "googleSubject": {
+                  "column": "googleSubject"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerAccount"
+            }
+          },
+          "CustomerBooking": {
+            "fields": {
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "customerAccountId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "customerAccount": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerAccountId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerAccount",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "customerAccountId": {
+                  "column": "customerAccountId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerBooking"
             }
           },
           "Departure": {
@@ -1104,6 +1733,22 @@
                   "namespace": "public"
                 }
               },
+              "lodgingSettings": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "departureId"
+                  ]
+                },
+                "to": {
+                  "model": "DepartureLodgingSettings",
+                  "namespace": "public"
+                }
+              },
               "pricing": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -1202,6 +1847,54 @@
               },
               "namespaceId": "public",
               "table": "Departure"
+            }
+          },
+          "DepartureLodgingSettings": {
+            "fields": {
+              "departureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "holdsEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "departure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "departureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Departure",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "departureId": {
+                  "column": "departureId"
+                },
+                "holdsEnabled": {
+                  "column": "holdsEnabled"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DepartureLodgingSettings"
             }
           },
           "DeparturePricing": {
@@ -1642,6 +2335,13 @@
                   "kind": "scalar"
                 }
               },
+              "displayOrder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1717,6 +2417,9 @@
                 },
                 "description": {
                   "column": "description"
+                },
+                "displayOrder": {
+                  "column": "displayOrder"
                 },
                 "id": {
                   "column": "id"
@@ -1927,6 +2630,21 @@
               }
             },
             "relations": {
+              "bookingHolds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "hotelStayId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingRoomHold",
+                  "namespace": "public"
+                }
+              },
               "departure": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1972,6 +2690,21 @@
                 },
                 "to": {
                   "model": "Hotel",
+                  "namespace": "public"
+                }
+              },
+              "roomAllotments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "hotelStayId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomAllotment",
                   "namespace": "public"
                 }
               },
@@ -2340,6 +3073,13 @@
                   "kind": "scalar"
                 }
               },
+              "manualVerificationKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "method": {
                 "nullable": false,
                 "type": {
@@ -2434,6 +3174,9 @@
                 "id": {
                   "column": "id"
                 },
+                "manualVerificationKey": {
+                  "column": "manualVerificationKey"
+                },
                 "method": {
                   "column": "method"
                 },
@@ -2458,6 +3201,74 @@
               },
               "namespaceId": "public",
               "table": "Payment"
+            }
+          },
+          "ReservationRelease": {
+            "fields": {
+              "adminGithubId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "releasedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "adminGithubId": {
+                  "column": "adminGithubId"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "releasedAt": {
+                  "column": "releasedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ReservationRelease"
             }
           },
           "Room": {
@@ -2526,6 +3337,21 @@
               }
             },
             "relations": {
+              "allotments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomAllotment",
+                  "namespace": "public"
+                }
+              },
               "assignments": {
                 "cardinality": "1:N",
                 "on": {
@@ -2538,6 +3364,21 @@
                 },
                 "to": {
                   "model": "RoomAssignment",
+                  "namespace": "public"
+                }
+              },
+              "bookingHolds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingRoomHold",
                   "namespace": "public"
                 }
               },
@@ -2587,6 +3428,110 @@
               },
               "namespaceId": "public",
               "table": "Room"
+            }
+          },
+          "RoomAllotment": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "hotelStayId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "places": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "hotelStay": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "hotelStayId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "HotelStay",
+                  "namespace": "public"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "hotelStayId": {
+                  "column": "hotelStayId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "places": {
+                  "column": "places"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "RoomAllotment"
             }
           },
           "RoomAssignment": {
@@ -3161,6 +4106,22 @@
                   "model": "Itinerary",
                   "namespace": "public"
                 }
+              },
+              "paymentPolicy": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "TourPaymentPolicy",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -3192,6 +4153,114 @@
               },
               "namespaceId": "public",
               "table": "Tour"
+            }
+          },
+          "TourPaymentPolicy": {
+            "fields": {
+              "bankTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bkash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minimumDeposit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nagad": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rocket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bankTransfer": {
+                  "column": "bankTransfer"
+                },
+                "bkash": {
+                  "column": "bkash"
+                },
+                "cancellationDays": {
+                  "column": "cancellationDays"
+                },
+                "minimumDeposit": {
+                  "column": "minimumDeposit"
+                },
+                "nagad": {
+                  "column": "nagad"
+                },
+                "refundPercent": {
+                  "column": "refundPercent"
+                },
+                "rocket": {
+                  "column": "rocket"
+                },
+                "tourId": {
+                  "column": "tourId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TourPaymentPolicy"
             }
           },
           "User": {
@@ -3903,6 +4972,16 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "confirmedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "confirmedByGithubId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -3915,7 +4994,7 @@
                 "customerId": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
-                  "nullable": false
+                  "nullable": true
                 },
                 "departureId": {
                   "codecId": "pg/int4@1",
@@ -3931,9 +5010,29 @@
                   "nativeType": "numeric",
                   "nullable": false
                 },
+                "guestContactEmail": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "guestContactName": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "guestContactPhone": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "guideId": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
+                  "nullable": true
+                },
+                "holdExpiresAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
                   "nullable": true
                 },
                 "id": {
@@ -3958,6 +5057,16 @@
                   },
                   "nativeType": "numeric",
                   "nullable": false
+                },
+                "reservationFingerprint": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "reservationKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "roomOptionId": {
                   "codecId": "pg/int4@1",
@@ -4117,8 +5226,387 @@
                   "columns": [
                     "bookingNumber"
                   ]
+                },
+                {
+                  "columns": [
+                    "reservationKey"
+                  ]
                 }
               ]
+            },
+            "BookingPaymentTerms": {
+              "columns": {
+                "bankTransfer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bkash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "cancellationDays": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "minimumDeposit": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nagad": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundAmount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true
+                },
+                "refundPercent": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "refundReference": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "refundedByGithubId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "rocket": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingPaymentTerms"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "bookingId"
+                ]
+              },
+              "uniques": []
+            },
+            "BookingRoomHold": {
+              "checks": [
+                {
+                  "expression": "places BETWEEN 1 AND 20",
+                  "name": "BookingRoomHold_places_range_55d67ee1",
+                  "prefix": "BookingRoomHold_places_range"
+                }
+              ],
+              "columns": {
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "hotelStayId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "places": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "roomId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingRoomHold"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "hotelStayId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingRoomHold"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "HotelStay"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingRoomHold"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bookingId"
+                  ],
+                  "name": "BookingRoomHold_bookingId_idx_17848f4a",
+                  "prefix": "BookingRoomHold_bookingId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "hotelStayId"
+                  ],
+                  "name": "BookingRoomHold_hotelStayId_idx_05988de1",
+                  "prefix": "BookingRoomHold_hotelStayId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "BookingRoomHold_roomId_idx_fe51d647",
+                  "prefix": "BookingRoomHold_roomId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "bookingId",
+                    "hotelStayId",
+                    "roomId"
+                  ]
+                }
+              ]
+            },
+            "BookingSettings": {
+              "columns": {
+                "guestBookingEnabled": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "CustomerAccount": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "googleSubject": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "googleSubject"
+                  ]
+                }
+              ]
+            },
+            "CustomerBooking": {
+              "columns": {
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "customerAccountId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerBooking"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "customerAccountId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerBooking"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerAccount"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "customerAccountId"
+                  ],
+                  "name": "CustomerBooking_customerAccountId_idx_24c06369",
+                  "prefix": "CustomerBooking_customerAccountId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "bookingId"
+                ]
+              },
+              "uniques": []
             },
             "Departure": {
               "columns": {
@@ -4221,6 +5709,50 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "DepartureLodgingSettings": {
+              "columns": {
+                "departureId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "holdsEnabled": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "departureId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DepartureLodgingSettings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Departure"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "departureId"
                 ]
               },
               "uniques": []
@@ -4610,6 +6142,15 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
+                },
+                "displayOrder": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -5122,6 +6663,11 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
+                "manualVerificationKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "method": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -5206,6 +6752,65 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "manualVerificationKey"
+                  ]
+                }
+              ]
+            },
+            "ReservationRelease": {
+              "columns": {
+                "adminGithubId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "releasedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ReservationRelease"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "bookingId"
                 ]
               },
               "uniques": []
@@ -5313,6 +6918,120 @@
                   "columns": [
                     "hotelId",
                     "roomNumber"
+                  ]
+                }
+              ]
+            },
+            "RoomAllotment": {
+              "checks": [
+                {
+                  "expression": "places BETWEEN 1 AND 20",
+                  "name": "RoomAllotment_places_range_55d67ee1",
+                  "prefix": "RoomAllotment_places_range"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "hotelStayId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "places": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "roomId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "hotelStayId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RoomAllotment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "HotelStay"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RoomAllotment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "hotelStayId"
+                  ],
+                  "name": "RoomAllotment_hotelStayId_idx_05988de1",
+                  "prefix": "RoomAllotment_hotelStayId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "RoomAllotment_roomId_idx_fe51d647",
+                  "prefix": "RoomAllotment_roomId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "hotelStayId",
+                    "roomId"
                   ]
                 }
               ]
@@ -5425,6 +7144,15 @@
                   ],
                   "name": "RoomAssignment_passengerId_idx_21958ace",
                   "prefix": "RoomAssignment_passengerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId",
+                    "hotelStayId"
+                  ],
+                  "name": "RoomAssignment_roomId_hotelStayId_idx_fd7c6d81",
+                  "prefix": "RoomAssignment_roomId_hotelStayId_idx",
                   "unique": false
                 },
                 {
@@ -5825,6 +7553,88 @@
                 }
               ]
             },
+            "TourPaymentPolicy": {
+              "columns": {
+                "bankTransfer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bkash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "cancellationDays": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 7
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "minimumDeposit": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 500
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nagad": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundPercent": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 100
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "rocket": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "tourId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tourId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TourPaymentPolicy"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tour"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "tourId"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "checks": [
                 {
@@ -6108,10 +7918,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c4fd7104ddd4f09f5554ead159f3fcd48993b669c5234ddba1f1cc27db7a8198"
+    "storageHash": "92330f6d83587d96ef359d39acf771dcbd2608126229992ad4bded864c2fa0e6"
   },
   "execution": {
-    "executionHash": "88b8d7c76db18e708ea7e9541206002d84c2a63884adecb0a0f7e226fabede36",
+    "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",
     "mutations": {
       "defaults": [
         {
@@ -6155,6 +7965,21 @@
           },
           "ref": {
             "entry": "BlogTag",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CustomerAccount",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -6290,6 +8115,21 @@
           },
           "ref": {
             "entry": "Room",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RoomAllotment",
             "field": "updatedAt",
             "namespace": "public"
           }

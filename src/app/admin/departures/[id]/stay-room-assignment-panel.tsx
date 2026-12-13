@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import RoomAllotmentForm from "./room-allotment-form";
 import { Button } from "@/components/ui/button";
 import {
   NativeSelect,
@@ -22,8 +23,14 @@ type Room = {
   roomType: string;
   capacity: number;
   occupied: number;
+  held: number;
   isFull: boolean;
   availableSlots: number;
+  allotted: number;
+  availableForAllotment: number;
+  overbooked: boolean;
+  exclusive: boolean;
+  bookingIds: number[];
 };
 
 type Passenger = {
@@ -33,6 +40,7 @@ type Passenger = {
   bookingId: number;
   bookingNumber: string;
   bookingStatus: string;
+  canAssign: boolean;
   assignment: {
     id: number;
     roomId: number;
@@ -53,11 +61,15 @@ export default function StayRoomAssignmentPanel({
   departureId,
   stayId,
   hotelId,
+  bookingId,
+  mode,
   onAssignmentChange,
 }: {
   departureId: number;
   stayId: number;
   hotelId: number;
+  bookingId?: number;
+  mode: "assignments" | "setup";
   onAssignmentChange?: () => void;
 }) {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -110,6 +122,12 @@ export default function StayRoomAssignmentPanel({
     setError("");
   }
 
+  function roomInventoryChanged(message: string) {
+    setMessage(message);
+    setRevision((revision) => revision + 1);
+    onAssignmentChange?.();
+  }
+
   async function handleAssign(passengerId: number) {
     const roomId = selectedRoomByPassenger[passengerId];
     if (!roomId) {
@@ -133,9 +151,7 @@ export default function StayRoomAssignmentPanel({
         }
       ).then(readResponse);
 
-      setMessage("Room assigned successfully.");
-      setRevision((r) => r + 1);
-      onAssignmentChange?.();
+      roomInventoryChanged("Room assigned successfully.");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to assign room."
@@ -159,9 +175,7 @@ export default function StayRoomAssignmentPanel({
         }
       ).then(readResponse);
 
-      setMessage("Passenger unassigned from room.");
-      setRevision((r) => r + 1);
-      onAssignmentChange?.();
+      roomInventoryChanged("Passenger unassigned from room.");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to unassign passenger."
@@ -187,11 +201,19 @@ export default function StayRoomAssignmentPanel({
     );
   }
 
+  const visiblePassengers = bookingId === undefined ? passengers : passengers.filter((passenger) => passenger.bookingId === bookingId);
+
   return (
     <div className="mt-4 space-y-4 rounded-md border p-4">
       {/* Rooms occupancy snapshot */}
       <div>
-        <h4 className="mb-2 text-sm font-semibold">Rooms Status in Hotel</h4>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold">Room availability for this stay</h4>
+          <Button type="button" variant="outline" size="sm" disabled={pendingPassengerId !== null} onClick={() => {
+            clearFeedback();
+            setRevision((revision) => revision + 1);
+          }}>Refresh rooms</Button>
+        </div>
         {rooms.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No rooms configured for this hotel.{" "}
@@ -218,22 +240,32 @@ export default function StayRoomAssignmentPanel({
               >
                 <span>Room {r.roomNumber} ({r.roomType}): </span>
                 <strong>{r.occupied}/{r.capacity}</strong>
-                {r.isFull ? " (Full)" : ` (${r.availableSlots} left)`}
+                {r.held > 0 && ` · ${r.held} held at checkout`}
+                {r.allotted > 0 && (r.exclusive ? " · Room allotted" : ` · ${r.allotted} ${r.allotted === 1 ? "place" : "places"} allotted`)}
+                {r.overbooked ? " · Overlapping stays exceed capacity" : ` · ${r.availableSlots} ${r.availableSlots === 1 ? "place" : "places"} left`}
               </div>
             ))}
           </div>
         )}
       </div>
 
+      {mode === "setup" && rooms.length > 0 && (
+        <RoomAllotmentForm departureId={departureId} stayId={stayId} rooms={rooms}
+          onSaved={() => {
+            clearFeedback();
+            roomInventoryChanged("Room allotment saved.");
+          }} />
+      )}
+
       {/* Passenger Assignment Table */}
-      <div>
+      {mode === "assignments" && <div>
         <h4 className="mb-2 text-sm font-semibold">
-          Departure Passengers ({passengers.length})
+          Passengers ({visiblePassengers.length})
         </h4>
 
-        {passengers.length === 0 ? (
+        {visiblePassengers.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No pending or confirmed bookings on this departure yet.
+            No passengers to show for this selection.
           </p>
         ) : (
           <Table>
@@ -249,7 +281,7 @@ export default function StayRoomAssignmentPanel({
             </TableHeader>
 
             <TableBody>
-              {passengers.map((passenger) => {
+              {visiblePassengers.map((passenger) => {
                 const isPending = pendingPassengerId === passenger.id;
                 const hasAssignment = Boolean(passenger.assignment);
 
@@ -276,7 +308,7 @@ export default function StayRoomAssignmentPanel({
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          Unassigned
+                          {passenger.canAssign ? "Unassigned" : "Awaiting confirmation"}
                         </span>
                       )}
                     </TableCell>
@@ -293,7 +325,7 @@ export default function StayRoomAssignmentPanel({
                             [passenger.id]: e.target.value,
                           }))
                         }
-                        disabled={isPending || rooms.length === 0}
+                        disabled={!passenger.canAssign || isPending || rooms.length === 0}
                         className="w-44 text-xs"
                       >
                         <NativeSelectOption value="">
@@ -301,7 +333,9 @@ export default function StayRoomAssignmentPanel({
                         </NativeSelectOption>
                         {rooms.map((room) => {
                           const isCurrent = passenger.assignment?.roomId === room.id;
-                          const disabled = !isCurrent && room.isFull;
+                          const takenByAnotherBooking = room.exclusive && room.bookingIds.some((id) => id !== passenger.bookingId);
+                          const disabled = !isCurrent && (room.isFull || takenByAnotherBooking);
+                          const reason = takenByAnotherBooking ? " · In use by another booking" : " · Unavailable";
 
                           return (
                             <NativeSelectOption
@@ -310,7 +344,7 @@ export default function StayRoomAssignmentPanel({
                               disabled={disabled}
                             >
                               Room {room.roomNumber} ({room.roomType}) [{room.occupied}/{room.capacity}]
-                              {disabled ? " - FULL" : ""}
+                              {disabled ? reason : ""}
                             </NativeSelectOption>
                           );
                         })}
@@ -323,7 +357,7 @@ export default function StayRoomAssignmentPanel({
                         variant="outline"
                         onClick={() => handleAssign(passenger.id)}
                         disabled={
-                          isPending ||
+                          !passenger.canAssign || isPending ||
                           !selectedRoomByPassenger[passenger.id] ||
                           selectedRoomByPassenger[passenger.id] === String(passenger.assignment?.roomId)
                         }
@@ -349,7 +383,7 @@ export default function StayRoomAssignmentPanel({
             </TableBody>
           </Table>
         )}
-      </div>
+      </div>}
 
       {message && (
         <p role="status" className="text-sm font-medium text-green-700">

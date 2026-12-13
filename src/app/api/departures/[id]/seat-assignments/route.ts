@@ -1,4 +1,6 @@
 import { checkAdminApi } from "@/lib/admin-auth";
+import { isDatabaseId } from "@/lib/tour-editor";
+import { canAssignPassenger, lockDeparture, passengerNeedsSeat } from "@/lib/reservation-inventory";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -14,12 +16,7 @@ export async function POST(request: Request, { params }: Props) {
   const fail = (error: string, status = 400) =>
     Response.json({ success: false, error }, { status });
 
-  const validId = (value: unknown): value is number =>
-    typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value > 0;
-
-  if (!validId(departureId)) {
+  if (!isDatabaseId(departureId)) {
     return fail("Invalid departure ID.");
   }
 
@@ -33,9 +30,9 @@ export async function POST(request: Request, { params }: Props) {
 
   if (
     !body ||
-    !validId(body.passengerId) ||
-    !validId(body.vehicleId) ||
-    !validId(body.seatId)
+    !isDatabaseId(body.passengerId) ||
+    !isDatabaseId(body.vehicleId) ||
+    !isDatabaseId(body.seatId)
   ) {
     return fail("Provide valid passenger, vehicle, and seat IDs.");
   }
@@ -46,6 +43,7 @@ export async function POST(request: Request, { params }: Props) {
     const { db } = await import("@/prisma/db");
 
     return await db.transaction(async (tx) => {
+      if (!(await lockDeparture(tx, departureId))) return fail("Departure not found.", 404);
       const passenger = await tx.orm.public.Passenger
         .where({ id: passengerId })
         .first();
@@ -62,21 +60,11 @@ export async function POST(request: Request, { params }: Props) {
         return fail("Passenger does not belong to this departure.", 409);
       }
 
-      if (
-        booking.status !== "PENDING" &&
-        booking.status !== "CONFIRMED"
-      ) {
+      if (!canAssignPassenger(booking)) {
         return fail("This booking cannot receive a seat assignment.", 409);
       }
 
-      const eligible =
-        passenger.passengerType === "ADULT" ||
-        (
-          passenger.passengerType === "CHILD" &&
-          booking.childFeeEnabledAtBooking
-        );
-
-      if (!eligible) {
+      if (!passengerNeedsSeat(passenger.passengerType, booking.childFeeEnabledAtBooking)) {
         return fail("This passenger is not eligible for a transport seat.");
       }
 
