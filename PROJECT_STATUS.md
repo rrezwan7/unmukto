@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-13 (Asia/Dhaka)
+Last updated: 2026-12-14 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -318,15 +318,20 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Booking emails and vouchers
 
-- The owner verified Phase 2 on localhost. The next feature checkpoint adds
-  PDF downloads for confirmed and completed bookings. Each request checks
+- The owner verified Phase 2 and both voucher languages on localhost.
+  Confirmed and completed bookings offer PDF downloads. Each request checks
   signed-in ownership and current status. The PDF uses the dashboard language
   and includes the tour, dates, reference, verified payment totals, passenger
   assignments and itinerary stops. No PDF is stored on the server.
 - Optional bilingual notices use Resend and the verified customer account
   address. Delivery is disabled by default. See `docs/BOOKING_EMAIL.md` for
-  configuration and retry limits. No provider key or live sender was set up.
-  No migration is needed. Production and real payment settings are unchanged.
+  configuration and retry limits. The owner received the local Resend test
+  message and the automatic reservation and deposit-review emails. The next
+  live inbox check is the confirmation after admin approval of the test deposit.
+  Production and real payment settings are unchanged.
+- The original `public/images/logo.png` is shared by public pages, the admin
+  login and navigation, browser icon, voucher headers and inline HTML emails.
+  No migration is needed.
 
 ## Manual deposits, balances, and cancellations
 
@@ -433,6 +438,12 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 logo checkpoint passed lint, TypeScript, the webpack production
+  build and all 33 tests. Mobile Chrome loaded the logo on the homepage,
+  trial tour and login page. Both rendered voucher headers showed the logo.
+  All 14 mock notifications across nine event types embedded the original PNG.
+  The isolated browser rehearsal passed late deposit approval and room checks.
 
 - Chrome on isolated PostgreSQL downloaded Bangla and English vouchers after
   deposit and balance approval. Anonymous access, another customer, a pending

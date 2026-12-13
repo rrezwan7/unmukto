@@ -1,3 +1,8 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+const logoId = "unmukto-logo";
+
 export type BookingNotice =
   | { kind: "held" | "confirmed" | "released" }
   | { kind: "submitted" | "verified" | "rejected" | "returned"; paymentId: number; amount: string }
@@ -21,7 +26,7 @@ function escapeHtml(text: string) {
 
 type Summary = { reference: string; tour: string; departure: string; paid: string; due: string };
 
-export function bookingEmail(event: BookingNotice, booking: Summary, origin: string) {
+export function bookingEmail(event: BookingNotice, booking: Summary, origin: string, includeLogo = false) {
   const [title, bn, body, bnBody] = messages[event.kind];
   const link = new URL("/account/bookings", origin);
   if (event.kind === "cancelled" || event.kind === "released" || event.kind === "refunded") {
@@ -42,6 +47,7 @@ export function bookingEmail(event: BookingNotice, booking: Summary, origin: str
     subject: `Unmukto · ${title} · ${booking.reference}`,
     text: [title, bn, ...details, body, bnBody, link.href].join("\n"),
     html: `<div style="max-width:540px;margin:auto;padding:24px;background:#f7f7ee;color:#193d32;font:16px/1.6 sans-serif">
+      ${includeLogo ? `<img src="cid:${logoId}" alt="" width="60" height="60" style="vertical-align:middle;border-radius:50%;margin-right:10px">` : ""}
       <b style="letter-spacing:2px">UNMUKTO.</b>
       <h2>${title}<br><span lang="bn">${bn}</span></h2>
       <div style="background:white;padding:16px;border-radius:12px">${details.map(escapeHtml).join("<br>")}</div>
@@ -54,9 +60,13 @@ export async function deliverNotice(
   event: BookingNotice, booking: Summary, email: string,
   config: { origin: string; key: string; from: string }, send = fetch,
 ) {
-  const message = bookingEmail(event, booking, config.origin);
   const id = [booking.reference, event.kind, "paymentId" in event ? event.paymentId : 0].join("-");
-  const body = JSON.stringify({ from: config.from, to: [email], ...message });
+  const logo = await readFile(path.join(process.cwd(), "public/images/logo.png"), "base64").catch(() => null);
+  const message = bookingEmail(event, booking, config.origin, Boolean(logo));
+  const body = JSON.stringify({
+    from: config.from, to: [email], ...message,
+    attachments: logo ? [{ filename: "logo.png", content_id: logoId, content: logo }] : undefined,
+  });
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await send("https://api.resend.com/emails", {

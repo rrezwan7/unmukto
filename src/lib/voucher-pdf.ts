@@ -55,7 +55,10 @@ export async function voucherPdf(data: Voucher) {
     page++;
     doc.rect(0, 0, doc.page.width, 76).fill(green);
     doc.rect(0, 76, doc.page.width, 3).fill(gold);
-    run("UNMUKTO.", left, 23, 20, true, "#ffffff");
+    doc.save().circle(left + 25, 38, 25).clip()
+      .image(path.join(process.cwd(), "public/images/logo.png"), left, 13, { width: 50, height: 50 })
+      .restore();
+    run("UNMUKTO.", left + 62, 23, 20, true, "#ffffff");
     run(en ? "BOOKING VOUCHER" : "বুকিং ভাউচার", 380, 16, 11, true, "#F0D099");
     run(data.reference, 380, 36, 12, true, "#ffffff");
     doc.moveTo(left, 792).lineTo(553, 792).strokeColor("#D6DED5").stroke();

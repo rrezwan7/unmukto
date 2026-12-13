@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Unmukto",
+  icons: { icon: "/images/logo.png", apple: "/images/logo.png" },
   description: "Unmukto — ভ্রমণের নতুন গল্প। বাংলাদেশের পথে, একসাথে।",
 };
 

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
+    "/*": ["./public/images/logo.png"],
     "/account/bookings/voucher": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
   },
 

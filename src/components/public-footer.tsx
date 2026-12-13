@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 
 export function PublicFooter() {
@@ -5,6 +6,7 @@ export function PublicFooter() {
     <footer className="mt-auto border-t border-[#d6ddcd] bg-[#f7f7ee]">
       <div className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-6 px-6 py-8 text-xs text-[#61746a] md:px-12">
         <div className="flex items-center gap-4">
+          <BrandLogo size={36} />
           <strong className="text-base tracking-tight text-[#193d32] font-sans">
             UNMUKTO.
           </strong>

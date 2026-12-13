@@ -37,5 +37,10 @@ test("a delivery retry uses one stable key and the same recipient and body", asy
   assert.equal(requests[0].body, requests[1].body);
   assert.deepEqual(requests[0].headers, requests[1].headers);
   assert.equal(new Headers(requests[0].headers).get("Idempotency-Key"), "UM-123-submitted-9");
-  assert.deepEqual(JSON.parse(String(requests[0].body)).to, ["customer@example.test"]);
+  const payload = JSON.parse(String(requests[0].body));
+  assert.deepEqual(payload.to, ["customer@example.test"]);
+  const [logo] = payload.attachments;
+  assert.equal(logo.filename, "logo.png");
+  assert.ok(payload.html.includes(`src="cid:${logo.content_id}"`));
+  assert.ok(logo.content.startsWith("iVBORw0KGgo"));
 });

@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +47,7 @@ export default function Home() {
       <a href="#main" className={styles.skipLink}>মূল অংশে যান</a>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="উন্মুক্ত হোম">
-          <span className={styles.brandMark}><Compass size={26} strokeWidth={1.5} aria-hidden="true" /></span>
+          <BrandLogo />
           <span><strong lang="en">UNMUKTO<span className={styles.brandDot}>.</span></strong><small>খোলা পথে, নতুন গল্পে</small></span>
         </Link>
         <nav aria-label="প্রধান নেভিগেশন" className={styles.nav}>
@@ -113,7 +114,7 @@ export default function Home() {
           <div className={styles.aboutCopy}><p className={styles.eyebrow}>আমাদের কথা</p><h2 id="about-title">ভ্রমণ শুধু গন্তব্য নয়,<br />পথের গল্পও।</h2><p>উন্মুক্তর ভাবনা সহজ—দৈনন্দিন ব্যস্ততার বাইরে গিয়ে নতুন জায়গা দেখা, প্রকৃতির কাছে থাকা আর একসাথে সুন্দর কিছু স্মৃতি তৈরি করা।</p><p>আমরা নিজেদের ট্যুর আয়োজন নিয়ে কাজ করছি। প্রতিটি আয়োজনের তারিখ, যাত্রাপথ, খরচ ও প্রয়োজনীয় তথ্য এখানে প্রকাশ করা হবে, যাতে ভ্রমণের আগে আপনি পরিষ্কারভাবে সবকিছু জেনে নিতে পারেন।</p><span className={styles.aboutSignature}>চলুন, পথের দিকে তাকাই। <ArrowUpRight size={20} aria-hidden="true" /></span></div>
         </section>
       </main>
-      <footer className={styles.footer}><div><strong lang="en">UNMUKTO.</strong><span>খোলা পথে, নতুন গল্পে।</span></div><p lang="en">© {new Date().getFullYear()} Unmukto. All rights reserved.</p><a href="#progress">কাজের অগ্রগতি</a><a href="#main">উপরে ফিরুন ↑</a></footer>
+      <footer className={styles.footer}><div><BrandLogo size={36} /><strong lang="en">UNMUKTO.</strong><span>খোলা পথে, নতুন গল্পে।</span></div><p lang="en">© {new Date().getFullYear()} Unmukto. All rights reserved.</p><a href="#progress">কাজের অগ্রগতি</a><a href="#main">উপরে ফিরুন ↑</a></footer>
     </div>
   );
 }

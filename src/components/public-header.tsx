@@ -1,5 +1,6 @@
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
-import { Compass, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export function PublicHeader({ activePath, compact, english }: { activePath?: string; compact?: boolean; english?: boolean }) {
   return (
@@ -9,9 +10,7 @@ export function PublicHeader({ activePath, compact, english }: { activePath?: st
         className="flex items-center gap-3 text-inherit transition-opacity hover:opacity-90"
         aria-label={english ? "Unmukto home" : "উন্মুক্ত হোম"}
       >
-        <span className="grid size-11 place-items-center rounded-full border border-[#193d32] text-[#193d32]">
-          <Compass size={24} strokeWidth={1.5} aria-hidden="true" />
-        </span>
+        <BrandLogo />
         <span>
           <strong className="block text-xl tracking-tight text-[#193d32] font-sans md:text-2xl">
             UNMUKTO<span className="text-[#b27433]">.</span>

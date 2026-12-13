@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { signOut } from "@/auth";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -19,8 +20,9 @@ export default async function AdminLayout({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
           <Link
             href="/admin"
-            className="font-semibold tracking-tight"
+            className="flex items-center gap-2 font-semibold tracking-tight"
           >
+            <BrandLogo size={40} />
             Unmukto admin
           </Link>
 
