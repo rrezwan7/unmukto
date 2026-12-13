@@ -12,7 +12,10 @@ with GitHub works.
 The development workspace and Vercel share one hosted PostgreSQL database.
 The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
 verified the schema, and the deployed homepage, catalog, and login continued
-to respond. The feature branch still awaits a separately coordinated release.
+to respond. Production deployed main merge `7d1f139`. After the production
+Google OAuth configuration and redeploy, the owner confirmed their email
+appeared on the live My Bookings page. Paid checkout still needs an operator
+rehearsal and real per-tour payment instructions.
 The guest reservation migration was applied and verified on that database on
 2026-11-22 (Asia/Dhaka). The feature branch adds manual confirmation and
 booking-specific assignment links. The manual confirmation migration has also
@@ -452,6 +455,8 @@ instructions.
   rejection of a mismatched verification amount, a bank transfer for the
   balance, and cancellation using the refund rate captured at checkout.
   Staff recorded the completed refund and cancellation released the room.
+  The isolated Chrome rehearsal passed again on December 13 with simulated
+  sessions and transfers. The recorded refund was ৳720 on ৳1,200 verified.
 - Chrome on a mobile viewport verified the dashboard, queue order, direct
   review of a booking beyond the departure's first page, payment and refund
   updates, return filters, and booking search. A separate migration 8
