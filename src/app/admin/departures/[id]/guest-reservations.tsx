@@ -1,3 +1,4 @@
+import { bookingBalance, takaLabel } from "@/lib/dashboard-summary";
 import { BookingStatus } from "../../booking-status";
 import Link from "next/link";
 import { Temporal } from "temporal-polyfill";
@@ -264,6 +265,8 @@ export default async function GuestReservations({
             const terms = termsById.get(booking.id);
             const history = payments.filter((payment) => payment.bookingId === booking.id);
             const pending = history.find((payment) => payment.status === "PENDING");
+            const balance = status === "balances"
+              ? bookingBalance(booking.dueAmount, history.filter(payment => payment.status === "PENDING")) : null;
             const webReservation = Boolean(booking.reservationKey) && booking.customerId === null;
             return (
             <li key={booking.id} className="py-3 text-sm">
@@ -271,6 +274,12 @@ export default async function GuestReservations({
                 <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
                   {booking.bookingNumber}{" "}
                   <BookingStatus status={booking.reviewStatus} paymentPending={Boolean(pending)} />
+                  {balance && (
+                    <span className="mt-1 block text-sm">
+                      Still to collect {takaLabel(balance.outstanding)}
+                      {balance.underReview > 0 && ` · Awaiting verification ${takaLabel(balance.underReview)}`}
+                    </span>
+                  )}
                   {booking.progress && <AssignmentSummary progress={booking.progress} />}
                 </summary>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">

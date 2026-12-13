@@ -367,6 +367,31 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Admin dashboard
 
+### Phase 2A and 2B
+
+- Three dashboard shortcuts open payments awaiting review, refunds due and
+  departures in the next seven Bangladesh calendar days. Money and task
+  counts cover the full queue before filtering and pagination. All actions
+  includes free reservations awaiting confirmation. Review forms stay on
+  the booking page and Back to dashboard retains the filter and page.
+- Queue items show the guest contact name when present, booking reference,
+  tour, departure, waiting time, active hold deadline and one review action.
+  The visible dashboard refreshes every minute and when the tab reopens.
+  Refresh is scoped to the dashboard so it cannot reset a booking review.
+- Trip summaries count confirmed bookings and travellers. Only adults and
+  children requiring a seat under the booked fare count toward seat progress.
+  A guest requesting lodging counts as assigned when every scheduled stay
+  has a room for them. Missing stays link to scheduling.
+- Still to collect subtracts pending submissions from the verified balance
+  separately for each booking, floored at zero. Awaiting verification shows
+  the submitted amount. Both link to the trip's Balances due list with that
+  breakdown. Only approval changes the official paid and due amounts.
+- Ready to depart covers confirmed guests, their required seat and lodging
+  assignments and settled balances. No migration or deployment is needed
+  for local testing. Passenger manifests and exports remain separate work.
+
+### Existing navigation and review rules
+
 - GitHub sign-in opens **Dashboard**. **Needs attention** shows submitted
   payments, refunds due, and active zero-fare holds awaiting confirmation.
   Live payment holds appear by deadline. Imminent departures get priority
@@ -447,6 +472,12 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 dashboard phases 2A and 2B passed lint, the webpack production build
+  and 37 tests. Isolated PostgreSQL and Chrome checks covered widths from
+  320 to 1280 pixels, 23 pending payments across two pages, queue filtering
+  and return navigation, refresh after refund recording, empty results,
+  partial collections, readiness and seat, hotel and balance links.
 
 - 2026-12-14 admin hold review passed lint, type checking, the webpack
   production build and 33 tests. Isolated Chrome checks verified the expired

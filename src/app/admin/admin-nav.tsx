@@ -8,7 +8,7 @@ export function AdminNav() {
   const active = pathname === "/admin" ? "/admin" :
     pathname.startsWith("/admin/bookings") ? "/admin/bookings" : "/admin/setup";
   return (
-    <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-1">
+    <nav aria-label="Admin navigation" className="order-last flex w-full flex-wrap items-center gap-1 sm:order-none sm:w-auto">
       {[
         { href: "/admin", label: "Dashboard" },
         { href: "/admin/bookings", label: "Bookings" },

@@ -15,9 +15,9 @@ export default async function AdminLayout({
   await requireAdminPage();
 
   return (
-    <>
+    <div className="font-[family-name:var(--font-geist-sans)]">
       <header className="border-b bg-background">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <Link
             href="/admin"
             className="flex items-center gap-2 font-semibold tracking-tight"
@@ -43,6 +43,6 @@ export default async function AdminLayout({
       </header>
 
       {children}
-    </>
+    </div>
   );
 }
