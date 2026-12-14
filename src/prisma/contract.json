@@ -52,6 +52,10 @@
       "model": "DepartureLodgingSettings",
       "namespace": "public"
     },
+    "DeparturePickup": {
+      "model": "DeparturePickup",
+      "namespace": "public"
+    },
     "DeparturePricing": {
       "model": "DeparturePricing",
       "namespace": "public"
@@ -118,6 +122,10 @@
     },
     "Tour": {
       "model": "Tour",
+      "namespace": "public"
+    },
+    "TourGuide": {
+      "model": "TourGuide",
       "namespace": "public"
     },
     "TourPaymentPolicy": {
@@ -1749,6 +1757,22 @@
                   "namespace": "public"
                 }
               },
+              "pickup": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "departureId"
+                  ]
+                },
+                "to": {
+                  "model": "DeparturePickup",
+                  "namespace": "public"
+                }
+              },
               "pricing": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -1895,6 +1919,64 @@
               },
               "namespaceId": "public",
               "table": "DepartureLodgingSettings"
+            }
+          },
+          "DeparturePickup": {
+            "fields": {
+              "departureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pickup": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reportingTime": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "departure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "departureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Departure",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "departureId": {
+                  "column": "departureId"
+                },
+                "pickup": {
+                  "column": "pickup"
+                },
+                "reportingTime": {
+                  "column": "reportingTime"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DeparturePickup"
             }
           },
           "DeparturePricing": {
@@ -4092,6 +4174,22 @@
                   "namespace": "public"
                 }
               },
+              "guide": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "TourGuide",
+                  "namespace": "public"
+                }
+              },
               "itineraries": {
                 "cardinality": "1:N",
                 "on": {
@@ -4153,6 +4251,124 @@
               },
               "namespaceId": "public",
               "table": "Tour"
+            }
+          },
+          "TourGuide": {
+            "fields": {
+              "accommodation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "exclusions": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "faq": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gallery": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "inclusions": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pickup": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reportingTime": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "accommodation": {
+                  "column": "accommodation"
+                },
+                "exclusions": {
+                  "column": "exclusions"
+                },
+                "faq": {
+                  "column": "faq"
+                },
+                "gallery": {
+                  "column": "gallery"
+                },
+                "inclusions": {
+                  "column": "inclusions"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "pickup": {
+                  "column": "pickup"
+                },
+                "reportingTime": {
+                  "column": "reportingTime"
+                },
+                "tourId": {
+                  "column": "tourId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TourGuide"
             }
           },
           "TourPaymentPolicy": {
@@ -5739,6 +5955,51 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "DepartureLodgingSettings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Departure"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "departureId"
+                ]
+              },
+              "uniques": []
+            },
+            "DeparturePickup": {
+              "columns": {
+                "departureId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "pickup": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "reportingTime": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "departureId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DeparturePickup"
                   },
                   "target": {
                     "columns": [
@@ -7553,6 +7814,81 @@
                 }
               ]
             },
+            "TourGuide": {
+              "columns": {
+                "accommodation": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "exclusions": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "faq": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "gallery": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "inclusions": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "pickup": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "reportingTime": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "tourId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tourId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TourGuide"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tour"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "tourId"
+                ]
+              },
+              "uniques": []
+            },
             "TourPaymentPolicy": {
               "columns": {
                 "bankTransfer": {
@@ -7918,7 +8254,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "92330f6d83587d96ef359d39acf771dcbd2608126229992ad4bded864c2fa0e6"
+    "storageHash": "a97ed9cca26a7869ba86ba675607da8a7cd9165f423e5346afe17f534368ce88"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

@@ -138,7 +138,8 @@ export async function getPublicTourBySlug(
       committedSeatCounts(),
     ]);
 
-  const visibleDepartures = departures.filter((d) => d.customerVisible);
+  const now = Date.now();
+  const visibleDepartures = departures.filter((d) => d.customerVisible && d.departureDate.epochMilliseconds > now);
 
   const structuredItineraries: PublicItinerary[] = itineraries.map((it) => ({
     id: it.id,

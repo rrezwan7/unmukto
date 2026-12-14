@@ -1,167 +1,508 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckoutSteps } from "@/components/checkout-steps";
 import type { BookingQuote, PassengerCounts } from "@/lib/booking-quote";
 import { ReservationForm } from "./reservation-form";
 
-type QuoteResponse = {
-  quote: BookingQuote;
-  quoteVersion: string;
-  guestBookingEnabled: boolean;
-  lodgingHoldsEnabled: boolean;
-  manualPaymentSetupRequired: boolean;
-  paymentTerms?: { deposit: string; cancelBefore: number; cancellationOpen: boolean; refundPercent: number };
-} | { error: string };
+import { ArrowRight, CalendarDays, Minus, Plus, ShieldCheck, X } from "lucide-react";
+import type { PublicTourDetail, PublicDeparture } from "@/lib/catalog";
+import { tourName } from "@/lib/discovery";
+import type { Guide, Pickup } from "@/lib/trip-content";
+import { refundFor, takaMinor, takaString } from "@/lib/tour-payment-rules";
+import { TourOverview } from "./tour-overview";
+
+type QuoteResponse =
+  | {
+      quote: BookingQuote;
+      quoteVersion: string;
+      guestBookingEnabled: boolean;
+      lodgingHoldsEnabled: boolean;
+      manualPaymentSetupRequired: boolean;
+      paymentTerms?: {
+        deposit: string;
+        cancelBefore: number;
+        cancellationOpen: boolean;
+        refundPercent: number;
+      };
+    }
+  | { error: string };
 
 type Party = PassengerCounts & { roomOptionId: number };
-type Departure = { id: number; date: string; rooms: { id: number; label: string; surcharge: string }[] };
-const fields = [
-  { name: "adults", label: "প্রাপ্তবয়স্ক", min: 1 },
-  { name: "children", label: "শিশু", min: 0 },
-  { name: "infants", label: "২ বছরের কম", min: 0 },
-] as const;
-const money = (value: string) => "৳" + Number(value).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
-const deadline = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
-const primary = "block w-full rounded-xl bg-[#254f3e] px-4 py-3 text-center font-semibold text-white hover:bg-[#193d32]";
-const input = "mt-1 w-full rounded-xl border border-[#cad2c4] bg-white px-3 py-3 text-base";
-
-export function BookingQuoteForm({ departures, departureId, initialParty, customer, signIn, path }: {
-  departures: Departure[];
-  departureId: number;
+const open = (d: PublicDeparture) => d.bookingOpen && d.pricing && d.roomOptions.length > 0;
+function cheapestRoom(departure?: PublicDeparture) {
+  return departure?.roomOptions.slice().sort((a, b) => Number(a.surcharge) - Number(b.surcharge))[0];
+}
+type Props = {
+  data: PublicTourDetail;
+  selected: number;
   initialParty: Party | null;
+  resume: boolean;
+  guide: Guide | null;
+  pickups: (Pickup & { departureId: number })[];
+  en: boolean;
   customer?: { name?: string | null; email?: string | null };
   signIn: boolean;
-  path: string;
-}) {
-  const router = useRouter();
-  const dep = departures.find((d) => d.id === departureId)!;
-  const [party, setParty] = useState<Party>(initialParty ?? {
-    adults: 1, children: 0, infants: 0, roomOptionId: dep.rooms[0].id,
-  });
-  const [travelers, setTravelers] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const [result, setResult] = useState<QuoteResponse | null>(null);
-  const { adults, children, infants, roomOptionId } = party;
-  const room = dep.rooms.find((r) => r.id === roomOptionId);
-  const total = adults + children + infants;
-  const selection = [roomOptionId, adults, children, infants].join(",");
-  const next = path + "?reserve=" + departureId + "&party=" + selection;
+};
 
+export function BookingQuoteForm({
+  data,
+  selected,
+  initialParty,
+  resume,
+  guide,
+  pickups,
+  en,
+  customer,
+  signIn,
+}: Props) {
+  const { tour, departures } = data;
+  const title = tourName(tour.title, en);
+  const t = (bn: string, english: string) => (en ? english : bn);
+  const locale = en ? "en-GB" : "bn-BD";
+  const num = (v: number) => v.toLocaleString(locale);
+  const money = (v: string | number) => "৳" + num(Number(v));
+  const format = (d: PublicDeparture) =>
+    new Date(d.departureDate).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Dhaka" }) +
+    (d.departureTime ? " · " + d.departureTime : "");
+  const current = departures.find((d) => d.id === selected);
+  const first = current ?? departures.find(open) ?? departures[0];
+  const [choice, setChoice] = useState({
+    id: first?.id,
+    party:
+      initialParty && current
+        ? initialParty
+        : { adults: 1, children: 0, infants: 0, roomOptionId: cheapestRoom(first)?.id ?? 0 },
+  });
+  const [travelers, setTravelers] = useState(resume && !!current && !!open(current));
+  const [retry, setRetry] = useState(0);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [locked, setLocked] = useState(false);
+  const [result, setResult] = useState<QuoteResponse | null>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const { id, party } = choice;
+  const dep = departures.find((d) => d.id === id);
+  const room = dep?.roomOptions.find((r) => r.id === party.roomOptionId);
+  const ready = !!(dep && open(dep) && room);
+  const { adults, children, infants, roomOptionId } = party;
+  const total = adults + children + infants;
+  const next =
+    "/tours/" +
+    encodeURIComponent(tour.slug) +
+    "?reserve=" +
+    id +
+    "&party=" +
+    [roomOptionId, adults, children, infants].join(",");
+  function selectDate(id: number) {
+    const d = departures.find((d) => d.id === id);
+    if (!d) return;
+    setResult(null);
+    setChoice({
+      id,
+      party: {
+        ...party,
+        roomOptionId: (d.roomOptions.find((r) => r.roomType === room?.roomType) ?? cheapestRoom(d))?.id ?? 0,
+      },
+    });
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("departure", String(id));
+    window.history.replaceState(null, "", url);
+  }
+  function change(update: Partial<Party>) {
+    setResult(null);
+    setChoice({ id, party: { ...party, ...update } });
+  }
   useEffect(() => {
-    if (!room) return;
+    if (!ready) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
         const response = await fetch("/api/booking-quote", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ departureId, ...party }), signal: controller.signal,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ departureId: id, ...party }),
+          signal: controller.signal,
         });
         const data = await response.json();
         if (!controller.signal.aborted) setResult(data);
       } catch {
-        if (!controller.signal.aborted) setResult({ error: "এখন ভাড়া হিসাব করা যাচ্ছে না। আবার চেষ্টা করুন।" });
+        if (!controller.signal.aborted) setResult({ error: "এখন ভাড়া হিসাব করা যাচ্ছে না।" });
       }
-    }, 250);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [party, departureId, retry, room]);
-
-  function change(update: Partial<Party>) {
-    setResult(null);
-    setParty({ ...party, ...update });
-  }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [party, id, retry, ready]);
+  const valid = ready && result && "quote" in result ? result : null;
+  const terms = valid?.paymentTerms;
+  const available = valid && !valid.manualPaymentSetupRequired && (customer || valid.guestBookingEnabled);
+  const date = dep ? format(dep) : "";
+  const status = (d: PublicDeparture) =>
+    d.isSoldOut
+      ? t("আসন পূর্ণ", "Sold out")
+      : !open(d)
+        ? t("বুকিং বন্ধ", "Booking closed")
+        : t(
+            num(d.availableSeats) + "টি আসন খালি",
+            num(d.availableSeats) + (d.availableSeats === 1 ? " seat left" : " seats left"),
+          );
+  const roomLabel = (kind: string) =>
+    kind === "SHARED"
+      ? t("শেয়ার্ড রুম", "Shared room")
+      : kind === "COUPLE"
+        ? t("কাপল রুম", "Couple room")
+        : t("প্রাইভেট / ফ্যামিলি রুম", "Private / family room");
+  const summary = valid && (
+    <div className="totals" aria-live="polite">
+      {travelers && (
+        <>
+          <div className="between">
+            <span>
+              {t("প্রাপ্তবয়স্ক", "Adults")} × {num(adults)}
+            </span>
+            {money(valid.quote.adultSubtotal)}
+          </div>
+          {children > 0 && (
+            <div className="between">
+              <span>
+                {t("শিশু", "Children")} × {num(children)}
+              </span>
+              {money(valid.quote.childSubtotal)}
+            </div>
+          )}
+          <div className="between">
+            <span>{t("রুম চার্জ", "Room surcharge")}</span>
+            {money(valid.quote.roomSurcharge)}
+          </div>
+        </>
+      )}
+      <div className="between price">
+        <b>{t("মোট ভাড়া", "Total")}</b>
+        <b>{money(valid.quote.total)}</b>
+      </div>
+      {terms && Number(valid.quote.total) > 0 && (
+        <>
+          <div className="between paid">
+            <span>{t("ন্যূনতম অগ্রিম", "Minimum deposit")}</span>
+            <b>{money(terms.deposit)}</b>
+          </div>
+          <div className="between muted">
+            <span>{t("বাকি থাকবে", "Remaining")}</span>
+            <b>{money(takaString(takaMinor(valid.quote.total)! - takaMinor(terms.deposit)!))}</b>
+          </div>
+        </>
+      )}
+      <small>
+        {t("প্রয়োজনীয় আসন", "Seats required")} · {num(valid.quote.seatsRequired)}
+      </small>
+    </div>
+  );
+  const deadline =
+    terms &&
+    new Date(terms.cancelBefore).toLocaleString(locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Dhaka",
+    });
+  const policy = terms && (
+    <div className="under">
+      <ShieldCheck />
+      <span>
+        {terms.cancellationOpen
+          ? t(
+              deadline +
+                " (বাংলাদেশ সময়) এর আগে বাতিল করলে যাচাইকৃত টাকার " +
+                num(terms.refundPercent) +
+                "% ফেরত পাবেন।",
+              "Cancel before " +
+                deadline +
+                " (Dhaka time) for a " +
+                num(terms.refundPercent) +
+                "% refund of verified payments.",
+            ) +
+            (Number(terms.deposit) > 0
+              ? " " +
+                t("অগ্রিমের ফেরত ", "Deposit refund ") +
+                money(refundFor(terms.deposit, terms.refundPercent))
+              : "")
+          : t("অনলাইনে বাতিলের সময় শেষ।", "Online cancellation has closed.")}
+      </span>
+    </div>
+  );
   function move(forward: boolean) {
+    modal.current?.close();
     setTravelers(forward);
     if (!forward) {
       setResult(null);
-      setRetry(retry + 1);
+      setRetry((r) => r + 1);
     }
     window.scrollTo(0, 0);
   }
-  const valid = result && "quote" in result ? result : null;
-  const terms = valid?.paymentTerms;
-  return (
+  const action = t("বুকিং করুন", "Book now");
+  const pricing = dep?.pricing;
+  const rate = pricing
+    ? Number(pricing.adultFare) === 0
+      ? t("বিনামূল্যে", "Free")
+      : money(pricing.adultFare)
+    : t("ভাড়া নির্ধারিত নয়", "Fare pending");
+  const panel = dep ? (
     <>
-      <CheckoutSteps step={travelers ? 2 : 1} />
-      <section className="space-y-5 rounded-2xl border border-[#cad2c4] bg-white p-4 shadow-sm sm:p-7">
-        {travelers ? (
-          <div className="flex flex-wrap justify-between gap-2">
-            <p>{dep.date} · {total.toLocaleString("bn-BD")} জন · {room?.label}</p>
-            <button type="button" className="underline underline-offset-4" onClick={() => move(false)}>পরিবর্তন করুন</button>
-          </div>
-        ) : (
-          <>
-            <label className="block font-semibold">যাত্রার তারিখ ও সময়
-              <select className={input} value={departureId} onChange={(e) => {
-                router.replace(path + "?reserve=" + e.target.value + "&party=" +
-                  [departures.find(d => d.id === Number(e.target.value))!.rooms[0].id, adults, children, infants].join(","));
-              }}>
-                {departures.map(d => <option key={d.id} value={d.id}>{d.date}</option>)}
-              </select>
-            </label>
-            <fieldset className="divide-y divide-[#edf0e4]">
-              <legend className="font-semibold">যাত্রী সংখ্যা</legend>
-              {fields.map(({ name, label, min }) => (
-                <div key={name} className="flex items-center justify-between py-2">
-                  <span>{label}</span>
-                  <div className="flex items-center gap-2">
-                    {[-1, 1].map(delta => (
-                      <button key={delta} type="button" aria-label={label + (delta < 0 ? " কমান" : " বাড়ান")}
-                        disabled={delta < 0 ? party[name] === min : total >= 20}
-                        className={`size-11 rounded-full border border-[#cad2c4] text-xl disabled:opacity-35 ${delta > 0 ? "order-last" : ""}`}
-                        onClick={() => change({ [name]: party[name] + delta })}>{delta < 0 ? "−" : "+"}</button>
-                    ))}
-                    <output className="w-7 text-center font-bold">{party[name].toLocaleString("bn-BD")}</output>
+      <div className="between">
+        <div>
+          <b className="amount">{rate}</b>{" "}
+          {Number(pricing?.adultFare) > 0 && <small>{t("জনপ্রতি", "/ adult")}</small>}
+        </div>
+        <span className={open(dep) ? "available " + (dep.availableSeats <= 4 ? "few" : "") : "warn"}>
+          {status(dep)}
+        </span>
+      </div>
+      <label className="field">
+        {t("যাত্রার তারিখ", "Departure date")}
+        <select value={id} onChange={(e) => selectDate(Number(e.target.value))}>
+          {departures.map((d) => (
+            <option key={d.id} value={d.id}>
+              {format(d)} · {status(d)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {open(dep) && (
+        <>
+          <div className="people">
+            {(["adults", "children", "infants"] as const).map((key, j) => {
+              const label = [t("প্রাপ্তবয়স্ক", "Adult"), t("শিশু", "Child"), t("২ বছরের কম", "Under 2")][j];
+              return (
+                <div key={key} className="person between">
+                  <span>
+                    {label}{" "}
+                    <small>
+                      {j === 1 && pricing?.childFeeEnabled
+                        ? money(pricing.childFare)
+                        : j
+                          ? t("ফ্রি · আসন ছাড়া", "Free · no seat")
+                          : ""}
+                    </small>
+                  </span>
+                  <div className="row counter">
+                    <button
+                      aria-label={label + " −"}
+                      disabled={party[key] <= (j ? 0 : 1)}
+                      onClick={() => change({ [key]: party[key] - 1 })}
+                    >
+                      <Minus />
+                    </button>
+                    <strong>{num(party[key])}</strong>
+                    <button
+                      aria-label={label + " +"}
+                      disabled={total >= 20}
+                      onClick={() => change({ [key]: party[key] + 1 })}
+                    >
+                      <Plus />
+                    </button>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+          <label className="field">
+            {t("রুমের ধরন", "Room type")}
+            <select
+              value={room ? roomOptionId : ""}
+              onChange={(e) => change({ roomOptionId: Number(e.target.value) })}
+            >
+              {!room && (
+                <option value="" disabled>
+                  {t("অন্য রুম বেছে নিন", "Select another room")}
+                </option>
+              )}
+              {dep.roomOptions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {roomLabel(r.roomType)} ·{" "}
+                  {Number(r.surcharge) ? "+" + money(r.surcharge) : t("অন্তর্ভুক্ত", "Included")}
+                </option>
               ))}
-            </fieldset>
-            <label className="block font-semibold">রুমের ধরন
-              <select className={input} value={room ? roomOptionId : ""} onChange={e => change({ roomOptionId: Number(e.target.value) })}>
-                {!room && <option value="" disabled>আগের রুমটি নেই, অন্য রুম বেছে নিন</option>}
-                {dep.rooms.map(r => <option key={r.id} value={r.id}>{r.label} {Number(r.surcharge) > 0 && "+ " + money(r.surcharge)}</option>)}
-              </select>
-            </label>
-          </>
-        )}
-        <div aria-live="polite">
-          {!result && room && <p>ভাড়া হিসাব হচ্ছে…</p>}
-          {result && "error" in result && <p role="alert" className="text-red-800">{result.error} <button className="underline" onClick={() => move(false)}>আবার চেষ্টা করুন</button></p>}
-          {valid && (
-            <div className="space-y-2 rounded-xl bg-[#edf2e9] p-4 text-sm">
-              {!travelers && <>
-                <p className="flex justify-between">প্রাপ্তবয়স্কদের ভাড়া <span>{money(valid.quote.adultSubtotal)}</span></p>
-                <p className="flex justify-between">শিশুদের ভাড়া <span>{money(valid.quote.childSubtotal)}</span></p>
-                <p className="flex justify-between">রুম সারচার্জ <span>{money(valid.quote.roomSurcharge)}</span></p>
-                <p>প্রয়োজনীয় আসন {valid.quote.seatsRequired.toLocaleString("bn-BD")}টি</p>
-              </>}
-              <p className="flex justify-between border-t border-[#cad2c4] pt-2 text-lg font-bold">মোট ভাড়া <span>{money(valid.quote.total)}</span></p>
-              {terms && <>
-                <p className="font-semibold">ন্যূনতম জমা {money(terms.deposit)}</p>
-                <p>{terms.cancellationOpen
-                  ? deadline.format(terms.cancelBefore) + " (বাংলাদেশ সময়) এর আগে বাতিল করলে যাচাই করা পেমেন্টের " + terms.refundPercent.toLocaleString("bn-BD") + "% ফেরত পাবেন।"
-                  : "এই যাত্রার জন্য অনলাইনে বুকিং বাতিলের সময় শেষ।"}</p>
-              </>}
+            </select>
+          </label>
+          {room && (
+            <small className="mt-2 block">
+              {[
+                room.description,
+                room.maxAdults !== null
+                  ? t("সর্বোচ্চ " + num(room.maxAdults) + " প্রাপ্তবয়স্ক", "Max adults " + room.maxAdults)
+                  : null,
+                room.maxChildren !== null
+                  ? t("সর্বোচ্চ " + num(room.maxChildren) + " শিশু", "Max children " + room.maxChildren)
+                  : null,
+                room.maxOccupants !== null
+                  ? t("সর্বোচ্চ " + num(room.maxOccupants) + " যাত্রী", "Max guests " + room.maxOccupants)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          )}
+          {room && !result && <p role="status">{t("ভাড়া হিসাব হচ্ছে…", "Checking fare…")}</p>}
+          {result && "error" in result && (
+            <p role="alert" className="error">
+              {t(
+                result.error,
+                adults + (pricing?.childFeeEnabled ? children : 0) > dep.availableSeats
+                  ? "Not enough seats. Try another date or fewer guests."
+                  : "Check your room capacity and guest count or retry the fare check.",
+              )}{" "}
+              <button
+                onClick={() => {
+                  setResult(null);
+                  setRetry((r) => r + 1);
+                }}
+              >
+                {t("আবার চেষ্টা", "Retry")}
+              </button>
+            </p>
+          )}
+          {summary}
+          {valid &&
+            (valid.manualPaymentSetupRequired ? (
+              <p>{t("পেমেন্টের তথ্য এখনও প্রস্তুত নয়।", "Payment setup is pending.")}</p>
+            ) : (
+              <>
+                {available && (
+                  <button className="primary wide" onClick={() => move(true)}>
+                    {customer ? action : t("অতিথি হিসেবে বুকিং", "Continue as guest")}
+                    <ArrowRight />
+                  </button>
+                )}
+                {!customer && signIn && (
+                  <Link
+                    className={available ? "link start" : "primary wide"}
+                    href={"/account/sign-in?next=" + encodeURIComponent(next)}
+                  >
+                    {t("Google দিয়ে সাইন ইন করুন", "Sign in with Google")}
+                    <ArrowRight />
+                  </Link>
+                )}
+                {!customer && !signIn && !available && (
+                  <p>{t("বুকিং এখন বন্ধ।", "Booking is currently closed.")}</p>
+                )}
+              </>
+            ))}
+          {policy}
+        </>
+      )}
+    </>
+  ) : (
+    <p>{t("আসন্ন যাত্রা নেই।", "No upcoming departures.")}</p>
+  );
+  if (travelers && dep)
+    return (
+      <main className="checkout">
+        <CheckoutSteps step={2} english={en} />
+        <div className="between">
+          <h1>{t("যাত্রীর তথ্য", "Guest information")}</h1>
+          <button disabled={locked} className="link" onClick={() => move(false)}>
+            {t("ভ্রমণ পরিবর্তন", "Edit trip")}
+          </button>
+        </div>
+        <div className="layout">
+          {available && room ? (
+            <ReservationForm
+              onLock={setLocked}
+              departureId={dep.id}
+              counts={party}
+              roomOptionId={room.id}
+              lodgingHoldsEnabled={valid.lodgingHoldsEnabled}
+              manualPayment={!!terms}
+              customer={customer}
+              quoteVersion={valid.quoteVersion}
+              en={en}
+              draft={draft}
+              setDraft={setDraft}
+              review={
+                <>
+                  <b>{title}</b>
+                  <p>
+                    {date} · {roomLabel(room.roomType)}
+                  </p>
+                  {summary}
+                  {policy}
+                </>
+              }
+            />
+          ) : (
+            <div role="status">
+              {result || !room
+                ? t("ভাড়া ও রুম আবার যাচাই করুন।", "Please edit your trip to check room and fare again.")
+                : t("ভাড়া হিসাব হচ্ছে…", "Checking fare…")}
             </div>
           )}
-        </div>
-        {valid && (valid.manualPaymentSetupRequired ? <p>এই ট্যুরের পেমেন্টের তথ্য এখনও প্রস্তুত হয়নি। এখন বুকিং বন্ধ আছে।</p>
-          : travelers ? (
-            <ReservationForm departureId={departureId} roomOptionId={roomOptionId} quoteVersion={valid.quoteVersion}
-              counts={party} lodgingHoldsEnabled={valid.lodgingHoldsEnabled} manualPayment={Boolean(terms)} customer={customer} />
-          ) : (
-            <div className="space-y-3 text-center">
-              {(customer || valid.guestBookingEnabled) && <button className={primary} onClick={() => move(true)}>
-                {customer ? "যাত্রীর তথ্য দিন" : "অতিথি হিসেবে এগিয়ে যান"}
-              </button>}
-              {!customer && signIn && <Link className={valid.guestBookingEnabled ? "block underline" : primary}
-                href={"/account/sign-in?next=" + encodeURIComponent(next)}>Google দিয়ে সাইন ইন করুন</Link>}
-              {!customer && !signIn && !valid.guestBookingEnabled && <p>এই মুহূর্তে বুকিং বন্ধ আছে।</p>}
+          <aside className="panel">
+            <h2>{title}</h2>
+            <div className="tripline">
+              <span className="row">
+                <CalendarDays />
+                {date}
+              </span>
+              {room && roomLabel(room.roomType)}
             </div>
-          ))}
-      </section>
-    </>
+            {summary}
+            {policy}
+          </aside>
+        </div>
+      </main>
+    );
+  return (
+    <main className="wrap tour-grid">
+      {Number.isInteger(selected) && selected > 0 && !current && (
+        <p className="box" role="alert">
+          {t(
+            "আগের তারিখটি আর নেই। নতুন তারিখ দেখে নিন।",
+            "The original departure is unavailable. Check the new date before booking.",
+          )}
+        </p>
+      )}
+      <TourOverview
+        data={data}
+        title={title}
+        dep={dep}
+        guide={guide}
+        override={pickups.find((p) => p.departureId === id)}
+        date={date}
+        en={en}
+      />
+      <aside className="panel book">{panel}</aside>
+      <div className="bottom between">
+        <div>
+          <b className="amount">{rate}</b>
+          <small>
+            {terms && Number(terms.deposit) > 0
+              ? t("অগ্রিম ", "Deposit ") + money(terms.deposit)
+              : dep
+                ? status(dep)
+                : ""}
+          </small>
+        </div>
+        <button className="primary" onClick={() => modal.current?.showModal()}>
+          {dep && open(dep) ? action : t("যাত্রার তারিখ", "Dates")}
+          <ArrowRight />
+        </button>
+      </div>
+      <dialog ref={modal} className="sheet" aria-label={action}>
+        <div className="between">
+          <h2>{t("আপনার ভ্রমণ", "Your trip")}</h2>
+          <button
+            className="circle"
+            aria-label={t("বন্ধ করুন", "Close")}
+            onClick={() => modal.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="book">{panel}</div>
+      </dialog>
+    </main>
   );
 }

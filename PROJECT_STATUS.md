@@ -107,13 +107,23 @@ departure allocation/availability and passenger seat assignment before this sess
 - The homepage, catalog and My Bookings share the language preference.
   Existing booking-only cookies still work. Sample tour names have Bangla
   labels. Admin content otherwise retains the language it was written in.
-  The existing tour details and checkout remain in Bangla for Phase 3C.
+  Phase 3C extends the same preference to tour details and checkout.
 - The approved generated imagery in `public/images/bangladesh.jpg` supplies
   the hero and three destination fallbacks. Saved tour covers take priority.
   No schema or hosted data change is required.
-- `/tours/[slug]` tour detail page with SEO metadata, day-by-day itinerary timeline with
-  destination arrival/departure schedules, scheduled departures list, transparent pricing &
-  room option surcharge breakdown, and traveler inclusions.
+- Phase 3C adds a responsive tour gallery, itinerary and travel FAQs.
+  The catalog selects the matching departure. A sticky quote on desktop
+  and a booking sheet on phones show room choices, party size, total,
+  deposit, balance and cancellation terms. Sign-in retains the selection.
+  Customers can review traveler details before reserving, submit a manual
+  payment, and return to the confirmed booking for a voucher or to pay the balance.
+- Admins can add gallery image links, highlights, package details, FAQs and
+  pickup defaults on the tour, then override pickup details on a departure
+  under Setup. Sajek uses generated fallback imagery when needed.
+  Migration 12 (`20261214T1215_tour_guide_pickup`) adds optional TourGuide
+  and DeparturePickup tables. Applied locally only. The hosted database
+  remains on migration 11 pending owner approval. Guide editing requires
+  migration 12 and public pages still work without these tables.
 
 ## Tour and itinerary editing
 
@@ -526,6 +536,15 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 Phase 3C passed ESLint, TypeScript, the webpack production
+  build and all 51 tests. Browser checks on isolated PostgreSQL covered
+  320–1440 px layouts, language switching, photos, date and pickup changes,
+  guest review, payment submission, admin approval of a ৳500 deposit and
+  ৳1,900 balance, zero due and PDF voucher download. Used simulated sign-in
+  sessions with email disabled. A separate migration 11 database served
+  the tour page successfully. Local demo migration retained 15 bookings,
+  13 payments, 10 seat assignments and 18 room assignments.
 
 - 2026-12-14 Phases 3A and 3B passed ESLint, TypeScript, the production
   webpack build and all 48 tests. Local demo browser checks covered the

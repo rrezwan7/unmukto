@@ -1,3 +1,4 @@
+import { GuideEditor } from "../../guide-editor";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -23,6 +24,7 @@ export default async function EditTourPage({ params }: PageProps<"/admin/tours/[
         <h1 className="mt-3 text-2xl font-semibold">Edit Tour</h1>
       </div>
       <TourDetailsForm initialTour={tour} />
+      <GuideEditor id={tour.id} />
       <PaymentPolicy tourId={tour.id} />
       <ItineraryEditor tourId={tour.id} initialItinerary={itinerary} />
     </main>

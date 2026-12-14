@@ -7,9 +7,10 @@ import { PublicHeader } from "@/components/public-header";
 import { CheckoutSteps } from "@/components/checkout-steps";
 import { PaymentForm } from "./payment-form";
 import { ownedBookings } from "@/lib/owned-bookings";
-import { Download, CalendarDays, Bus, BedDouble, ChevronDown, Users } from "lucide-react";
+import { CheckCircle2, Clock3, CircleAlert, Download, CalendarDays, Bus, BedDouble, ChevronDown, Users } from "lucide-react";
 import { passengerNeedsSeat } from "@/lib/reservation-inventory";
 import { bookingTab, dashboardFormat } from "@/lib/customer-bookings";
+import { tourName } from "@/lib/discovery";
 import { CancelBooking } from "./cancel-booking";
 import { englishBookings, switchLanguage } from "./language";
 import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
@@ -22,9 +23,9 @@ const tabs = ["upcoming", "pending", "history"] as const;
 const primary = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#254f3e] px-4 py-2 font-semibold text-white hover:bg-[#193d32]";
 
 export default async function CustomerBookingsPage({ searchParams }: {
-  searchParams: Promise<{ checkout?: string | string[]; tab?: string | string[] }>;
+  searchParams: Promise<{ checkout?: string | string[]; balance?: string | string[]; tab?: string | string[] }>;
 }) {
-  const { checkout, tab } = await searchParams;
+  const { checkout, balance, tab } = await searchParams;
   const customer = await getCustomerSession();
   if (!customer) redirect("/account/sign-in");
 
@@ -80,7 +81,7 @@ export default async function CustomerBookingsPage({ searchParams }: {
   if (selected === "upcoming") shown.sort((a, b) => a.departureMs - b.departureMs);
 
   return (
-    <div lang={en ? "en" : "bn"} className={`min-h-screen bg-[#f7f7ee] text-[#193d32] ${bengali.className}`}>
+    <div lang={en ? "en" : "bn"} className={`min-h-screen bg-[#fafbf7] text-[#193d32] ${bengali.className}`}>
       <PublicHeader compact english={en} />
       <main className="mx-auto max-w-3xl px-4 pb-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -125,7 +126,7 @@ export default async function CustomerBookingsPage({ searchParams }: {
             const minimum = policy && booking.status === "PENDING"
               ? takaString(depositRequired(booking.totalAmount, policy.minimumDeposit)) : booking.dueAmount;
             const canPay = policy && active && due > BigInt(0) && !reviewing && now < departureMs;
-            const title = departure.tour?.title ?? booking.bookingNumber;
+            const title = tourName(departure.tour?.title ?? booking.bookingNumber,en);
             const showAssignments = status === "CONFIRMED" || status === "COMPLETED";
             const awaiting = en ? "Awaiting assignment" : "বরাদ্দের অপেক্ষায়";
             const seats = booking.passengers.flatMap(p => p.seatAssignment?.departureId === booking.departureId && p.seatAssignment.seat
@@ -133,9 +134,19 @@ export default async function CustomerBookingsPage({ searchParams }: {
             const rooms = new Set(booking.passengers.flatMap(p => p.roomAssignments.flatMap(a =>
               a.room && departure.hotelStays.some(s => s.id === a.hotelStayId) ? [a.room.roomNumber] : [])));
             const refund = policy && refundFor(booking.paidAmount, policy.refundPercent);
+            const rejected = canPay && history[0]?.status === "REJECTED";
+            const paymentStep = canPay && (status !== "CONFIRMED" || balance === "1" || rejected);
+            const panel = checkout && !paymentStep;
             return (
               <li key={bookingId} id={booking.bookingNumber} className="space-y-4 rounded-2xl border border-[#cad2c4] bg-white p-4 text-sm shadow-sm sm:p-6">
-                {checkout && <CheckoutSteps step={canPay ? 3 : 4} english={en} />}
+                {checkout && <CheckoutSteps step={paymentStep ? 3 : 4} english={en} />}
+                {panel && <div className="space-y-2 py-2 text-center">
+                  {reviewing ? <Clock3 className="mx-auto size-14 rounded-full bg-amber-50 p-3 text-amber-800"/> :
+                  showAssignments ? <CheckCircle2 className="mx-auto size-14 rounded-full bg-emerald-50 p-3 text-emerald-800"/> :
+                  <CircleAlert className="mx-auto size-14 rounded-full bg-stone-100 p-3"/>}
+                  <h2 className="text-2xl font-bold">{reviewing ? (en?"Payment under review":"পেমেন্ট যাচাই চলছে") :
+                    status==="CONFIRMED" ? (en?"Booking confirmed":"বুকিং নিশ্চিত হয়েছে") : statuses[status]}</h2>
+                </div>}
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="break-all font-mono text-xs text-[#526558]">{booking.bookingNumber}</p>
@@ -164,7 +175,7 @@ export default async function CustomerBookingsPage({ searchParams }: {
                     </div>
                   ))}
                 </dl>
-                {!(checkout && canPay) && status === "PENDING" && booking.holdExpiresAt && (
+                {!reviewing && !(checkout && canPay) && status === "PENDING" && booking.holdExpiresAt && (
                   <p>{en ? "Held until" : "সংরক্ষণের শেষ সময়"} {fmt.deadline(booking.holdExpiresAt.epochMilliseconds)} ({en ? "Bangladesh time" : "বাংলাদেশ সময়"})</p>
                 )}
                 {!checkout && showAssignments && <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -178,7 +189,11 @@ export default async function CustomerBookingsPage({ searchParams }: {
                       ? (en ? " · Refunded" : " · ফেরত দেওয়া হয়েছে") : (en ? " · Refund pending" : " · ফেরতের অপেক্ষায়"))}
                   </p>
                 )}
-                {canPay && (checkout ? (
+                {checkout && rejected && status!=="EXPIRED" && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-950">
+                  {en?"The last payment was rejected. Check the amount and transaction ID, then resubmit the correct details.":"আগের পেমেন্ট গ্রহণ করা হয়নি। টাকার পরিমাণ ও ট্রানজ্যাকশন আইডি যাচাই করে সঠিক তথ্য আবার দিন।"}
+                </p>}
+                {checkout && status==="EXPIRED" && !reviewing && <Link className="inline-flex font-semibold underline" href="/tours">{en?"Browse available departures":"আসন্ন যাত্রা দেখুন"}</Link>}
+                {canPay && (checkout && paymentStep ? (
                   <PaymentForm english={en} bookingId={bookingId} departureId={booking.departureId} minimum={minimum} due={booking.dueAmount}
                     serverNow={now} departureMs={departureMs}
                     holdUntil={booking.status === "PENDING" ? booking.holdExpiresAt?.epochMilliseconds : undefined}
@@ -187,18 +202,19 @@ export default async function CustomerBookingsPage({ searchParams }: {
                       return instructions ? [{ method, label, instructions }] : [];
                     })} />
                 ) : (
-                  <Link className={primary} href={`/account/bookings?checkout=${booking.bookingNumber}`}>
+                  <Link className={checkout?"flex justify-center rounded-xl border p-3 font-bold":primary} href={`/account/bookings?checkout=${booking.bookingNumber}${status === "CONFIRMED" ? "&balance=1" : ""}`}>
                     {status === "EXPIRED" ? (en ? "Report a previous transfer" : "আগে পাঠানো পেমেন্ট জমা দিন")
                       : status === "CONFIRMED" ? (en ? "Pay balance" : "বাকি টাকা পরিশোধ করুন") : (en ? "Go to payment" : "পেমেন্টের ধাপে যান")}
                   </Link>
                 ))}
                 {showAssignments && (
                   <a href={`/account/bookings/voucher?booking=${bookingId}`} download
-                    className="flex min-h-11 w-fit items-center gap-2 rounded-xl border border-[#cad2c4] px-4 py-2 font-semibold hover:bg-[#edf2e9]">
+                    className={checkout?primary+" w-full gap-2":"flex min-h-11 w-fit items-center gap-2 rounded-xl border border-[#cad2c4] px-4 py-2 font-semibold hover:bg-[#edf2e9]"}>
                     <Download size={17} /> {en ? "Download voucher (PDF)" : "ভাউচার ডাউনলোড করুন (PDF)"}
                   </a>
                 )}
-                <details open={Boolean(checkout && history.length)} className="group border-t border-[#e0e6da] pt-3">
+                {panel && <Link href={`/account/bookings?tab=${selected}#${checkout}`} className="flex min-h-11 items-center justify-center rounded-xl border font-semibold">{en?"My bookings":"আমার বুকিং"}</Link>}
+                <details open={Boolean(checkout && rejected)} className="group border-t border-[#e0e6da] pt-3">
                   <summary className="flex min-h-10 cursor-pointer items-center justify-between font-semibold">
                     {en ? "Booking details" : "বুকিংয়ের বিস্তারিত"} <ChevronDown size={18} className="group-open:rotate-180" />
                   </summary>
