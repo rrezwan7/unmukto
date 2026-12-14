@@ -10,9 +10,9 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 11 on 2026-12-13 (Asia/Dhaka). Prisma
-verified the schema, and the deployed homepage, catalog, and login continued
-to respond. Production deployed main merge `7d1f139`. After the production
+The shared schema reached migration 12 on 2026-12-14 (Asia/Dhaka). Prisma
+verified the schema. After migration 11, the homepage, catalog, and login continued
+to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
 appeared on the live My Bookings page. The operator completed an isolated
 paid booking and refund rehearsal. Live tours still need payment instructions
@@ -121,8 +121,8 @@ departure allocation/availability and passenger seat assignment before this sess
   pickup defaults on the tour, then override pickup details on a departure
   under Setup. Sajek uses generated fallback imagery when needed.
   Migration 12 (`20261214T1215_tour_guide_pickup`) adds optional TourGuide
-  and DeparturePickup tables. Applied locally only. The hosted database
-  remains on migration 11 pending owner approval. Guide editing requires
+  and DeparturePickup tables. Applied locally and on the hosted database.
+  Prisma verified the hosted schema. Guide editing requires
   migration 12 and public pages still work without these tables.
 
 ## Tour and itinerary editing
@@ -544,7 +544,9 @@ instructions.
   ৳1,900 balance, zero due and PDF voucher download. Used simulated sign-in
   sessions with email disabled. A separate migration 11 database served
   the tour page successfully. Local demo migration retained 15 bookings,
-  13 payments, 10 seat assignments and 18 room assignments.
+  13 payments, 10 seat assignments and 18 room assignments. Hosted counts
+  remained at 10 tours, 19 departures, 21 bookings, 14 payments, 15 seat
+  assignments and 24 room assignments after migration 12.
 
 - 2026-12-14 Phases 3A and 3B passed ESLint, TypeScript, the production
   webpack build and all 48 tests. Local demo browser checks covered the
