@@ -1,15 +1,17 @@
 import "server-only";
 import { cookies } from "next/headers";
 
-const preference = "unmukto-bookings-language";
+const preference = "unmukto-language";
+const legacy = "unmukto-bookings-language";
 
 export async function englishBookings() {
-  return (await cookies()).get(preference)?.value === "en";
+  const jar = await cookies();
+  return (jar.get(preference) ?? jar.get(legacy))?.value === "en";
 }
 
 export async function switchLanguage(form: FormData) {
   "use server";
   (await cookies()).set(preference, form.get("language") === "en" ? "en" : "bn", {
-    path: "/account/bookings", httpOnly: true, sameSite: "lax", maxAge: 31536000,
+    path: "/", httpOnly: true, sameSite: "lax", maxAge: 31536000,
   });
 }
