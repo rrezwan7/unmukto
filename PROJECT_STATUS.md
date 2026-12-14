@@ -90,19 +90,30 @@ departure allocation/availability and passenger seat assignment before this sess
   database-filtered queries (`.where({ departureId }).first()` and `.all()`).
 - Added "Hotels" to the primary admin navigation header.
 
-## Public Tour Catalog milestone (Phase 4)
+## Customer homepage and tour discovery (Phases 3A and 3B)
 
 - Isolated public query service in `src/lib/catalog.ts` (`getPublicTours` and `getPublicTourBySlug`)
   strictly filtering published data (`isActive: true`, `customerVisible: true`, `isAvailable: true`).
-- `/tours` catalog page rendering published tour cards with Bengali typography, starting fares,
-  duration labels, upcoming departure counts, and seat availability badges.
+- The homepage replaces the development progress section with a Bangla-first
+  search and up to three distinct upcoming tours, prioritizing open departures.
+  The help section includes the owner’s public WhatsApp and email links.
+  The desktop search bar becomes a dialog on phones.
+- `/tours` lists each future public departure separately. Search tour names,
+  slugs and itinerary destinations. Filter by Bangladesh month, budget and
+  duration or order by date and starting fare. Filters are kept in the URL.
+  Each card uses one date for availability, the single-adult fare including
+  the lowest available room surcharge, and the applicable deposit. The
+  details link targets that departure. Checkout rechecks inventory.
+- The homepage, catalog and My Bookings share the language preference.
+  Existing booking-only cookies still work. Sample tour names have Bangla
+  labels. Admin content otherwise retains the language it was written in.
+  The existing tour details and checkout remain in Bangla for Phase 3C.
+- The approved generated imagery in `public/images/bangladesh.jpg` supplies
+  the hero and three destination fallbacks. Saved tour covers take priority.
+  No schema or hosted data change is required.
 - `/tours/[slug]` tour detail page with SEO metadata, day-by-day itinerary timeline with
   destination arrival/departure schedules, scheduled departures list, transparent pricing &
   room option surcharge breakdown, and traveler inclusions.
-- Shared public header (`src/components/public-header.tsx`) and footer (`src/components/public-footer.tsx`),
-  linking navigation on the homepage directly to `/tours`.
-- The homepage shows a Bangla progress indicator at `/#progress`, calculated
-  from nine of twelve milestones, with completed and remaining work listed.
 
 ## Tour and itinerary editing
 
@@ -516,6 +527,13 @@ instructions.
 
 ## Verification
 
+- 2026-12-14 Phases 3A and 3B passed ESLint, TypeScript, the production
+  webpack build and all 48 tests. Local demo browser checks covered the
+  homepage and catalog at widths from 320 to 1440 pixels, language changes,
+  Bangla destination and English stop searches, combined filters, clearing
+  empty results, exact departure links, mobile navigation, FAQ and contact
+  destinations. No outbound messages were sent.
+
 - 2026-12-14 Phase 2D passed lint, TypeScript, the webpack production build
   and 44 tests. Browser checks against isolated PostgreSQL covered mixed
   real and demo fixtures, 320–1280 px layouts, queue totals, search, paging,
@@ -745,5 +763,4 @@ configure only an isolated localhost test server to run those checks.
   isolated PostgreSQL instance for mutations and concurrency tests, since
   local development and Vercel share the hosted database. Review any new
   migration and coordinate merge to `main` and deployment separately.
-- Update this document and the Bangla homepage milestone copy when an
-  acceptance check passes and changes the current project status.
+- Record completed milestones and verification in this document.

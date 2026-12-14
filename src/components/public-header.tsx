@@ -34,10 +34,10 @@ export function PublicHeader({ activePath, compact, english }: { activePath?: st
           হোম
         </Link>
         <Link
-          href="/#journeys"
+          href="/#tours"
           className="transition-colors hover:text-[#a66521]"
         >
-          ভ্রমণের ভাবনা
+          আসন্ন ট্যুর
         </Link>
         <Link
           href="/#about"

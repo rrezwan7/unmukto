@@ -2,19 +2,8 @@ import "server-only";
 import { committedSeatCounts } from "@/lib/reservation-inventory";
 import { localDepartureDay } from "@/lib/departure-schedule";
 
-export type PublicTourSummary = {
-  id: number;
-  title: string;
-  slug: string;
-  description: string | null;
-  coverImage: string | null;
-  startingFare: string | null;
-  upcomingDeparturesCount: number;
-  nextDepartureDate: string | null;
-  hasOpenBooking: boolean;
-  totalAvailableSeats: number;
-  durationLabel: string;
-};
+import type { Trip } from "./discovery";
+import { tourPaymentsAvailable } from "./tour-payment-policy";
 
 export type PublicDestination = {
   id: number;
@@ -74,126 +63,49 @@ export type PublicTourDetail = {
   departures: PublicDeparture[];
 };
 
-export async function getPublicTours(): Promise<PublicTourSummary[]> {
+export async function getPublicTours(): Promise<Trip[]> {
   const { db } = await import("@/prisma/db");
-
-  const [tours, departures, itineraries, pricingRecords, allocations, vehicles, seats, committedSeats] =
-    await Promise.all([
-      db.orm.public.Tour.where({ isActive: true }).all(),
-      db.orm.public.Departure.where({ customerVisible: true }).all(),
-      db.orm.public.Itinerary.all(),
-      db.orm.public.DeparturePricing.all(),
-      db.orm.public.DepartureVehicle.where({ visibleToCustomer: true }).all(),
-      db.orm.public.Vehicle.where({ isActive: true }).all(),
-      db.orm.public.Seat.where({ isAvailable: true }).all(),
-      committedSeatCounts(),
-    ]);
-
-  const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
-
-  // Count available seats per layout
-  const seatCountByLayout = new Map<number, number>();
-  for (const s of seats) {
-    seatCountByLayout.set(
-      s.seatLayoutId,
-      (seatCountByLayout.get(s.seatLayoutId) ?? 0) + 1
-    );
-  }
-
-  // Group departures by tourId
-  const departuresByTour = new Map<number, typeof departures>();
-  for (const dep of departures) {
-    const list = departuresByTour.get(dep.tourId) ?? [];
-    list.push(dep);
-    departuresByTour.set(dep.tourId, list);
-  }
-
-  // Pricing map
-  const pricingByDeparture = new Map(
-    pricingRecords.map((p) => [p.departureId, p])
-  );
-
-  // Allocations by departure
-  const allocationsByDeparture = new Map<number, typeof allocations>();
-  for (const alloc of allocations) {
-    const list = allocationsByDeparture.get(alloc.departureId) ?? [];
-    list.push(alloc);
-    allocationsByDeparture.set(alloc.departureId, list);
-  }
-
-  // Itinerary count by tourId
-  const itineraryCountByTour = new Map<number, number>();
-  for (const it of itineraries) {
-    itineraryCountByTour.set(
-      it.tourId,
-      (itineraryCountByTour.get(it.tourId) ?? 0) + 1
-    );
-  }
-
-  tours.sort((a, b) => a.id - b.id);
-
-  const now = Date.now();
-  return tours.map((tour) => {
-    const tourDepartures = (departuresByTour.get(tour.id) ?? []).filter((departure) => departure.departureDate.epochMilliseconds > now);
-    tourDepartures.sort((a, b) => {
-      const aTime = a.departureDate.epochNanoseconds;
-      const bTime = b.departureDate.epochNanoseconds;
-      if (aTime < bTime) return -1;
-      if (aTime > bTime) return 1;
-      return a.id - b.id;
-    });
-
-    let minFare: number | null = null;
-    let totalAvailSeats = 0;
-    let hasOpen = false;
-
-    for (const dep of tourDepartures) {
-      if (dep.bookingOpen) hasOpen = true;
-
-      const p = pricingByDeparture.get(dep.id);
-      if (p) {
-        const fare = Number(p.adultFare);
-        if (Number.isFinite(fare) && (minFare === null || fare < minFare)) {
-          minFare = fare;
-        }
-      }
-
-      if (!dep.bookingOpen) continue;
-
-      // Calculate seats for open departures only.
-      const depAllocations = allocationsByDeparture.get(dep.id) ?? [];
-      let depCapacity = 0;
-      for (const alloc of depAllocations) {
-        const v = vehicleMap.get(alloc.vehicleId);
-        if (v?.seatLayoutId) {
-          depCapacity += seatCountByLayout.get(v.seatLayoutId) ?? 0;
-        }
-      }
-      const depAssigned = committedSeats.get(dep.id) ?? 0;
-      totalAvailSeats += Math.max(0, depCapacity - depAssigned);
-    }
-
-    const nextDep = tourDepartures[0];
-    const nextDepartureDate = nextDep ? localDepartureDay(nextDep.departureDate).toString() : null;
-
-    const daysCount = itineraryCountByTour.get(tour.id) ?? 0;
-    const durationLabel =
-      daysCount > 0
-        ? `${daysCount} দিন ${Math.max(1, daysCount - 1)} রাত`
-        : "তারিখ অনুযায়ী";
-
+  const orm = db.orm.public;
+  const [rows, committed, policies] = await Promise.all([
+    db.runtime().query(db.raw.sql`
+      SELECT d.id, t.id AS "tourId", t.title, t.slug, t."coverImage" AS cover,
+        d."bookingOpen" AS enabled,
+        to_char(d."departureDate" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD') AS date,
+        coalesce((d."returnDate" AT TIME ZONE 'Asia/Dhaka')::date -
+          (d."departureDate" AT TIME ZONE 'Asia/Dhaka')::date + 1,
+          (SELECT count(*)::int FROM "Itinerary" WHERE "tourId"=t.id)) AS days,
+        (SELECT coalesce(json_agg(s.name),'[]')::text FROM "Destination" s
+          JOIN "Itinerary" i ON i.id=s."itineraryId" WHERE i."tourId"=t.id) AS stops,
+        (SELECT count(*)::int FROM "DepartureVehicle" a
+          JOIN "Vehicle" v ON v.id=a."vehicleId" AND v."isActive"
+          JOIN "Seat" s ON s."seatLayoutId"=v."seatLayoutId" AND s."isAvailable"
+          WHERE a."departureId"=d.id AND a."visibleToCustomer") AS capacity,
+        EXISTS (SELECT 1 FROM "DepartureRoomOption" r
+          WHERE r."departureId"=d.id AND r."isAvailable") AS rooms,
+        (p."adultFare" + coalesce((SELECT min(r.surcharge) FROM "DepartureRoomOption" r
+          WHERE r."departureId"=d.id AND r."isAvailable"),0))::text AS fare
+      FROM "Departure" d JOIN "Tour" t ON t.id=d."tourId"
+      LEFT JOIN "DeparturePricing" p ON p."departureId"=d.id
+      WHERE t."isActive" AND d."customerVisible" AND d."departureDate">statement_timestamp()
+    `.returnsRow({
+      id:"pg/int4@1", tourId:"pg/int4@1", title:"pg/text@1", slug:"pg/text@1",
+      cover:{codecId:"pg/text@1",nullable:true}, rooms:"pg/bool@1",enabled:"pg/bool@1", date:"pg/text@1",
+      days:"pg/int4@1", stops:"pg/text@1", capacity:"pg/int4@1",
+      fare:{codecId:"pg/text@1",nullable:true},
+    }).build()),
+    committedSeatCounts(),
+    tourPaymentsAvailable().then(ready => ready ? orm.TourPaymentPolicy.select("tourId","minimumDeposit").all() : null),
+  ]);
+  const deposits = new Map(policies?.map(p=>[p.tourId,p.minimumDeposit]));
+  return rows.map(({capacity,rooms,enabled,stops,fare:raw,...trip})=>{
+    const seats = Math.max(0,capacity-(committed.get(trip.id)??0));
+    const fare = raw===null ? null : Number(raw);
+    const minimum = deposits.get(trip.tourId);
+    const ready = enabled && rooms && fare!==null && (!policies || fare===0 || minimum!==undefined);
     return {
-      id: tour.id,
-      title: tour.title,
-      slug: tour.slug,
-      description: tour.description,
-      coverImage: tour.coverImage,
-      startingFare: minFare !== null ? String(minFare) : null,
-      upcomingDeparturesCount: tourDepartures.length,
-      nextDepartureDate,
-      hasOpenBooking: hasOpen,
-      totalAvailableSeats: totalAvailSeats,
-      durationLabel,
+      ...trip, seats, fare, stops:JSON.parse(stops) as string[],
+      deposit:ready && fare && minimum ? Math.min(fare,minimum) : null,
+      status:capacity>0 && !seats ? "full" : ready && seats>0 ? "open" : "closed",
     };
   });
 }
