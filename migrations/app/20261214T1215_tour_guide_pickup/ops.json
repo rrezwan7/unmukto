@@ -1,0 +1,164 @@
+[
+  {
+    "id": "table.DeparturePickup",
+    "label": "Create table \"DeparturePickup\"",
+    "summary": "Creates table \"DeparturePickup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DeparturePickup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DeparturePickup\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DeparturePickup\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DeparturePickup\"",
+        "sql": "CREATE TABLE \"public\".\"DeparturePickup\" (\n  \"departureId\" int4 NOT NULL,\n  \"pickup\" text,\n  \"reportingTime\" text,\n  PRIMARY KEY (\"departureId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DeparturePickup\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DeparturePickup\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TourGuide",
+    "label": "Create table \"TourGuide\"",
+    "summary": "Creates table \"TourGuide\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TourGuide"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TourGuide\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TourGuide\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TourGuide\"",
+        "sql": "CREATE TABLE \"public\".\"TourGuide\" (\n  \"accommodation\" text,\n  \"exclusions\" text,\n  \"faq\" text,\n  \"gallery\" text,\n  \"inclusions\" text,\n  \"notes\" text,\n  \"pickup\" text,\n  \"reportingTime\" text,\n  \"tourId\" int4 NOT NULL,\n  PRIMARY KEY (\"tourId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TourGuide\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TourGuide\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DeparturePickup.DeparturePickup_departureId_fkey",
+    "label": "Add foreign key \"DeparturePickup_departureId_fkey\" on \"DeparturePickup\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DeparturePickup_departureId_fkey",
+        "table": "DeparturePickup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DeparturePickup_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DeparturePickup_departureId_fkey",
+          "public",
+          "\"public\".\"DeparturePickup\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DeparturePickup_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DeparturePickup\"\nADD CONSTRAINT \"DeparturePickup_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DeparturePickup_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DeparturePickup_departureId_fkey",
+          "public",
+          "\"public\".\"DeparturePickup\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TourGuide.TourGuide_tourId_fkey",
+    "label": "Add foreign key \"TourGuide_tourId_fkey\" on \"TourGuide\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TourGuide_tourId_fkey",
+        "table": "TourGuide"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TourGuide_tourId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TourGuide_tourId_fkey",
+          "public",
+          "\"public\".\"TourGuide\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TourGuide_tourId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TourGuide\"\nADD CONSTRAINT \"TourGuide_tourId_fkey\"\nFOREIGN KEY (\"tourId\")\nREFERENCES \"public\".\"Tour\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TourGuide_tourId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TourGuide_tourId_fkey",
+          "public",
+          "\"public\".\"TourGuide\""
+        ]
+      }
+    ]
+  }
+]

@@ -72,7 +72,7 @@ export function PaymentForm({ english: en, bookingId, departureId, minimum, due,
   if (!channel) return <p>{en ? "Payment instructions unavailable." : "পেমেন্টের তথ্য পাওয়া যাচ্ছে না।"}</p>;
 
   return (
-    <div className="space-y-4 pt-2 [&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-xl [&_button[type=submit]]:bg-[#254f3e] [&_button[type=submit]]:py-3 [&_button[type=submit]]:text-base [&_button[type=submit]]:text-white">
+    <div className="space-y-4 pt-2 [&_input]:accent-[#11644f] [&_fieldset]:min-w-0 [&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-xl [&_button[type=submit]]:bg-[#254f3e] [&_button[type=submit]]:py-3 [&_button[type=submit]]:text-base [&_button[type=submit]]:text-white">
       {expired ? (
         <p role="alert" className="rounded-xl bg-amber-50 p-4 font-semibold text-amber-950">
           {en ? "Hold expired. Do not send money. Report only a transfer already made. Availability will be checked again." : "সংরক্ষণের সময় শেষ। নতুন করে টাকা পাঠাবেন না। আগে পাঠিয়ে থাকলে যাচাইয়ের জন্য তথ্য দিন। আসন ও রুমের প্রাপ্যতা আবার যাচাই করা হবে।"}
@@ -85,19 +85,19 @@ export function PaymentForm({ english: en, bookingId, departureId, minimum, due,
           </strong>
         </div>
       )}
-      <ActionForm action={manageBookingPayment.bind(null, departureId, bookingId, "submit")} submit={en ? "Submit for verification" : "যাচাইয়ের জন্য জমা দিন"}>
-        <fieldset className="space-y-2">
+      <ActionForm action={manageBookingPayment.bind(null, departureId, bookingId, "submit")} submit={(en ? "Submit for verification" : "যাচাইয়ের জন্য জমা দিন")+(valid?" · "+amountLabel(amount):"")}>
+        <fieldset className="grid grid-cols-2 gap-2 [&>p]:col-span-full">
           <legend className="mb-2 text-base font-semibold">{expired ? (en ? "Amount already sent" : "আগে পাঠানো টাকার পরিমাণ") : (en ? "Payment amount" : "পেমেন্টের পরিমাণ")}</legend>
           {minimum !== due && [
             ["deposit", (en ? "Deposit" : "ন্যূনতম জমা"), minimum], ["full", (en ? "Full fare" : "পুরো ভাড়া"), due], ["custom", (en ? "Custom amount" : "অন্য পরিমাণ"), ""],
           ].map(([value, label, price]) => (
-            <label key={value} className="flex min-h-11 items-center gap-3 rounded-xl border border-[#cad2c4] px-3 has-checked:border-[#254f3e] has-checked:bg-[#edf2e9]">
+            <label key={value} className="flex min-h-12 cursor-pointer flex-wrap items-center gap-2 rounded-xl border border-[#cad2c4] p-3 has-checked:border-[#254f3e] has-checked:bg-[#edf2e9] last-of-type:odd:col-span-full">
               <input type="radio" name="choice" value={value} checked={choice === value} onChange={() => setChoice(value)} />
               {label}<strong className="ml-auto">{price && amountLabel(price)}</strong>
             </label>
           ))}
           {choice === "custom" ? (
-            <label className="block">{en ? "Amount (BDT)" : "পরিমাণ (টাকা)"}
+            <label className="col-span-full block">{en ? "Amount (BDT)" : "পরিমাণ (টাকা)"}
               <input className={input} name="amount" type="number" inputMode="decimal" min={minimum} max={due} step="0.01"
                 value={custom} onChange={e => setCustom(e.target.value)} required />
             </label>
@@ -121,7 +121,7 @@ export function PaymentForm({ english: en, bookingId, departureId, minimum, due,
         </fieldset>
         {!expired && <Instructions en={en} key={method} text={channel.instructions} />}
         <label className="block pt-2">{en ? "Transaction ID" : "ট্রানজ্যাকশন আইডি"}
-          <input className={input} name="reference" maxLength={120} autoComplete="off" required />
+          <input className={input} name="reference" placeholder={en?"Enter the transfer reference":"লেনদেনের রেফারেন্স দিন"} maxLength={120} autoComplete="off" required />
         </label>
         <p className="py-2">{expired ? (en ? "Only report money already sent." : "শুধু আগে পাঠানো পেমেন্টের তথ্য দিন।") : (en ? "Submit after sending the money." : "টাকা পাঠানোর পর তথ্য জমা দিন।")} {en ? "Our team will verify your payment." : "উন্মুক্ত দল পেমেন্ট যাচাই করবে।"}</p>
       </ActionForm>

@@ -100,6 +100,7 @@ model Tour {
   itineraries Itinerary[]
   departures  Departure[]
   paymentPolicy TourPaymentPolicy?
+  guide TourGuide?
 
   createdAt   TimestamptzString          @default(now())
   updatedAt   temporal.updatedAtString()
@@ -160,6 +161,7 @@ model Departure {
   hotelStays      HotelStay[]
   bookings        Booking[]
   lodgingSettings DepartureLodgingSettings?
+  pickup DeparturePickup?
 
   createdAt       TimestamptzString          @default(now())
   updatedAt       temporal.updatedAtString()
@@ -628,4 +630,24 @@ model BlogPostTag {
   tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([postId, tagId])
+}
+
+model TourGuide {
+  tourId Int @id
+  gallery String?
+  inclusions String?
+  exclusions String?
+  pickup String?
+  reportingTime String?
+  accommodation String?
+  notes String?
+  faq String?
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model DeparturePickup {
+  departureId Int @id
+  pickup String?
+  reportingTime String?
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Cascade)
 }

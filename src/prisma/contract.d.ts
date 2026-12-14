@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'92330f6d83587d96ef359d39acf771dcbd2608126229992ad4bded864c2fa0e6'>;
+  StorageHashBase<'a97ed9cca26a7869ba86ba675607da8a7cd9165f423e5346afe17f534368ce88'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -367,6 +367,11 @@ export type FieldOutputTypes = {
       readonly departureId: CodecTypes['pg/int4@1']['output'];
       readonly holdsEnabled: CodecTypes['pg/bool@1']['output'];
     };
+    readonly DeparturePickup: {
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly pickup: CodecTypes['pg/text@1']['output'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly DeparturePricing: {
       readonly adultFare: CodecTypes['pg/numeric@1']['output'];
       readonly childFare: CodecTypes['pg/numeric@1']['output'];
@@ -535,6 +540,17 @@ export type FieldOutputTypes = {
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly TourGuide: {
+      readonly accommodation: CodecTypes['pg/text@1']['output'] | null;
+      readonly exclusions: CodecTypes['pg/text@1']['output'] | null;
+      readonly faq: CodecTypes['pg/text@1']['output'] | null;
+      readonly gallery: CodecTypes['pg/text@1']['output'] | null;
+      readonly inclusions: CodecTypes['pg/text@1']['output'] | null;
+      readonly notes: CodecTypes['pg/text@1']['output'] | null;
+      readonly pickup: CodecTypes['pg/text@1']['output'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['output'] | null;
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
     };
     readonly TourPaymentPolicy: {
       readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
@@ -688,6 +704,11 @@ export type FieldInputTypes = {
       readonly departureId: CodecTypes['pg/int4@1']['input'];
       readonly holdsEnabled: CodecTypes['pg/bool@1']['input'];
     };
+    readonly DeparturePickup: {
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly pickup: CodecTypes['pg/text@1']['input'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly DeparturePricing: {
       readonly adultFare: CodecTypes['pg/numeric@1']['input'];
       readonly childFare: CodecTypes['pg/numeric@1']['input'];
@@ -857,6 +878,17 @@ export type FieldInputTypes = {
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly TourGuide: {
+      readonly accommodation: CodecTypes['pg/text@1']['input'] | null;
+      readonly exclusions: CodecTypes['pg/text@1']['input'] | null;
+      readonly faq: CodecTypes['pg/text@1']['input'] | null;
+      readonly gallery: CodecTypes['pg/text@1']['input'] | null;
+      readonly inclusions: CodecTypes['pg/text@1']['input'] | null;
+      readonly notes: CodecTypes['pg/text@1']['input'] | null;
+      readonly pickup: CodecTypes['pg/text@1']['input'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['input'] | null;
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
+    };
     readonly TourPaymentPolicy: {
       readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
       readonly bkash: CodecTypes['pg/text@1']['input'] | null;
@@ -1008,6 +1040,11 @@ export type StorageColumnTypes = {
     readonly DepartureLodgingSettings: {
       readonly departureId: CodecTypes['pg/int4@1']['output'];
       readonly holdsEnabled: CodecTypes['pg/bool@1']['output'];
+    };
+    readonly DeparturePickup: {
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly pickup: CodecTypes['pg/text@1']['output'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly DeparturePricing: {
       readonly adultFare: CodecTypes['pg/numeric@1']['output'];
@@ -1178,6 +1215,17 @@ export type StorageColumnTypes = {
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly TourGuide: {
+      readonly accommodation: CodecTypes['pg/text@1']['output'] | null;
+      readonly exclusions: CodecTypes['pg/text@1']['output'] | null;
+      readonly faq: CodecTypes['pg/text@1']['output'] | null;
+      readonly gallery: CodecTypes['pg/text@1']['output'] | null;
+      readonly inclusions: CodecTypes['pg/text@1']['output'] | null;
+      readonly notes: CodecTypes['pg/text@1']['output'] | null;
+      readonly pickup: CodecTypes['pg/text@1']['output'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['output'] | null;
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly TourPaymentPolicy: {
       readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
       readonly bkash: CodecTypes['pg/text@1']['output'] | null;
@@ -1329,6 +1377,11 @@ export type StorageColumnInputTypes = {
     readonly DepartureLodgingSettings: {
       readonly departureId: CodecTypes['pg/int4@1']['input'];
       readonly holdsEnabled: CodecTypes['pg/bool@1']['input'];
+    };
+    readonly DeparturePickup: {
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly pickup: CodecTypes['pg/text@1']['input'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly DeparturePricing: {
       readonly adultFare: CodecTypes['pg/numeric@1']['input'];
@@ -1498,6 +1551,17 @@ export type StorageColumnInputTypes = {
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly TourGuide: {
+      readonly accommodation: CodecTypes['pg/text@1']['input'] | null;
+      readonly exclusions: CodecTypes['pg/text@1']['input'] | null;
+      readonly faq: CodecTypes['pg/text@1']['input'] | null;
+      readonly gallery: CodecTypes['pg/text@1']['input'] | null;
+      readonly inclusions: CodecTypes['pg/text@1']['input'] | null;
+      readonly notes: CodecTypes['pg/text@1']['input'] | null;
+      readonly pickup: CodecTypes['pg/text@1']['input'] | null;
+      readonly reportingTime: CodecTypes['pg/text@1']['input'] | null;
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
     };
     readonly TourPaymentPolicy: {
       readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
@@ -1693,6 +1757,7 @@ export namespace Models {
     bookings: public_Booking[];
     hotelStays: public_HotelStay[];
     lodgingSettings: public_DepartureLodgingSettings | null;
+    pickup: public_DeparturePickup | null;
     pricing: public_DeparturePricing | null;
     roomOptions: public_DepartureRoomOption[];
     tour: public_Tour;
@@ -1701,6 +1766,7 @@ export namespace Models {
       | 'bookings'
       | 'hotelStays'
       | 'lodgingSettings'
+      | 'pickup'
       | 'pricing'
       | 'roomOptions'
       | 'tour'
@@ -1709,6 +1775,13 @@ export namespace Models {
   export type public_DepartureLodgingSettings = {
     departureId: CodecTypes['pg/int4@1']['output'];
     holdsEnabled: CodecTypes['pg/bool@1']['output'];
+    departure: public_Departure;
+    readonly [RelationKeys]?: 'departure';
+  };
+  export type public_DeparturePickup = {
+    departureId: CodecTypes['pg/int4@1']['output'];
+    pickup: CodecTypes['pg/text@1']['output'] | null;
+    reportingTime: CodecTypes['pg/text@1']['output'] | null;
     departure: public_Departure;
     readonly [RelationKeys]?: 'departure';
   };
@@ -1938,9 +2011,23 @@ export namespace Models {
     title: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     departures: public_Departure[];
+    guide: public_TourGuide | null;
     itineraries: public_Itinerary[];
     paymentPolicy: public_TourPaymentPolicy | null;
-    readonly [RelationKeys]?: 'departures' | 'itineraries' | 'paymentPolicy';
+    readonly [RelationKeys]?: 'departures' | 'guide' | 'itineraries' | 'paymentPolicy';
+  };
+  export type public_TourGuide = {
+    accommodation: CodecTypes['pg/text@1']['output'] | null;
+    exclusions: CodecTypes['pg/text@1']['output'] | null;
+    faq: CodecTypes['pg/text@1']['output'] | null;
+    gallery: CodecTypes['pg/text@1']['output'] | null;
+    inclusions: CodecTypes['pg/text@1']['output'] | null;
+    notes: CodecTypes['pg/text@1']['output'] | null;
+    pickup: CodecTypes['pg/text@1']['output'] | null;
+    reportingTime: CodecTypes['pg/text@1']['output'] | null;
+    tourId: CodecTypes['pg/int4@1']['output'];
+    tour: public_Tour;
+    readonly [RelationKeys]?: 'tour';
   };
   export type public_TourPaymentPolicy = {
     bankTransfer: CodecTypes['pg/text@1']['output'] | null;
@@ -1999,6 +2086,7 @@ export declare const models: {
     CustomerBooking: Models.public_CustomerBooking;
     Departure: Models.public_Departure;
     DepartureLodgingSettings: Models.public_DepartureLodgingSettings;
+    DeparturePickup: Models.public_DeparturePickup;
     DeparturePricing: Models.public_DeparturePricing;
     DepartureRoomOption: Models.public_DepartureRoomOption;
     DepartureVehicle: Models.public_DepartureVehicle;
@@ -2016,6 +2104,7 @@ export declare const models: {
     SeatAssignment: Models.public_SeatAssignment;
     SeatLayout: Models.public_SeatLayout;
     Tour: Models.public_Tour;
+    TourGuide: Models.public_TourGuide;
     TourPaymentPolicy: Models.public_TourPaymentPolicy;
     User: Models.public_User;
     Vehicle: Models.public_Vehicle;
@@ -2977,6 +3066,42 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'DepartureLodgingSettings';
+                    readonly columns: readonly ['departureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Departure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DeparturePickup: {
+              columns: {
+                readonly departureId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly pickup: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly reportingTime: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['departureId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DeparturePickup';
                     readonly columns: readonly ['departureId'];
                   };
                   readonly target: {
@@ -4360,6 +4485,72 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly TourGuide: {
+              columns: {
+                readonly accommodation: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly exclusions: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly faq: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly gallery: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly inclusions: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly notes: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly pickup: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly reportingTime: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly tourId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['tourId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TourGuide';
+                    readonly columns: readonly ['tourId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tour';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly TourPaymentPolicy: {
               columns: {
                 readonly bankTransfer: {
@@ -4670,6 +4861,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DepartureLodgingSettings';
     };
+    readonly DeparturePickup: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DeparturePickup';
+    };
     readonly DeparturePricing: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DeparturePricing';
@@ -4714,6 +4909,7 @@ type ContractBase = Omit<
       readonly model: 'SeatLayout';
     };
     readonly Tour: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tour' };
+    readonly TourGuide: { readonly namespace: 'public' & NamespaceId; readonly model: 'TourGuide' };
     readonly TourPaymentPolicy: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TourPaymentPolicy';
@@ -5653,6 +5849,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['departureId'];
                 };
               };
+              readonly pickup: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DeparturePickup';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departureId'];
+                };
+              };
               readonly pricing: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5745,6 +5953,45 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly departureId: { readonly column: 'departureId' };
                 readonly holdsEnabled: { readonly column: 'holdsEnabled' };
+              };
+            };
+          };
+          readonly DeparturePickup: {
+            readonly fields: {
+              readonly departureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pickup: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reportingTime: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly departure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Departure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['departureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DeparturePickup';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly departureId: { readonly column: 'departureId' };
+                readonly pickup: { readonly column: 'pickup' };
+                readonly reportingTime: { readonly column: 'reportingTime' };
               };
             };
           };
@@ -7179,6 +7426,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['tourId'];
                 };
               };
+              readonly guide: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TourGuide';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
               readonly itineraries: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -7215,6 +7474,72 @@ type ContractBase = Omit<
                 readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly TourGuide: {
+            readonly fields: {
+              readonly accommodation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly exclusions: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly faq: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gallery: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly inclusions: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pickup: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reportingTime: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tourId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly tour: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tour' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TourGuide';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accommodation: { readonly column: 'accommodation' };
+                readonly exclusions: { readonly column: 'exclusions' };
+                readonly faq: { readonly column: 'faq' };
+                readonly gallery: { readonly column: 'gallery' };
+                readonly inclusions: { readonly column: 'inclusions' };
+                readonly notes: { readonly column: 'notes' };
+                readonly pickup: { readonly column: 'pickup' };
+                readonly reportingTime: { readonly column: 'reportingTime' };
+                readonly tourId: { readonly column: 'tourId' };
               };
             };
           };

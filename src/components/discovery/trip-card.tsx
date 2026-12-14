@@ -28,7 +28,7 @@ export function TripCard({ trip, en }: { trip: Trip; en: boolean }) {
         : null;
   const cover = tourCoverSource(trip.cover);
   const position = images[slug.replace(/^demo-/, "")];
-  const url = "/tours/" + encodeURIComponent(slug) + "#departure-" + trip.id;
+  const url = "/tours/" + encodeURIComponent(slug) + "?departure=" + trip.id;
   return (
     <article>
       <div

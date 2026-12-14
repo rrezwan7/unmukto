@@ -1,3 +1,4 @@
+import { GuideEditor } from "../../guide-editor";
 import PassengerLists from "./passenger-lists";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -109,6 +110,7 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
           <DepartureSettingsForm id={departureId} initialSchedule={schedule} initialUpdatedAt={departure.updatedAt}
             initialVisible={departure.customerVisible} initialOpen={departure.bookingOpen} hasHistory={hasHistory} />
           {lodging.available && <LodgingHoldSettings key={`lodging-${departureId}`} departureId={departureId} initialEnabled={lodging.enabled} />}
+          <GuideEditor id={departureId} departure />
           <PricingForm key={departureId} departureId={departureId} initialPricing={pricing && {
             adultFare: pricing.adultFare, childFare: pricing.childFare, childFeeEnabled: pricing.childFeeEnabled,
           }} />
