@@ -77,9 +77,13 @@ export default function NewTourPage() {
                         value={slug}
                         onChange={(event) => setSlug(event.target.value)}
                         placeholder="sajek-valley-tour"
+                        aria-describedby="slug-note"
                         required
                         className="w-full rounded-md border px-3 py-2"
                     />
+                    <p id="slug-note" className="mt-1 text-sm text-muted-foreground">
+                        Slugs starting with <code>demo-</code> put every booking on this tour in Demo reports.
+                    </p>
                 </div>
 
                 <div>

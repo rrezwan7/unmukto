@@ -6,12 +6,14 @@ import { usePathname } from "next/navigation";
 export function AdminNav() {
   const pathname = usePathname();
   const active = pathname === "/admin" ? "/admin" :
+    pathname.startsWith("/admin/reports") ? "/admin/reports" :
     pathname.startsWith("/admin/bookings") ? "/admin/bookings" : "/admin/setup";
   return (
     <nav aria-label="Admin navigation" className="order-last flex w-full flex-wrap items-center gap-1 sm:order-none sm:w-auto">
       {[
         { href: "/admin", label: "Dashboard" },
         { href: "/admin/bookings", label: "Bookings" },
+        { href: "/admin/reports", label: "Reports" },
         { href: "/admin/setup", label: "Setup" },
       ].map(({ href, label }) => (
         <Link key={href} href={href} aria-current={active === href ? (pathname === href ? "page" : "location") : undefined}
