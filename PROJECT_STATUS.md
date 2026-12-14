@@ -410,6 +410,29 @@ departure allocation/availability and passenger seat assignment before this sess
   reservations retain the 15-minute rule. No hosted data, email settings,
   assignment rules or booking records were changed by the demo.
 
+### Phase 2D
+
+- Admin **Reports** opens the current month’s departures in **Real data**.
+  Use **Demo data** and **All time** for the complete showcase. **All data**
+  keeps real and demo totals in separate sections, Excel worksheets and PDF
+  pages. The dashboard keeps one work queue and separates the amounts.
+- The local demo launcher treats its entire database as demo. On the shared
+  database, the immutable tour slug prefix `demo-` covers future bookings
+  on the four showcase tours. Booking references starting with `UM-DEMO-`
+  or `DEV-SEAT-TEST-`, reservation keys starting with `demo-` and the
+  owner-confirmed test booking #5 (৳13,600, identified by the fingerprint of
+  its booking reference) are also demo. Reserve these prefixes for testing.
+  Other bookings on regular tours count as real. No migration is needed.
+- **Tour summary** uses departure dates and covers all payments for matching
+  trips. **Transactions** uses Bangladesh activity dates by default, supports
+  search, method and status filters, and links back to each booking.
+  **Outstanding balances** lists current confirmed balances with phone links.
+  Pending submissions reduce what staff should request from that booking.
+  Net collected is approved payments less recorded cancellation refunds.
+  Rejections, unverified returns and pending refunds do not affect net.
+- **Download** offers Excel, branded PDF and a printable full result set.
+  Exported reports include customer information. Keep them within the team.
+
 ### Existing navigation and review rules
 
 - GitHub sign-in opens **Dashboard**. **Needs attention** shows submitted
@@ -492,6 +515,14 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-14 Phase 2D passed lint, TypeScript, the webpack production build
+  and 44 tests. Browser checks against isolated PostgreSQL covered mixed
+  real and demo fixtures, 320–1280 px layouts, queue totals, search, paging,
+  print views and downloads. Checked numeric Excel cells, text references,
+  separate sheets, filtered exports and multi-page Bengali PDF output.
+  A read-only hosted reconciliation put all ৳26,200 of approved payments
+  and the ৳720 recorded refund in Demo, with ৳0 in Real.
 
 - 2026-12-14 Phase 2C passed lint, type checking, all 40 tests, the webpack
   production build and browser checks

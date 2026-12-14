@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./public/images/logo.png"],
     "/account/bookings/voucher": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
+    "/admin/reports/download": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
   },
 
   ...(process.env.CODESPACES === "true" &&

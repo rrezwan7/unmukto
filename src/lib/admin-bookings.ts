@@ -1,4 +1,5 @@
 import "server-only";
+import { demo, legacyTest } from "./reports/source";
 import { phoneSearchDigits } from "./booking-search";
 import { db } from "@/prisma/db";
 
@@ -93,7 +94,10 @@ export async function adminBookingQueue(filter: string, page: number, paymentRev
   // Count all eligible work in the same snapshot, even on an empty filtered page.
   const result = await db.runtime().query(db.raw.sql`
     WITH work AS (
-      SELECT b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure, d."departureTime" IS NOT NULL AS "hasTime",
+      SELECT (${demo.sandbox}::boolean OR lower(t.slug) LIKE ${demo.tour}
+          OR b."bookingNumber" ~ ${demo.booking} OR coalesce(b."reservationKey", '') LIKE ${demo.reservation}
+          OR encode(sha256(convert_to(b."bookingNumber",'UTF8')), 'hex') = ${legacyTest}) AS demo,
+        b.id, b."bookingNumber" AS reference, t.title AS tour, d."departureDate" AS departure, d."departureTime" IS NOT NULL AS "hasTime",
         coalesce(b."guestContactName", '') AS customer,
         CASE
           WHEN p.id IS NOT NULL AND b.status = 'CONFIRMED' THEN 'Balance submitted'
@@ -129,8 +133,10 @@ export async function adminBookingQueue(filter: string, page: number, paymentRev
       SELECT count(*)::int AS "all",
         (count(*) FILTER (WHERE kind = 'payments'))::int AS payments,
         (count(*) FILTER (WHERE kind = 'refunds'))::int AS refunds,
-        coalesce(sum(amount) FILTER (WHERE kind = 'payments'), 0)::text AS "paymentTotal",
-        coalesce(sum(amount) FILTER (WHERE kind = 'refunds'), 0)::text AS "refundTotal"
+        coalesce(sum(amount) FILTER (WHERE NOT demo AND kind = 'payments'), 0)::text AS "paymentTotal",
+        coalesce(sum(amount) FILTER (WHERE NOT demo AND kind = 'refunds'), 0)::text AS "refundTotal",
+        coalesce(sum(amount) FILTER (WHERE demo AND kind = 'payments'), 0)::text AS "demoPayments",
+        coalesce(sum(amount) FILTER (WHERE demo AND kind = 'refunds'), 0)::text AS "demoRefunds"
       FROM work
     ), ranked AS (
       SELECT *, row_number() OVER (ORDER BY
@@ -145,11 +151,13 @@ export async function adminBookingQueue(filter: string, page: number, paymentRev
       FROM work
       WHERE ${filter}::text = 'all' OR kind = ${filter}::text
     )
-    SELECT totals.*, "hasTime", id, reference, customer, tour, departure, reason, amount::text, method, "waitingSince", "activeHold"
+    SELECT totals.*, demo, "hasTime", id, reference, customer, tour, departure, reason, amount::text, method, "waitingSince", "activeHold"
     FROM totals LEFT JOIN ranked ON position > ${offset}::int AND position <= ${offset + adminPageSize + 1}::int
     ORDER BY position
   `.returnsRow({
     all: "pg/int4@1", payments: "pg/int4@1", refunds: "pg/int4@1",
+    demo: { codecId: "pg/bool@1", nullable: true },
+    demoPayments: "pg/text@1", demoRefunds: "pg/text@1",
     paymentTotal: "pg/text@1", refundTotal: "pg/text@1",
     hasTime: { codecId: "pg/bool@1", nullable: true },
     id: { codecId: "pg/int4@1", nullable: true },
@@ -158,10 +166,10 @@ export async function adminBookingQueue(filter: string, page: number, paymentRev
     departure: nullableTime, waitingSince: nullableTime, activeHold: nullableTime,
   }).build());
 
-  const { all, payments, refunds, paymentTotal, refundTotal } = result[0];
-  const rows = result.flatMap(({ id, reference, customer, tour, departure, hasTime, reason, amount, method, waitingSince, activeHold }) =>
+  const { all, payments, refunds, paymentTotal, refundTotal, demoPayments, demoRefunds } = result[0];
+  const rows = result.flatMap(({ id, reference, customer, tour, departure, hasTime, reason, amount, method, waitingSince, activeHold, demo }) =>
     id === null || !departure || !waitingSince ? [] : [{
-      id, reference, customer, tour, departure, hasTime, reason, amount, method, waitingSince, activeHold,
+      id, reference, customer, tour, departure, hasTime, reason, amount, method, waitingSince, activeHold, demo,
     }]);
-  return { rows, totals: { all, payments, refunds, paymentTotal, refundTotal } };
+  return { rows, totals: { all, payments, refunds, paymentTotal, refundTotal, demoPayments, demoRefunds } };
 }

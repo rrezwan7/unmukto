@@ -11,6 +11,12 @@ import { BookingPagination } from "./booking-list-controls";
 import { DashboardRefresh } from "./dashboard-refresh";
 import { UpcomingDepartures } from "./upcoming-departures";
 
+function queueAmounts(real: string, demo: string, action: string) {
+  if (Number(demo) === 0) return takaLabel(real) + " " + action;
+  const sample = "Demo " + takaLabel(demo);
+  return Number(real) === 0 ? sample : "Real " + takaLabel(real) + " · " + sample;
+}
+
 function SummaryCard({ href, icon: Icon, label, count, detail, tone }: {
   href: string; icon: LucideIcon; label: string; count: number; detail: string; tone: string;
 }) {
@@ -53,9 +59,9 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
 
         <nav aria-label="Dashboard summary" className={totals ? "grid grid-cols-3 gap-2 sm:gap-4" : "grid"}>
           {totals && <>
-            <SummaryCard label="Payments" count={totals.payments} detail={`${takaLabel(totals.paymentTotal)} to verify`}
+            <SummaryCard label="Payments" count={totals.payments} detail={queueAmounts(totals.paymentTotal, totals.demoPayments, "to verify")}
               href={queueHref("payments") + "#needs-attention"} icon={Wallet} tone="bg-amber-50 text-amber-800" />
-            <SummaryCard label="Refunds" count={totals.refunds} detail={`${takaLabel(totals.refundTotal)} due`}
+            <SummaryCard label="Refunds" count={totals.refunds} detail={queueAmounts(totals.refundTotal, totals.demoRefunds, "due")}
               href={queueHref("refunds") + "#needs-attention"} icon={Undo2} tone="bg-rose-50 text-rose-800" />
           </>}
           <SummaryCard label="Departures" count={departures.length} detail="Next 7 days"
@@ -106,7 +112,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          {row.amount && <p className="font-semibold">{takaLabel(row.amount)}{method && ` · ${method}`}</p>}
+                          {row.amount && <p className="font-semibold">{"demo" in row && row.demo ? "Demo · " : ""}{takaLabel(row.amount)}{method && ` · ${method}`}</p>}
                           {row.activeHold && <p className="text-xs text-amber-900">Hold ends {adminDate.format(row.activeHold)}</p>}
                         </div>
                         <Link href={`/admin/bookings/${row.id}?${query}`} aria-label={`${action} ${row.reference}`}
