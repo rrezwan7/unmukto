@@ -39,7 +39,7 @@ type Props = {
   selected: number;
   initialParty: Party | null;
   resume: boolean;
-  whatsapp:string;
+  whatsapp: string;
   guide: Guide | null;
   pickups: (Pickup & { departureId: number })[];
   en: boolean;
@@ -83,6 +83,9 @@ export function BookingQuoteForm({
   const [locked, setLocked] = useState(false);
   const [result, setResult] = useState<QuoteResponse | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (location.hash === "#book" && matchMedia("(max-width:900px)").matches) modal.current?.showModal();
+  }, []);
   const { id, party } = choice;
   const dep = departures.find((d) => d.id === id);
   const room = dep?.roomOptions.find((r) => r.id === party.roomOptionId);
@@ -476,7 +479,9 @@ export function BookingQuoteForm({
         date={date}
         en={en}
       />
-      <aside className="panel book">{panel}</aside>
+      <aside id="book" className="panel book">
+        {panel}
+      </aside>
       <div className="bottom between">
         <div>
           <b className="amount">{rate}</b>

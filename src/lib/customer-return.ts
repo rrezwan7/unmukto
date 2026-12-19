@@ -5,6 +5,7 @@ export function customerReturnTo(value: unknown) {
     return "/account/bookings";
   }
 
+  if (value === "/account/saved") return value;
   try {
     const url = new URL(value, site);
     if (url.origin === site && /^\/tours\/[^/]+$/.test(url.pathname)) {

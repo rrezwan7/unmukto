@@ -1176,3 +1176,72 @@ body:has(.trip-page dialog[open]) {
     }
   }
 }
+
+.trip-page {
+  .trip-actions {
+    gap: 20px;
+  }
+  .trip-actions > button {
+    min-height: 42px;
+  }
+  .save-detail[aria-pressed="true"] svg {
+    color: #bd493b;
+  }
+  dialog.share-trip {
+    margin: auto;
+    width: min(380px, 92vw);
+    padding: 22px;
+    border-radius: 20px;
+    background: white;
+    color: var(--ink);
+    text-align: left;
+    font-size: 16px;
+    &::backdrop {
+      background: #082d2477;
+    }
+    h2 {
+      font-size: 22px;
+    }
+    p {
+      color: var(--grey);
+      margin: 8px 0 18px;
+      overflow-wrap: anywhere;
+    }
+    & > a,
+    & > button {
+      display: flex;
+      width: 100%;
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--soft);
+      color: var(--green);
+      justify-content: flex-start;
+      margin-top: 9px;
+      font-weight: 600;
+    }
+    & > a:hover,
+    & > button:hover {
+      background: #e0efe5;
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+    }
+  }
+  #book {
+    scroll-margin-top: 28px;
+  }
+  @media (max-width: 380px) {
+    .trip-actions {
+      gap: 12px;
+    }
+    .save-detail span {
+      display: none;
+    }
+  }
+}

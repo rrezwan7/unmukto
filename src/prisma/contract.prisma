@@ -74,6 +74,7 @@ model CustomerAccount {
   email         String
   name          String?
   bookings      CustomerBooking[]
+  savedTours    SavedTour[]
 
   createdAt     TimestamptzString @default(now())
   updatedAt     temporal.updatedAtString()
@@ -101,6 +102,7 @@ model Tour {
   departures  Departure[]
   paymentPolicy TourPaymentPolicy?
   guide TourGuide?
+  savedBy SavedTour[]
 
   createdAt   TimestamptzString          @default(now())
   updatedAt   temporal.updatedAtString()
@@ -658,4 +660,16 @@ model WebsiteContent {
   published String?
   publishedAt String?
   revision Int
+}
+
+model SavedTour {
+  id                Int             @id @default(autoincrement())
+  customerAccountId Int
+  tourId            Int
+  createdAt         TimestamptzString @default(now())
+  customerAccount   CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Cascade)
+  tour              Tour            @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([customerAccountId, tourId])
+  @@index([tourId])
 }

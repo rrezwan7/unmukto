@@ -1,3 +1,4 @@
+import { recentIds, shareUrl, tourChoices, tourIds } from "../src/lib/saved-tours";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { matchingTrips, readFilters, upcoming, tourName, type Trip } from "../src/lib/discovery";
@@ -72,4 +73,29 @@ test("homepage prefers open trips and keeps each card on a single departure", ()
   );
   assert.equal(cards[1].fare, 5000);
   assert.equal(cards[1].seats, 3);
+});
+
+test("saved tours choose the earliest open date with its current fare and fall back to unavailable", () => {
+  const later: Trip = { ...trips[1], id: 7, date: "2027-01-07", fare: 999 };
+  const options = tourChoices([later, first, trips[1], trips[2]]);
+  assert.equal(options.get(first.tourId), trips[1]);
+  assert.equal(options.get(first.tourId)?.fare, 5000);
+  assert.equal(tourChoices([first]).get(first.tourId)?.status, "full");
+  assert.equal(options.size, 2);
+});
+
+test("local tour IDs exclude invalid and duplicate entries", () => {
+  assert.deepEqual(tourIds([2, 3, -1, "4", 3, 1.4, 0, 2147483648, null, 8]), [2, 3, 8]);
+  assert.deepEqual(tourIds({}), []);
+});
+
+test("history shows at most four distinct previous tours, excluding the current visit", () => {
+  assert.deepEqual(recentIds([1, 2, 3, 4, 5], 2).slice(1), [1, 3, 4, 5]);
+  assert.deepEqual(recentIds([1, 2, 3, 4, 5], 6).slice(1), [1, 2, 3, 4]);
+});
+
+test("shared links carry only the selected departure and no checkout data", () => {
+  const link = "https://example.org/tours/lake?reserve=1&party=1,2,3,0&departure=1#book";
+  assert.equal(shareUrl(link, 9), "https://example.org/tours/lake?departure=9");
+  assert.equal(shareUrl(link), "https://example.org/tours/lake");
 });

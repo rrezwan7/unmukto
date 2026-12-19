@@ -7,6 +7,8 @@ import {
   targetUrl,
   type Block,
 } from "@/lib/homepage";
+import { getCustomerSession } from "@/customer-auth";
+import { SavedLink, TourLibrary } from "./library";
 import { Notice } from "./notice";
 import { SiteFooter } from "@/components/website/footer";
 import { website } from "@/lib/website-server";
@@ -38,7 +40,11 @@ import { TripSearch } from "./search";
 import { TripCard } from "./trip-card";
 import "./discovery.css";
 
-const bengali = Noto_Sans_Bengali({ subsets: ["bengali", "latin"], display: "swap", variable: "--bengali" });
+export const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali", "latin"],
+  display: "swap",
+  variable: "--bengali",
+});
 
 export function SiteHeader({ en, active }: { en: boolean; active: string }) {
   const t = (bn: string, english: string) => (en ? english : bn);
@@ -82,6 +88,7 @@ export function SiteHeader({ en, active }: { en: boolean; active: string }) {
               {t("English", "বাংলা")}
             </button>
           </form>
+          <SavedLink en={en} />
           <div className="desktop">{bookings}</div>
           <MobilePanel title={t("মেনু", "Menu")} en={en} menu>
             {nav}
@@ -101,7 +108,12 @@ export async function Discovery({
   params?: Search;
   preview?: { block: Block; en: boolean; index: number };
 }) {
-  const [en, trips, site] = await Promise.all([preview?.en ?? englishBookings(), getPublicTours(), website()]);
+  const [en, trips, site, customer] = await Promise.all([
+    preview?.en ?? englishBookings(),
+    getPublicTours(),
+    website(),
+    preview ? null : getCustomerSession(),
+  ]);
   const t = (bn: string, english: string) => (en ? english : bn);
   const results = matchingTrips(trips, readFilters(params));
   const config = homeSettings(site.publishedRows, preview?.block);
@@ -115,9 +127,12 @@ export async function Discovery({
   const whatsapp = whatsApp(site.contact);
   const contact = site.contact.email;
   const icons = { Map, Wallet, TicketCheck, Bus, Camera, Compass, Heart, Users };
-  const faq = homeQuestions(site.faq, sections.faqIds).map((q) => [local(q.question, en), local(q.answer, en)]);
+  const faq = homeQuestions(site.faq, sections.faqIds).map((q) => [
+    local(q.question, en),
+    local(q.answer, en),
+  ]);
   return (
-    <>
+    <TourLibrary owner={customer?.customerAccountId} en={en}>
       <div id="top" lang={en ? "en" : "bn"} className={"discovery " + bengali.variable}>
         {home && (preview?.block.area === "notice" ? notice.enabled : inWindow(notice, now)) && (
           <Notice
@@ -228,6 +243,6 @@ export async function Discovery({
         </main>
       </div>
       <SiteFooter en={en} />
-    </>
+    </TourLibrary>
   );
 }

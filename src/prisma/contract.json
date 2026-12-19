@@ -108,6 +108,10 @@
       "model": "RoomAssignment",
       "namespace": "public"
     },
+    "SavedTour": {
+      "model": "SavedTour",
+      "namespace": "public"
+    },
     "Seat": {
       "model": "Seat",
       "namespace": "public"
@@ -1548,6 +1552,21 @@
                 },
                 "to": {
                   "model": "CustomerBooking",
+                  "namespace": "public"
+                }
+              },
+              "savedTours": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerAccountId"
+                  ]
+                },
+                "to": {
+                  "model": "SavedTour",
                   "namespace": "public"
                 }
               }
@@ -3740,6 +3759,90 @@
               "table": "RoomAssignment"
             }
           },
+          "SavedTour": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "customerAccountId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "customerAccount": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerAccountId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerAccount",
+                  "namespace": "public"
+                }
+              },
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "customerAccountId": {
+                  "column": "customerAccountId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "tourId": {
+                  "column": "tourId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SavedTour"
+            }
+          },
           "Seat": {
             "fields": {
               "columnNumber": {
@@ -4222,6 +4325,21 @@
                 },
                 "to": {
                   "model": "TourPaymentPolicy",
+                  "namespace": "public"
+                }
+              },
+              "savedBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "SavedTour",
                   "namespace": "public"
                 }
               }
@@ -7504,6 +7622,105 @@
                 }
               ]
             },
+            "SavedTour": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "customerAccountId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "tourId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "customerAccountId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SavedTour"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerAccount"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tourId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SavedTour"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tour"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "customerAccountId"
+                  ],
+                  "name": "SavedTour_customerAccountId_idx_24c06369",
+                  "prefix": "SavedTour_customerAccountId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tourId"
+                  ],
+                  "name": "SavedTour_tourId_idx_5405fc10",
+                  "prefix": "SavedTour_tourId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "customerAccountId",
+                    "tourId"
+                  ]
+                }
+              ]
+            },
             "Seat": {
               "columns": {
                 "columnNumber": {
@@ -8356,7 +8573,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "73d89c94ae881e3a73a7123d0968593c3202e9d2fbc6e0aa58ff5eda09406f91"
+    "storageHash": "99eebb14d79746b05a7b9af953756fc83d9e9f3490db60a721da58458cb40f54"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

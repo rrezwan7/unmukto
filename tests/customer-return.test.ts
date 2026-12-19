@@ -20,3 +20,8 @@ test("checkout keeps only valid room and traveller counts across Google sign-in"
     assert.equal(customerReturnTo("/tours/river?reserve=12&party=" + party), "/tours/river");
   }
 });
+
+test("saved tours can resume after sign-in without allowing arbitrary account redirects", () => {
+  assert.equal(customerReturnTo("/account/saved"), "/account/saved");
+  assert.equal(customerReturnTo("/account/saved?next=/admin"), "/account/bookings");
+});
