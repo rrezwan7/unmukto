@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 12 on 2026-12-14 (Asia/Dhaka). Prisma
+The shared schema reached migration 13 on 2026-12-20 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -161,7 +161,7 @@ departure allocation/availability and passenger seat assignment before this sess
   /policies/cancellation, /policies/terms and /policies/privacy with the
   publication date in Bangladesh time. Text edits never change booking rules.
 - Migration 13 (20261219T2132_website_content) adds WebsiteContent only.
-  The hosted database remains at migration 12 pending approval. Public pages
+  The hosted migration passed full Prisma verification. Public pages
   use defaults without this table, and admin editing requires the migration.
 
 ## Tour and itinerary editing
@@ -590,7 +590,9 @@ instructions.
 ## Verification
 
 - 2026-12-20 Phase 3F passed lint, TypeScript, the webpack build and 64 tests.
-  Migration 13 was verified on isolated local PostgreSQL. Local demo counts
+  Migration 13 passed locally and on hosted PostgreSQL. Hosted counts remained
+  at 10 tours, 19 departures, 22 bookings, 15 payments, 15 seat assignments
+  and 24 room assignments. No policies were published. Local demo counts
   stayed at 16 bookings and 14 payments. Chrome checks at 320–1440 px covered
   both languages, mobile footer, FAQ filters, anonymous admin redirects,
   preview, draft isolation, stale edits, publishing all seven sections,
