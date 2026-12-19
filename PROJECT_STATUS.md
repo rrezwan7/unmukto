@@ -562,8 +562,16 @@ instructions.
   session covered bulk upload, captions, setting the cover, editing the
   tour and guide without losing photos, replacement, cleanup, removal,
   invalid files, stale saves, more than 12 items and mobile swiping.
-  Local disk storage worked end to end. Cloudinary upload and removal
-  were simulated. Live testing awaits account configuration.
+  Local disk storage worked end to end. A separate production-mode local
+  server using isolated PostgreSQL and live Cloudinary verified two real
+  uploads, transformed delivery, caption display, gallery navigation and
+  removal. Both removed IDs returned 404 from the Cloudinary Admin API.
+  CLOUDINARY_URL is a sensitive variable for Vercel Production and the
+  feature/gemini-next-task preview branch. New deployments pick it up.
+  Phase 3D is pending merge into main.
+- Production and local Edit Tour already share bKash, Rocket, Nagad and
+  bank transfer inputs. Only hosted demo tours 7–9 have instructions for
+  all four. Leave real payment instructions to the operator.
 
 - 2026-12-14 Phase 3C passed ESLint, TypeScript, the webpack production
   build and all 51 tests. Browser checks on isolated PostgreSQL covered
