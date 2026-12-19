@@ -17,7 +17,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { areaNames, defaults, icons, positions, inWindow, type Block, type Banner } from "@/lib/homepage";
+import { Stories, Figures } from "./stories";
+import {
+  pictures,
+  areaNames,
+  defaults,
+  icons,
+  positions,
+  inWindow,
+  type Block,
+  type Banner,
+} from "@/lib/homepage";
 import { local, type TextPair } from "@/lib/website";
 import { compress } from "@/lib/compress-photo";
 import { delivery } from "@/lib/tour-photos";
@@ -25,6 +35,7 @@ import { delivery } from "@/lib/tour-photos";
 type Entry = { value: Block; revision: number; draft: boolean; live: boolean };
 type Props = {
   initial: Entry[];
+  tourNames: string[];
   tours: { id: number; title: string }[];
   faq: { id: string; question: TextPair }[];
   upload: boolean;
@@ -73,6 +84,7 @@ function Preview({ url, close }: { url: string; close: () => void }) {
       <div ref={holder} className="overflow-hidden h-[75dvh]">
         {scale > 0 && (
           <iframe
+            key={url.includes("#") ? screen : "homepage"}
             title="Homepage preview"
             src={url}
             className="origin-top-left border-0 bg-white"
@@ -90,7 +102,7 @@ function Preview({ url, close }: { url: string; close: () => void }) {
   );
 }
 
-export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
+export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Props) {
   const [rows, setRows] = useState(initial);
   const [tab, setTab] = useState(0);
   const row = rows[tab];
@@ -181,12 +193,11 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
       </div>
     );
   }
-  async function choose(file: File, device: "desktop" | "mobile") {
-    if (!banner) return;
+  async function choose(file: File, device: "desktop" | "mobile" | ((url: string) => void)) {
     setError("");
     setBusy("Preparing image…");
     try {
-      const image = await compress(file);
+      const image = await compress(file, typeof device === "function" ? 480 : 1920);
       const key = "upload-" + crypto.randomUUID();
       const src = await new Promise<string>((resolve, reject) => {
         const r = new FileReader();
@@ -195,6 +206,8 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
         r.readAsDataURL(image);
       });
       setFiles(new Map(files).set(key, { file: image, src }));
+      if (typeof device === "function") return device(key);
+      if (!banner) return;
       patch({
         [device]: { ...banner[device], url: key },
         ...(!banner.desktop.url &&
@@ -297,12 +310,10 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
       form.set("revision", String(row.revision));
       form.set("value", JSON.stringify(value));
       form.set("publish", String(publish));
-      if (value.area === "banner")
-        for (const b of value.items)
-          for (const { url } of [b.desktop, b.mobile]) {
-            const pending = files.get(url);
-            if (pending) form.set(url, pending.file);
-          }
+      for (const { url } of pictures(value)) {
+        const pending = files.get(url);
+        if (pending) form.set(url, pending.file);
+      }
       const response = await fetch("/api/admin/homepage", { method: "PUT", body: form });
       const data = await response.json();
       if (!response.ok) throw Error(data.error ?? "Save failed.");
@@ -325,7 +336,8 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
             "&index=" +
             index +
             "&revision=" +
-            data.revision,
+            data.revision +
+            (value.area === "testimonials" || value.area === "figures" ? "#" + value.area : ""),
         );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save. Please retry.");
@@ -351,7 +363,7 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
         </Link>
       </div>
       <fieldset disabled={!!busy} className="min-w-0 space-y-4">
-        <div className="grid grid-cols-2 sm:flex gap-1 rounded-xl bg-stone-100 p-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1">
           {rows.map((entry, i) => (
             <button
               key={i}
@@ -594,6 +606,17 @@ export function HomeEditor({ initial, tours, faq, upload, now }: Props) {
             </p>
           </div>
         )}
+        {value.area === "testimonials" && (
+          <Stories
+            value={value}
+            change={change}
+            en={en}
+            tours={tourNames}
+            previewUrl={(url) => files.get(url)?.src ?? delivery(url, 160)}
+            upload={upload ? choose : undefined}
+          />
+        )}
+        {value.area === "figures" && <Figures value={value} change={change} />}
         {value.area === "sections" && (
           <>
             <div className={box}>

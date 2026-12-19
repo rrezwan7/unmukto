@@ -306,6 +306,7 @@ export async function TravelInfo({ booking, departure, bookingId, en, days, unde
 }
 export async function TripSupport({ en, reference }: { en: boolean; reference: string }) {
   const {contact}=await website();
+  if (!contact.whatsapp) return <a className="font-semibold text-emerald-800" href={"mailto:" + contact.email}>{contact.email}</a>;
   const message = en ? "Hi Unmukto, I need help with booking " : "আমার বুকিং সম্পর্কে সাহায্য চাই। বুকিং নম্বর ";
   return (
     <a

@@ -4,6 +4,8 @@ import type { Trip } from "../src/lib/discovery";
 import {
   activeBanner,
   defaults,
+  emptyStory,
+  pictures,
   featured,
   homeQuestions,
   homeSettings,
@@ -77,4 +79,40 @@ test("featured tours keep the chosen order, current open departure and live fare
 test("FAQ selection follows stable IDs after reordering and skips hidden or missing items", () => {
   const [a, b, c, d] = identifyQuestions(questions);
   assert.deepEqual(homeQuestions([b, { ...c, hidden: true }, a, d], [d.id, c.id, "removed"]), [d, b, a]);
+});
+
+test("testimonials are opt-in and visible quotes need a traveller and both languages", () => {
+  const sample = {
+    ...emptyStory,
+    name: "Example",
+    quote: { en: "Trip", bn: "ভ্রমণ" },
+    photo: { url: "upload-test" },
+    month: "2026-01",
+  };
+  const section = {
+    ...defaults.testimonials,
+    enabled: true,
+    items: [sample, { ...emptyStory, enabled: false }],
+  };
+  assert.equal(defaults.testimonials.enabled, false);
+  assert.equal(problem(section), null);
+  assert.deepEqual(pictures(section), [sample.photo, emptyStory.photo]);
+  assert.ok(problem({ ...section, items: [] }));
+  assert.ok(problem({ ...section, items: [{ ...sample, name: " " }] }));
+  assert.ok(problem({ ...section, items: [{ ...sample, quote: { en: "Trip", bn: "" } }] }));
+  for (const items of [[{ ...sample, month: "2026-13" }], Array(13).fill(sample)]) {
+    assert.equal(readBlock("testimonials", JSON.stringify({ ...section, items })), null);
+  }
+  assert.deepEqual(
+    homeSettings([{ section: "testimonials", published: JSON.stringify(section) }]).testimonials,
+    section,
+  );
+});
+test("figures are hidden by default and only accept positive totals with an optional plus", () => {
+  assert.equal(defaults.figures.enabled, false);
+  assert.ok(problem({ ...defaults.figures, enabled: true }));
+  const block = { ...defaults.figures, enabled: true, values: ["120+", "3", "", ""] };
+  assert.deepEqual(readBlock("figures", JSON.stringify(block)), block);
+  for (const bad of ["0", "-1", "1.5", "100++", "1,000", "500 people"])
+    assert.equal(readBlock("figures", JSON.stringify({ ...block, values: [bad, "", "", ""] })), null);
 });

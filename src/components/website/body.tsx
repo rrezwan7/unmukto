@@ -1,4 +1,5 @@
 "use client";
+import { SocialLinks } from "./social-links";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, MessageCircle, Mail, Phone, Search, Plus, Ticket, BookOpen } from "lucide-react";
@@ -103,7 +104,7 @@ export function WebsiteBody({
     contact,
     t("Hello Unmukto, I have a question about a tour.", "আসসালামু আলাইকুম, একটি ট্যুর সম্পর্কে জানতে চাই।"),
   );
-  const whatsapp = (
+  const whatsapp = contact.whatsapp && (
     <a className={button} href={chat} target="_blank" rel="noopener noreferrer">
       <MessageCircle size={19} />
       {t("Chat on WhatsApp", "হোয়াটসঅ্যাপে কথা বলুন")}
@@ -141,6 +142,7 @@ export function WebsiteBody({
             </a>
           </section>
         </div>
+        <SocialLinks contact={contact} en={en} />
         <div className="flex gap-5 flex-wrap font-semibold">
           <Link className="inline-flex gap-2 items-center" href="/account/bookings">
             <Ticket size={18} />
@@ -204,7 +206,10 @@ export function WebsiteBody({
                 {line.slice(3)}
               </h2>
             ) : line.trim() ? (
-              <p key={i} className={"leading-8 text-[#3e574d] " + (about && i === 0 ? "text-lg mt-8" : "mt-3")}>
+              <p
+                key={i}
+                className={"leading-8 text-[#3e574d] " + (about && i === 0 ? "text-lg mt-8" : "mt-3")}
+              >
                 {line}
               </p>
             ) : null,

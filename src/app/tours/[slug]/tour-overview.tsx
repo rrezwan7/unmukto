@@ -270,19 +270,21 @@ export function TourOverview({
             ))}
           </section>
         )}
-        <div className="help">
-          <a
-            href={
-              "https://wa.me/" +
-              whatsapp.slice(1) +
-              "?text=" +
-              encodeURIComponent(t("জানতে চাই – ", "Question about ") + title + " " + date)
-            }
-          >
-            <MessageCircle />
-            {t("হোয়াটসঅ্যাপে প্রশ্ন করুন", "Ask on WhatsApp")}
-          </a>
-        </div>
+        {whatsapp && (
+          <div className="help">
+            <a
+              href={
+                "https://wa.me/" +
+                whatsapp.slice(1) +
+                "?text=" +
+                encodeURIComponent(t("জানতে চাই – ", "Question about ") + title + " " + date)
+              }
+            >
+              <MessageCircle />
+              {t("হোয়াটসঅ্যাপে প্রশ্ন করুন", "Ask on WhatsApp")}
+            </a>
+          </div>
+        )}
       </div>
     </>
   );

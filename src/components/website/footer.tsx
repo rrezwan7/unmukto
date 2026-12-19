@@ -1,3 +1,4 @@
+import { SocialLinks } from "./social-links";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { website } from "@/lib/website-server";
@@ -30,7 +31,7 @@ export async function SiteFooter({ en }: { en: boolean }) {
     [
       t("Get in touch", "যোগাযোগ করুন"),
       [
-        [whatsApp(contact), t("WhatsApp", "হোয়াটসঅ্যাপ")],
+        ...(contact.whatsapp ? [[whatsApp(contact), t("WhatsApp", "হোয়াটসঅ্যাপ")]] : []),
         ["tel:" + contact.phone, contact.phone],
         ["mailto:" + contact.email, contact.email],
       ],
@@ -77,6 +78,7 @@ export async function SiteFooter({ en }: { en: boolean }) {
             );
           })}
         </div>
+        <SocialLinks contact={contact} en={en} footer />
         <div className="flex justify-between gap-3 mt-7 pt-5 border-t border-white/20 text-xs text-white/75">
           <span>
             © {new Date().getFullYear()} Unmukto. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}

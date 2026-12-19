@@ -2,13 +2,15 @@ import { z } from "zod";
 import { upcoming, type Trip } from "./discovery";
 import type { Question } from "./website";
 
-export const areas = ["banner", "featured", "notice", "sections"] as const;
+export const areas = ["banner", "featured", "notice", "sections", "testimonials", "figures"] as const;
 export type Area = (typeof areas)[number];
 export const areaNames = {
   banner: "Main banner",
   featured: "Featured tours",
   notice: "Announcement",
   sections: "Homepage sections",
+  testimonials: "Testimonials",
+  figures: "Tour figures",
 };
 export const icons = ["Map", "Wallet", "TicketCheck", "Bus", "Camera", "Compass", "Heart", "Users"] as const;
 export const positions = ["center", "left", "right", "top", "bottom"] as const;
@@ -37,7 +39,35 @@ const banner = z.object({
   mobile: image,
   overlay: z.number().int().min(0).max(80),
 });
+export const figureNames = [
+  ["সম্পন্ন ট্যুর", "Tours completed"],
+  ["গন্তব্য", "Destinations"],
+  ["ভ্রমণকারী", "Travellers"],
+  ["বছরের অভিজ্ঞতা", "Years of experience"],
+] as const;
+export const emptyStory = {
+  name: "",
+  quote: { bn: "", en: "" },
+  tour: "",
+  month: "",
+  photo: { url: "" },
+  enabled: true,
+};
+const story = z.object({
+  name: text(60),
+  quote: pair(360),
+  tour: text(200),
+  month: text(7).refine((s) => !s || /^[1-9]\d{3}-(0[1-9]|1[012])$/.test(s)),
+  photo: z.object({ url: text(1000) }),
+  enabled: z.boolean(),
+});
 const schema = z.discriminatedUnion("area", [
+  z.object({ area: z.literal("testimonials"), enabled: z.boolean(), items: z.array(story).max(12) }),
+  z.object({
+    area: z.literal("figures"),
+    enabled: z.boolean(),
+    values: z.array(text(10).refine((s) => !s || /^[1-9]\d{0,8}\+?$/.test(s))).length(4),
+  }),
   z.object({ area: z.literal("banner"), items: z.array(banner).min(1).max(6) }),
   z.object({ area: z.literal("notice"), ...timing, ...target, message: pair(150) }),
   z.object({ area: z.literal("featured"), manual: z.boolean(), ids: z.array(id.positive()).max(3) }),
@@ -52,7 +82,14 @@ const schema = z.discriminatedUnion("area", [
 export type Block = z.infer<typeof schema>;
 export type Home = { [K in Area]: Extract<Block, { area: K }> };
 export type Banner = Home["banner"]["items"][number];
+export function pictures(block: Block | null) {
+  if (block?.area === "banner") return block.items.flatMap((b) => [b.desktop, b.mobile]);
+  if (block?.area === "testimonials") return block.items.map((s) => s.photo);
+  return [];
+}
 export const defaults: Home = {
+  testimonials: { area: "testimonials", enabled: false, items: [] },
+  figures: { area: "figures", enabled: false, values: ["", "", "", ""] },
   banner: {
     area: "banner",
     items: [
@@ -139,6 +176,16 @@ export function activeBanner(items: Banner[], now: number) {
   return items.slice(1).find((item) => inWindow(item, now)) ?? items[0];
 }
 export function problem(block: Block) {
+  if (block.area === "testimonials" && block.enabled) {
+    if (!block.items.some((s) => s.enabled))
+      return "Add at least one visible testimonial or hide this section.";
+    for (const [i, s] of block.items.entries()) {
+      if (s.enabled && (!s.name.trim() || !complete(s.quote)))
+        return "Complete the name and both translations for testimonial " + (i + 1) + ".";
+    }
+  }
+  if (block.area === "figures" && block.enabled && !block.values.some(Boolean))
+    return "Enter at least one verified figure or hide this section.";
   const missing = "Complete both Bangla and English for each visible field.";
   if (block.area === "banner") {
     const promos = block.items.slice(1).filter((b) => b.enabled);

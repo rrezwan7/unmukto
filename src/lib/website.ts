@@ -19,8 +19,36 @@ export const categories = [
 ] as const;
 export const pathFor = (key: Section) => (sections.indexOf(key) < 3 ? "/" + key : "/policies/" + key);
 export type TextPair = { bn: string; en: string };
-export type Question = { id?: string; category: number; question: TextPair; answer: TextPair; hidden: boolean };
-export type Contact = { phone: string; whatsapp: string; email: string };
+export type Question = {
+  id?: string;
+  category: number;
+  question: TextPair;
+  answer: TextPair;
+  hidden: boolean;
+};
+export const socialFields = [
+  ["facebook", "Facebook", "ফেসবুক", "www.facebook.com/yourpage"],
+  ["group", "Facebook group", "ফেসবুক গ্রুপ", "www.facebook.com/groups/yourgroup"],
+  ["instagram", "Instagram", "ইনস্টাগ্রাম", "www.instagram.com/yourprofile"],
+  ["youtube", "YouTube", "ইউটিউব", "www.youtube.com/@yourchannel"],
+] as const;
+type Social = (typeof socialFields)[number][0];
+export type Contact = { phone: string; whatsapp: string; email: string } & Partial<Record<Social, string>>;
+function validProfile(field: Social, raw: string) {
+  if (raw.length > 500 || !/^https:\/\//i.test(raw) || /[\s\\\p{Cc}]/u.test(raw)) return false;
+  const url = new URL(raw);
+  if (url.username || url.password || url.port || url.pathname === "/") return false;
+  const host = url.hostname.replace(/^www\./, "");
+  if (field === "instagram") return host === "instagram.com" && /^\/[a-zA-Z0-9._]+\/?$/.test(url.pathname);
+  if (field === "youtube")
+    return host === "youtube.com" && /^\/(?:@|channel\/|c\/|user\/)[^/]+\/?$/.test(url.pathname);
+  if (!["facebook.com", "m.facebook.com"].includes(host)) return false;
+  if (field === "group") return /^\/groups\/[^/]+\/?$/.test(url.pathname);
+  return (
+    /^\/[a-zA-Z0-9._-]+\/?$/.test(url.pathname) &&
+    !/^\/(?:l\.php|sharer|groups|login|dialog|share|flx)(?:\/|$)/i.test(url.pathname)
+  );
+}
 export type Content = TextPair | Contact | Question[];
 export const local = (pair: TextPair, en: boolean) => (en ? pair.en : pair.bn);
 export const whatsApp = (contact: Contact, message = "") =>
@@ -43,12 +71,20 @@ export function parseContent(key: Section, raw: string, draft = false): Content 
       const { phone, whatsapp, email } = value;
       if (![phone, whatsapp, email].every((s) => typeof s === "string")) return null;
       if (
-        ![phone, whatsapp].every((s) => /^\+[1-9]\d{7,14}$/.test(s)) ||
+        !/^\+[1-9]\d{7,14}$/.test(phone) ||
+        (whatsapp !== "" && !/^\+[1-9]\d{7,14}$/.test(whatsapp)) ||
         email.length > 254 ||
         !/^[-a-z0-9._+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)
       )
         return null;
-      return { phone, whatsapp, email };
+      const contact: Contact = { phone, whatsapp, email };
+      for (const [key] of socialFields) {
+        const url = value[key];
+        if (url === undefined || url === "") continue;
+        if (typeof url !== "string" || !validProfile(key, url)) return null;
+        contact[key] = url;
+      }
+      return contact;
     }
     if (key === "faq") {
       if (!Array.isArray(value) || value.length > 60) return null;

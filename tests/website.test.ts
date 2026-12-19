@@ -35,3 +35,26 @@ test("contact fields cannot inject arbitrary links or email headers", () => {
   assert.equal(link.pathname, "/8801712621585");
   assert.equal(link.searchParams.get("text"), message);
 });
+
+test("social links are optional and checked against the corresponding platform", () => {
+  const links = {
+    ...contact,
+    whatsapp: "",
+    facebook: "https://www.facebook.com/example",
+    group: "https://facebook.com/groups/example/",
+    instagram: "https://instagram.com/example/",
+    youtube: "https://www.youtube.com/@example",
+  };
+  assert.deepEqual(parseContent("contact", JSON.stringify(links)), links);
+  assert.deepEqual(parseContent("contact", JSON.stringify({ ...contact, instagram: "" })), contact);
+  for (const change of [
+    { group: "https://facebook.com/example" },
+    { facebook: "https://facebook.com.evil.invalid/page" },
+    { facebook: "https://facebook.com/l.php?u=https://bad.invalid" },
+    { youtube: "https://example.org@youtube.com/@example" },
+    { instagram: "http://instagram.com/example" },
+    { youtube: "javascript:alert(1)" },
+    { group: "https://youtube.com/@example" },
+  ])
+    assert.equal(parseContent("contact", JSON.stringify({ ...links, ...change })), null);
+});

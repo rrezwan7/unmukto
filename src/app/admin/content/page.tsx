@@ -27,7 +27,9 @@ export default async function Content() {
           >
             <span>
               <strong>Homepage</strong>
-              <span className="block text-sm mt-1">Banners, featured tours, announcements and sections</span>
+              <span className="block text-sm mt-1">
+                Banners, tours, announcements, testimonials and figures
+              </span>
             </span>
             <ChevronRight />
           </Link>
@@ -43,7 +45,10 @@ export default async function Content() {
                       href={"/admin/content/" + key}
                       className="flex items-center justify-between gap-3 p-4 hover:bg-emerald-50/60"
                     >
-                      <span className="font-medium">{titles[key][1]}</span>
+                      <span className="font-medium">
+                        {titles[key][1]}
+                        {key === "contact" && " & social links"}
+                      </span>
                       <span className="ml-auto text-xs text-right text-muted-foreground">
                         {row?.draft ? "Draft saved · " : ""}
                         {row?.publishedAt
