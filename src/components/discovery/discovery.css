@@ -825,3 +825,117 @@
     }
   }
 }
+.discovery {
+  .announcement {
+    background: #123e33;
+    color: white;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .announcement .wrap {
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    min-height: 46px;
+    padding: 9px 34px;
+  }
+  .announcement a {
+    color: #ffe2a4;
+    font-weight: 650;
+    margin-inline-start: 6px;
+  }
+  .announcement button {
+    position: absolute;
+    right: 0;
+    width: 36px;
+    height: 100%;
+    justify-content: center;
+  }
+  .hero .banner-image,
+  .hero .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .hero .banner-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--desktop);
+  }
+  .hero .shade {
+    background: rgb(0 18 11 / var(--shade));
+  }
+  .hero .hero-link {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-top: 18px;
+    align-self: flex-start;
+    background: #fff;
+    color: #123e33;
+  }
+  .hero.managed {
+    height: auto;
+    min-height: clamp(415px, 32vw, 535px);
+    display: flex;
+  }
+  .hero.managed .wrap {
+    height: auto;
+    padding-top: 48px;
+    padding-bottom: 110px;
+    overflow-wrap: anywhere;
+  }
+  .hero.managed h1,
+  .hero.managed p {
+    max-width: 860px;
+  }
+  .hero.managed h1 {
+    text-wrap: balance;
+  }
+  .hero .place {
+    max-width: 50%;
+    overflow-wrap: anywhere;
+  }
+  .trip-subtitle {
+    margin: -14px 0 24px;
+    color: var(--muted);
+  }
+  .info .row,
+  .titleline h2,
+  .faq .contact {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 841px) {
+    .banner-image.only-mobile {
+      display: none;
+    }
+  }
+  @media (max-width: 840px) {
+    .hero.managed {
+      min-height: 346px;
+    }
+    .hero.managed .wrap {
+      padding: 38px 0 30px;
+      align-self: flex-end;
+      margin-bottom: 0;
+    }
+    .hero .banner-image img {
+      object-position: var(--mobile);
+    }
+    .hero .wrap > .hero-link {
+      align-self: stretch;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .hero .hero-link + .btn {
+      margin-top: 10px;
+    }
+    .titleline {
+      gap: 10px;
+    }
+    .titleline .textlink {
+      flex-shrink: 0;
+    }
+  }
+}

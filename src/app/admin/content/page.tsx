@@ -21,6 +21,16 @@ export default async function Content() {
         <p className="my-6">The website content migration is required to edit these pages.</p>
       ) : (
         <>
+          <Link
+            href="/admin/content/homepage"
+            className="flex items-center justify-between p-5 rounded-xl bg-emerald-50 text-emerald-950 mt-6 hover:bg-emerald-100"
+          >
+            <span>
+              <strong>Homepage</strong>
+              <span className="block text-sm mt-1">Banners, featured tours, announcements and sections</span>
+            </span>
+            <ChevronRight />
+          </Link>
           {[sections.slice(0, 3), sections.slice(3)].map((keys, i) => (
             <section className="mt-7" key={i}>
               <h2 className="font-semibold mb-3">{i ? "Policies" : "Public pages"}</h2>

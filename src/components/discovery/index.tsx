@@ -1,13 +1,38 @@
+import {
+  activeBanner,
+  featured,
+  homeQuestions,
+  homeSettings,
+  inWindow,
+  targetUrl,
+  type Block,
+} from "@/lib/homepage";
+import { Notice } from "./notice";
 import { SiteFooter } from "@/components/website/footer";
 import { website } from "@/lib/website-server";
 import { local, whatsApp } from "@/lib/website";
 import Link from "next/link";
 import { Noto_Sans_Bengali } from "next/font/google";
-import { Globe, Ticket, Map, Wallet, TicketCheck, MessageCircle, ArrowRight, Plus, Mail } from "lucide-react";
+import {
+  Globe,
+  Ticket,
+  Map,
+  Wallet,
+  TicketCheck,
+  Bus,
+  Camera,
+  Compass,
+  Heart,
+  Users,
+  MessageCircle,
+  ArrowRight,
+  Plus,
+  Mail,
+} from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { englishBookings, switchLanguage } from "@/app/account/bookings/language";
 import { getPublicTours } from "@/lib/catalog";
-import { matchingTrips, upcoming, readFilters, type Search } from "@/lib/discovery";
+import { matchingTrips, readFilters, type Search } from "@/lib/discovery";
 import { MobilePanel } from "./mobile-panel";
 import { TripSearch } from "./search";
 import { TripCard } from "./trip-card";
@@ -67,44 +92,59 @@ export function SiteHeader({ en, active }: { en: boolean; active: string }) {
     </header>
   );
 }
-export async function Discovery({ home = false, params = {} }: { home?: boolean; params?: Search }) {
-  const [en, trips] = await Promise.all([englishBookings(), getPublicTours()]);
+export async function Discovery({
+  home = false,
+  params = {},
+  preview,
+}: {
+  home?: boolean;
+  params?: Search;
+  preview?: { block: Block; en: boolean; index: number };
+}) {
+  const [en, trips, site] = await Promise.all([preview?.en ?? englishBookings(), getPublicTours(), website()]);
   const t = (bn: string, english: string) => (en ? english : bn);
   const results = matchingTrips(trips, readFilters(params));
-  const visible = home ? upcoming(results) : results;
-  const { contact: info, faq: questions } = await website();
-  const whatsapp = whatsApp(info);
-  const contact = info.email;
-  const benefits = [
-    [
-      Map,
-      t("গোছানো ভ্রমণসূচি", "Planned itineraries"),
-      t("প্রতিদিন কোথায় যাবেন, আগেই দেখে নিন।", "See each day’s stops before booking."),
-    ],
-    [
-      Wallet,
-      t("সহজ বুকিং", "Flexible deposits"),
-      t("অগ্রিম দিয়ে বুক করুন, বাকি টাকা পরে দিন।", "Reserve with a deposit and pay the rest later."),
-    ],
-    [
-      TicketCheck,
-      t("ডিজিটাল ভাউচার", "Digital vouchers"),
-      t("বুকিং নিশ্চিত হলে ভাউচার ডাউনলোড করুন।", "Download a voucher once your trip is confirmed."),
-    ],
-  ] as const;
-  const faq = questions.slice(0, 3).map((q) => [local(q.question, en), local(q.answer, en)]);
+  const config = homeSettings(site.publishedRows, preview?.block);
+  const now = new Date().getTime();
+  const visible = home ? featured(results, config.featured) : results;
+  const banner =
+    preview?.block.area === "banner"
+      ? (config.banner.items[preview.index] ?? config.banner.items[0])
+      : activeBanner(config.banner.items, now);
+  const { notice, sections } = config;
+  const whatsapp = whatsApp(site.contact);
+  const contact = site.contact.email;
+  const icons = { Map, Wallet, TicketCheck, Bus, Camera, Compass, Heart, Users };
+  const faq = homeQuestions(site.faq, sections.faqIds).map((q) => [local(q.question, en), local(q.answer, en)]);
   return (
     <>
       <div id="top" lang={en ? "en" : "bn"} className={"discovery " + bengali.variable}>
+        {home && (preview?.block.area === "notice" ? notice.enabled : inWindow(notice, now)) && (
+          <Notice
+            en={en}
+            preview={!!preview}
+            message={local(notice.message, en)}
+            label={local(notice.label, en)}
+            href={targetUrl(results, notice.tourId)}
+            version={site.publishedRows.find((r) => r.section === "notice")?.publishedAt ?? "draft"}
+          />
+        )}
         <SiteHeader en={en} active={home ? "/" : "/tours"} />
         <main className={home ? "" : "wrap catalog"}>
           {!home && <h1>{t("সব ট্যুর", "All tours")}</h1>}
-          <TripSearch trips={trips} home={home} en={en} params={params} />
+          <TripSearch
+            banner={banner}
+            bannerLink={targetUrl(results, banner.tourId)}
+            trips={trips}
+            home={home}
+            en={en}
+            params={params}
+          />
           <section id="tours" className={"tour-section " + (home ? "wrap" : "")}>
             <div className="spread titleline">
               <h2>
                 {home
-                  ? t("আসন্ন ট্যুর", "Upcoming tours")
+                  ? local(sections.heading, en)
                   : t(
                       visible.length.toLocaleString("bn-BD") + "টি যাত্রা",
                       visible.length + (visible.length === 1 ? " departure" : " departures"),
@@ -115,6 +155,9 @@ export async function Discovery({ home = false, params = {} }: { home?: boolean;
                 <ArrowRight />
               </Link>
             </div>
+            {home && local(sections.subtitle, en) && (
+              <p className="trip-subtitle">{local(sections.subtitle, en)}</p>
+            )}
             {visible.length ? (
               <div className="grid">
                 {visible.map((trip) => (
@@ -136,15 +179,18 @@ export async function Discovery({ home = false, params = {} }: { home?: boolean;
             <>
               <section className="info" id="about">
                 <div className="wrap grid">
-                  {benefits.map(([Icon, title, body]) => (
-                    <div className="row" key={title}>
-                      <Icon />
-                      <div>
-                        <b>{title}</b>
-                        <p>{body}</p>
+                  {sections.benefits.map((benefit, i) => {
+                    const Icon = icons[benefit.icon];
+                    return (
+                      <div className="row" key={i}>
+                        <Icon />
+                        <div>
+                          <b>{local(benefit.title, en)}</b>
+                          <p>{local(benefit.body, en)}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
               <section className="faq wrap" id="help">

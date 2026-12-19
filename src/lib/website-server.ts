@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/prisma/db";
 import {
+  identifyQuestions,
   parseContent,
   sections,
   type Section,
@@ -34,8 +35,9 @@ export const website = cache(async () => {
   }
   return {
     pages,
+    publishedRows: rows,
     contact: (pages.contact?.value ?? contact) as Contact,
     about: (pages.about?.value ?? about) as TextPair,
-    faq: ((pages.faq?.value ?? questions) as Question[]).filter((q) => !q.hidden),
+    faq: identifyQuestions((pages.faq?.value ?? questions) as Question[]).filter((q) => !q.hidden),
   };
 });
