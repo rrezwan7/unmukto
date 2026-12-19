@@ -1,14 +1,23 @@
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { local } from "@/lib/website";
+import { delivery } from "@/lib/tour-photos";
+import { defaults, type Banner } from "@/lib/homepage";
 import { MapPin, CalendarDays, Search, Wallet } from "lucide-react";
 import type { Search as Params, Trip } from "@/lib/discovery";
 import { readFilters, tourName } from "@/lib/discovery";
 import { MobilePanel } from "./mobile-panel";
 
 export function TripSearch({
+  banner,
+  bannerLink,
   trips,
   en,
   params,
   home,
 }: {
+  banner: Banner;
+  bannerLink: string;
   trips: Trip[];
   en: boolean;
   params: Params;
@@ -79,25 +88,54 @@ export function TripSearch({
       </>
     );
   }
-  if (home)
+  if (home) {
+    const desktop = banner.desktop,
+      mobile = banner.mobile;
+    const button = local(banner.label, en);
+    const original = defaults.banner.items[0];
+    const custom =
+      button ||
+      desktop.url ||
+      mobile.url ||
+      local(banner.headline, en) !== local(original.headline, en) ||
+      local(banner.description, en) !== local(original.description, en);
     return (
       <>
-        <section className="hero">
+        <section
+          className={"hero" + (custom ? " managed" : "")}
+          style={
+            {
+              "--shade": banner.overlay / 100,
+              "--desktop": desktop.position,
+              "--mobile": mobile.position,
+            } as CSSProperties
+          }
+        >
+          {(desktop.url || mobile.url) && (
+            <picture className={desktop.url ? "banner-image" : "banner-image only-mobile"}>
+              {mobile.url && <source media="(max-width:840px)" srcSet={delivery(mobile.url, 960)} />}
+              {/* A picture element lets the browser request just the matching art direction. */}
+              <img src={delivery(desktop.url || mobile.url, 1920)} fetchPriority="high" alt="" />
+            </picture>
+          )}
+          <div className="shade" />
           <div className="wrap">
             <div className="kicker">
               {t("উন্মুক্তর সাথে বাংলাদেশ দেখুন", "Explore Bangladesh with Unmukto")}
             </div>
-            <h1>{t("এবার কোথায় যাবেন?", "Where to next?")}</h1>
-            <p>
-              {t(
-                "পাহাড়, সমুদ্র কিংবা চা বাগান। আপনার পছন্দের ট্যুর বেছে নিন।",
-                "Find your next trip to the hills, the sea or the tea gardens.",
-              )}
-            </p>
-            <span className="place row">
-              <MapPin />
-              {t("সাজেক ভ্যালি, রাঙামাটি", "Sajek Valley, Rangamati")}
-            </span>
+            <h1>{local(banner.headline, en)}</h1>
+            <p>{local(banner.description, en)}</p>
+            {button && (
+              <Link className="btn hero-link" href={bannerLink}>
+                {button} →
+              </Link>
+            )}
+            {local(banner.place, en) && (
+              <span className="place row">
+                <MapPin />
+                {local(banner.place, en)}
+              </span>
+            )}
             <MobilePanel title={title} en={en}>
               <form action="/tours">{fields("places-mobile")}</form>
             </MobilePanel>
@@ -108,6 +146,7 @@ export function TripSearch({
         </form>
       </>
     );
+  }
   return (
     <form action="/tours" key={JSON.stringify(f)}>
       <div className="search">{fields("places")}</div>

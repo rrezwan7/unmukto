@@ -19,7 +19,7 @@ export const categories = [
 ] as const;
 export const pathFor = (key: Section) => (sections.indexOf(key) < 3 ? "/" + key : "/policies/" + key);
 export type TextPair = { bn: string; en: string };
-export type Question = { category: number; question: TextPair; answer: TextPair; hidden: boolean };
+export type Question = { id?: string; category: number; question: TextPair; answer: TextPair; hidden: boolean };
 export type Contact = { phone: string; whatsapp: string; email: string };
 export type Content = TextPair | Contact | Question[];
 export const local = (pair: TextPair, en: boolean) => (en ? pair.en : pair.bn);
@@ -63,7 +63,15 @@ export function parseContent(key: Section, raw: string, draft = false): Content 
           !pair(answer, 1600, draft || hidden)
         )
           return null;
+        if (
+          item.id !== undefined &&
+          (typeof item.id !== "string" ||
+            !/^([a-f0-9-]{36}|original-[0-9]+)$/.test(item.id) ||
+            list.some((q) => q.id === item.id))
+        )
+          return null;
         list.push({
+          ...(item.id ? { id: item.id } : {}),
           category,
           hidden,
           question: { bn: question.bn, en: question.en },
@@ -76,4 +84,8 @@ export function parseContent(key: Section, raw: string, draft = false): Content 
   } catch {
     return null;
   }
+}
+
+export function identifyQuestions(items: Question[]) {
+  return items.map((q, i) => ({ ...q, id: q.id ?? "original-" + i }));
 }

@@ -38,10 +38,11 @@ function FaqEditor({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        The first three visible questions appear on the homepage. Order and visibility apply to both languages.
+        Homepage selections take priority, followed by the first visible questions. Order and visibility apply
+        to both languages.
       </p>
       {items.map((q, i) => (
-        <details key={i} className="rounded-xl bg-white border p-4">
+        <details key={q.id ?? i} className="rounded-xl bg-white border p-4">
           <summary className="cursor-pointer font-medium wrap-anywhere">
             {i + 1}. {q.hidden ? "(Hidden) " : ""}
             {q.question[lang] || "New question"}
@@ -122,7 +123,13 @@ function FaqEditor({
         onClick={() =>
           update([
             ...items,
-            { category: 0, question: { en: "", bn: "" }, answer: { en: "", bn: "" }, hidden: false },
+            {
+              id: crypto.randomUUID(),
+              category: 0,
+              question: { en: "", bn: "" },
+              answer: { en: "", bn: "" },
+              hidden: false,
+            },
           ])
         }
       >

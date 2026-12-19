@@ -20,6 +20,7 @@ const readWritePaths = [
   "/api/departures/1/hotel-stays", "/api/departures/1/hotel-stays/1/room-assignments",
 ];
 const routes = [
+  { path: "/api/admin/homepage", method: "PUT" },
   { path: "/api/tours/1/photos", method: "PUT" },
   { path: "/admin/reports/download?format=xlsx", method: "GET" },
   ...readWritePaths.flatMap((path) => [{ path, method: "GET" }, { path, method: "POST" }]),
@@ -118,6 +119,7 @@ test("admin pages redirect anonymous users and allow an authorized session", asy
     "/admin", "/admin/reports", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
     "/admin/tours", "/admin/departures", "/admin/departures/1",
     "/admin/tours/new", "/admin/departures/new",
+    "/admin/content/homepage", "/homepage-preview?area=banner&revision=1",
     "/admin/vehicles", "/admin/vehicles/1", "/admin/seat-layouts", "/admin/seat-layouts/1",
     "/admin/hotels", "/admin/hotels/1", "/admin/hotels/1/rooms/1", "/admin/booking-settings"
   ]) {

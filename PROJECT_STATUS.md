@@ -148,7 +148,7 @@ departure allocation/availability and passenger seat assignment before this sess
 ## Public pages and website content (Phase 3F)
 
 - About, Contact and FAQ use the public language preference and navigation.
-  The homepage shows the first three visible questions. The FAQ supports
+  By default the homepage shows the first three visible questions. The FAQ supports
   keyword search and five categories. WhatsApp, phone and email are shared
   across the public website and customer support links.
 - Open **Admin → Setup → Website content** at /admin/content. Each section
@@ -163,6 +163,32 @@ departure allocation/availability and passenger seat assignment before this sess
 - Migration 13 (20261219T2132_website_content) adds WebsiteContent only.
   The hosted migration passed full Prisma verification. Public pages
   use defaults without this table, and admin editing requires the migration.
+
+## Homepage content and banners (Phase 3G)
+
+- Go to **Admin → Setup → Website content → Homepage** at
+  `/admin/content/homepage`. Each tab has its own draft and publication.
+  **Save & preview** opens the saved revision in a private desktop or mobile
+  preview. Other sections use their published content. Publish updates both
+  languages together. Restore defaults stages a reset for that tab.
+- Keep one default banner and up to five promotions. Enabled promotions
+  require non-overlapping windows in Bangladesh time. The homepage checks
+  the schedule on each request, including the start and excluding the end.
+  Preview always shows the selected banner. Announcements support open-ended
+  windows and can be dismissed until the next publication.
+- Upload a desktop photo and optional phone photo using the existing Cloudinary
+  settings. Each has its own focal position. Extra shading applies to both.
+  Demo uploads stay local. Replaced images still in a draft or live banner
+  are retained. The built-in artwork remains available without any uploads.
+- Choose up to three featured tours and drag or use arrows to reorder.
+  Current departures supply fares and availability. Empty slots use automatic
+  results. Banner and announcement buttons fall back to all tours if their
+  target has no open departure.
+- Edit the upcoming tours heading, subtitle and three benefit cards. Pick
+  up to three published FAQs. Hidden or missing questions are replaced by
+  visible ones. Contact details remain shared with the Contact page.
+- Reuses migration 13 and the existing WebsiteContent revision checks.
+  No migration or hosted data edits are needed.
 
 ## Tour and itinerary editing
 
@@ -588,6 +614,14 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3G passed lint, TypeScript, the production webpack build
+  and 69 tests. Chrome checks at 320–1440 px on isolated PostgreSQL covered
+  desktop and mobile images, private preview, draft isolation, publication
+  across all four tabs, announcement dismissal, bilingual promotions,
+  future banner preview, fallback and restoring defaults. Unused local
+  test photos were removed. Live Cloudinary uploads were not exercised.
+  The local demo at localhost:3000 retains the original homepage.
 
 - 2026-12-20 Phase 3F passed lint, TypeScript, the webpack build and 64 tests.
   Migration 13 passed locally and on hosted PostgreSQL. Hosted counts remained
