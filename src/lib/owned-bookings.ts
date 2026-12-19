@@ -14,7 +14,7 @@ export function ownedBookings(customerAccountId: number, bookingId?: number) {
       .include("departure", (departure) => departure.select("tourId", "departureDate", "departureTime", "returnDate", "returnTime")
         .include("hotelStays", stays => stays.select("id", "checkInDate")
           .include("hotel", hotel => hotel.select("name")).orderBy(stay => stay.checkInDate.asc()))
-        .include("tour", (tour) => tour.select("title"))))
+        .include("tour", (tour) => tour.select("title", "coverImage", "slug"))))
     .orderBy((link) => link.bookingId.desc())
     .all();
 }

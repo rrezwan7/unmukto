@@ -163,3 +163,9 @@ test("customer and admin sessions are isolated", async () => {
   const noAdminAccess = await fetch(`${base}/api/tours`, { headers: { cookie: customerCookie } });
   assert.equal(noAdminAccess.status, 401);
 });
+
+test("private trip calendars require customer sign-in", async () => {
+  const response = await fetch(base + "/account/bookings/calendar?booking=1");
+  assert.equal(response.status, 401);
+  assert.match(response.headers.get("cache-control") ?? "", /private, no-store/);
+});

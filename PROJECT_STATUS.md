@@ -342,7 +342,20 @@ departure allocation/availability and passenger seat assignment before this sess
   isolated ৳1,200 booking. Both transfers were approved and the confirmed
   booking showed zero due. This rehearsal used simulated transfers.
 
-## Customer dashboard phase 2
+## Customer dashboard and My Trips (Phase 3E)
+
+- The bilingual dashboard highlights the next trip, pending payments and
+  the action for each reservation. Confirmed trips remain active until
+  their scheduled return. Countdown days use Bangladesh local dates.
+- Open `/account/bookings?trip=<reference>` for a customer-owned trip.
+  Travel instructions use departure pickup overrides and tour defaults.
+  Directions open Google Maps when a location exists. Checklist items
+  come from guide notes and ticks last for the current page. WhatsApp
+  opens a draft with the booking reference. No messages are sent automatically.
+- The private calendar download requires a confirmed booking owned by the
+  signed-in customer. Existing checkout, vouchers, cancellation and payment
+  checks are retained. No migration or hosted changes.
+
 
 - My Bookings groups trips into Upcoming, Pending and History. A confirmed
   future trip stays in Upcoming during balance review. Expired holds with
@@ -556,6 +569,14 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3E passed lint, the production webpack build including
+  TypeScript, and 60 tests. Browser checks against isolated PostgreSQL
+  used a simulated customer session and covered 320–1440 px layouts,
+  language switching, trip details, calendar access controls, pickup
+  overrides, missing pickup, checklist, payment and refund states,
+  cancellation confirmation without submitting, and balance checkout.
+  The persistent local demo has no pre-linked customer account.
 
 - 2026-12-20 Phase 3D passed lint, webpack production build with TypeScript,
   and 55 tests. Chrome on isolated PostgreSQL with a simulated admin
