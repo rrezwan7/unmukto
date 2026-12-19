@@ -1,5 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
+import { SaveHeart } from "@/components/discovery/library";
+import { ShareTrip } from "@/components/discovery/share-trip";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -11,7 +13,6 @@ import {
   MapPin,
   Images,
   MessageCircle,
-  Share2,
   X,
   CalendarDays,
 } from "lucide-react";
@@ -51,7 +52,7 @@ export function TourOverview({
   data: PublicTourDetail;
   title: string;
   dep?: PublicDeparture;
-  whatsapp:string;
+  whatsapp: string;
   guide: Guide | null;
   override?: Pickup;
   date: string;
@@ -61,7 +62,7 @@ export function TourOverview({
   const t = (bn: string, english: string) => (en ? english : bn);
   const num = (n: number) => n.toLocaleString(en ? "en-GB" : "bn-BD");
   const [index, setIndex] = useState(0);
-  const [share, setShare] = useState("");
+
   const gallery = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const pictures = readPhotos(tour.coverImage, guide?.gallery);
@@ -109,17 +110,6 @@ export function TourOverview({
       return [q.trim(), answer.join("|").trim()];
     }),
   ].filter(([, value]) => value);
-  function shareTrip() {
-    const url = new URL(location.pathname, location.origin);
-    if (dep) url.searchParams.set("departure", String(dep.id));
-    if (navigator.share) {
-      navigator.share({ title, text: title, url: url.href }).catch((err) => {
-        if (err.name !== "AbortError") setShare(url.href);
-      });
-      return;
-    }
-    setShare(url.href);
-  }
   const all = (
     <>
       <Images />
@@ -133,39 +123,11 @@ export function TourOverview({
           <ArrowLeft />
           {t("সব ট্যুর", "All tours")}
         </Link>
-        <button onClick={shareTrip}>
-          <Share2 />
-          {t("শেয়ার", "Share")}
-        </button>
-      </div>
-      {share && (
-        <div className="box between">
-          <input
-            className="min-w-0 flex-1"
-            aria-label={t("লিংক", "Link")}
-            readOnly
-            onFocus={(e) => e.target.select()}
-            value={share}
-          />
-          <button
-            onClick={async (e) => {
-              const btn = e.currentTarget;
-              try {
-                await navigator.clipboard.writeText(share);
-                btn.textContent = t("কপি হয়েছে", "Copied");
-              } catch {
-                btn.textContent = t("লিংকটি কপি করুন", "Select the link to copy");
-              }
-            }}
-          >
-            {t("কপি", "Copy")}
-          </button>
-          <a href={"https://wa.me/?text=" + encodeURIComponent(title + " " + share)}>WhatsApp</a>
-          <button aria-label="Close" onClick={() => setShare("")}>
-            <X />
-          </button>
+        <div className="row trip-actions">
+          <SaveHeart detail id={tour.id} en={en} title={title} />
+          <ShareTrip en={en} title={title} departure={dep?.id} date={date} />
         </div>
-      )}
+      </div>
       <section className={"gallery " + (photos.length === 1 ? "single" : photos.length === 2 ? "two" : "")}>
         <div className="hero">
           <PhotoView key={pictures[0]?.url} photo={photos[0]} />
@@ -311,7 +273,9 @@ export function TourOverview({
         <div className="help">
           <a
             href={
-              "https://wa.me/"+whatsapp.slice(1)+"?text=" +
+              "https://wa.me/" +
+              whatsapp.slice(1) +
+              "?text=" +
               encodeURIComponent(t("জানতে চাই – ", "Question about ") + title + " " + date)
             }
           >

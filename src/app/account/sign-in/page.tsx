@@ -1,4 +1,4 @@
-import {SiteFooter} from "@/components/website/footer";
+import { SiteFooter } from "@/components/website/footer";
 import { englishBookings, switchLanguage } from "../bookings/language";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -30,11 +30,23 @@ export default async function CustomerSignInPage({
             {en ? "বাংলা" : "English"}
           </button>
         </form>
-        <h1 className="text-3xl font-bold">{en ? "Sign in to book" : "বুকিংয়ের জন্য সাইন ইন"}</h1>
+        <h1 className="text-3xl font-bold">
+          {next === "/account/saved"
+            ? en
+              ? "Sync saved tours"
+              : "পছন্দের ট্যুর সিঙ্ক করুন"
+            : en
+              ? "Sign in to book"
+              : "বুকিংয়ের জন্য সাইন ইন"}
+        </h1>
         <p className="mt-3 text-[#526558]">
-          {en
-            ? "Use your Google account to reserve seats and track your booking."
-            : "Google অ্যাকাউন্ট দিয়ে সাইন ইন করে আসন সংরক্ষণ করুন ও বুকিংয়ের অবস্থা দেখুন।"}
+          {next === "/account/saved"
+            ? en
+              ? "Sign in with Google to add tours saved on this device to your Unmukto account."
+              : "এই ডিভাইসের পছন্দের ট্যুরগুলো আপনার উন্মুক্ত অ্যাকাউন্টে যোগ হবে।"
+            : en
+              ? "Use your Google account to reserve seats and track your booking."
+              : "Google অ্যাকাউন্ট দিয়ে সাইন ইন করে আসন সংরক্ষণ করুন ও বুকিংয়ের অবস্থা দেখুন।"}
         </p>
         {query.error && (
           <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-red-800">
@@ -63,7 +75,7 @@ export default async function CustomerSignInPage({
           {en ? "Back to tours" : "ট্যুর তালিকায় ফিরুন"}
         </Link>
       </main>
-      <SiteFooter en={en}/>
+      <SiteFooter en={en} />
     </div>
   );
 }

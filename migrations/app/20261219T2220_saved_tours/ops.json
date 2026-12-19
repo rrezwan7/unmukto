@@ -1,0 +1,245 @@
+[
+  {
+    "id": "table.SavedTour",
+    "label": "Create table \"SavedTour\"",
+    "summary": "Creates table \"SavedTour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SavedTour\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SavedTour\"",
+        "sql": "CREATE TABLE \"public\".\"SavedTour\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"customerAccountId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"tourId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SavedTour\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SavedTour.SavedTour_customerAccountId_tourId_key",
+    "label": "Add unique constraint on \"SavedTour\" (customerAccountId, tourId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SavedTour_customerAccountId_tourId_key",
+        "table": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SavedTour_customerAccountId_tourId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_customerAccountId_tourId_key",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SavedTour_customerAccountId_tourId_key\"",
+        "sql": "ALTER TABLE \"public\".\"SavedTour\" ADD CONSTRAINT \"SavedTour_customerAccountId_tourId_key\" UNIQUE (\"customerAccountId\", \"tourId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SavedTour_customerAccountId_tourId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_customerAccountId_tourId_key",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SavedTour.SavedTour_customerAccountId_idx_24c06369",
+    "label": "Create index \"SavedTour_customerAccountId_idx_24c06369\" on \"SavedTour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SavedTour_customerAccountId_idx_24c06369",
+        "table": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SavedTour_customerAccountId_idx_24c06369\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour_customerAccountId_idx_24c06369\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SavedTour_customerAccountId_idx_24c06369\"",
+        "sql": "CREATE INDEX \"SavedTour_customerAccountId_idx_24c06369\" ON \"public\".\"SavedTour\" (\"customerAccountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SavedTour_customerAccountId_idx_24c06369\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour_customerAccountId_idx_24c06369\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SavedTour.SavedTour_tourId_idx_5405fc10",
+    "label": "Create index \"SavedTour_tourId_idx_5405fc10\" on \"SavedTour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SavedTour_tourId_idx_5405fc10",
+        "table": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SavedTour_tourId_idx_5405fc10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour_tourId_idx_5405fc10\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SavedTour_tourId_idx_5405fc10\"",
+        "sql": "CREATE INDEX \"SavedTour_tourId_idx_5405fc10\" ON \"public\".\"SavedTour\" (\"tourId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SavedTour_tourId_idx_5405fc10\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SavedTour_tourId_idx_5405fc10\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SavedTour.SavedTour_customerAccountId_fkey",
+    "label": "Add foreign key \"SavedTour_customerAccountId_fkey\" on \"SavedTour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SavedTour_customerAccountId_fkey",
+        "table": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SavedTour_customerAccountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_customerAccountId_fkey",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SavedTour_customerAccountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SavedTour\"\nADD CONSTRAINT \"SavedTour_customerAccountId_fkey\"\nFOREIGN KEY (\"customerAccountId\")\nREFERENCES \"public\".\"CustomerAccount\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SavedTour_customerAccountId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_customerAccountId_fkey",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SavedTour.SavedTour_tourId_fkey",
+    "label": "Add foreign key \"SavedTour_tourId_fkey\" on \"SavedTour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SavedTour_tourId_fkey",
+        "table": "SavedTour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SavedTour_tourId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_tourId_fkey",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SavedTour_tourId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SavedTour\"\nADD CONSTRAINT \"SavedTour_tourId_fkey\"\nFOREIGN KEY (\"tourId\")\nREFERENCES \"public\".\"Tour\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SavedTour_tourId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SavedTour_tourId_fkey",
+          "public",
+          "\"public\".\"SavedTour\""
+        ]
+      }
+    ]
+  }
+]

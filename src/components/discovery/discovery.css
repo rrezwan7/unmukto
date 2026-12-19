@@ -939,3 +939,119 @@
     }
   }
 }
+
+.discovery {
+  button.save-heart {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    border-radius: 50%;
+    height: 40px;
+    width: 40px;
+    justify-content: center;
+    background: white;
+    color: var(--pine);
+    box-shadow: 0 2px 9px #14382826;
+  }
+  button.save-heart:hover {
+    background: #fdf4eb;
+  }
+  button.save-heart[aria-pressed="true"] {
+    color: #bd493b;
+  }
+  .saved-page {
+    padding: 44px 0 80px;
+  }
+  .saved-page h1 {
+    font-size: clamp(30px, 4vw, 44px);
+    letter-spacing: -1px;
+  }
+  .saved-page > p {
+    margin: 10px 0 28px;
+    color: var(--muted);
+  }
+  .saved-page > p a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--green);
+  }
+  .saved-book {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px;
+  }
+  .saved-empty,
+  .unavailable {
+    position: relative;
+    text-align: center;
+    padding: 70px 20px;
+    border-radius: 20px;
+    background: #edf4ed;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+  }
+  .saved-empty > svg {
+    width: 42px;
+    height: 42px;
+    color: #b97438;
+  }
+  .saved-empty p,
+  .unavailable p {
+    color: var(--muted);
+  }
+  &.recent-tours {
+    min-height: 0;
+    padding: 12px 0 52px;
+    h2 {
+      font-size: clamp(21px, 3vw, 28px);
+    }
+    .spread {
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .spread > button {
+      font-size: 14px;
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+    .recent-list {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: min(85%, 310px);
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 4px 0 14px;
+    }
+    @media (min-width: 1160px) {
+      .recent-list {
+        grid-auto-columns: calc((100% - 48px) / 4);
+      }
+    }
+    article {
+      scroll-snap-align: start;
+    }
+    .body {
+      padding: 15px;
+    }
+    .meta,
+    .price {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta {
+      font-size: 13px;
+    }
+    .price a {
+      padding: 9px;
+    }
+    .price b {
+      font-size: 20px;
+    }
+  }
+}

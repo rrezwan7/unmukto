@@ -1,3 +1,4 @@
+import { SavedLink, TourLibrary } from "@/components/discovery/library";
 import {SiteFooter} from "@/components/website/footer";
 import { transportEnd } from "@/lib/departure-schedule";
 import { daysUntil, tripAction } from "@/lib/my-trips";
@@ -174,6 +175,11 @@ export default async function CustomerBookingsPage({
             {dashboard && <p className="mt-1 break-all text-sm text-[#526558]">{customer.user?.email}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm">
+            {dashboard && (
+              <TourLibrary owner={customer.customerAccountId} en={en}>
+                <SavedLink en={en} full />
+              </TourLibrary>
+            )}
             <form action={switchLanguage}>
               <button
                 type="submit"

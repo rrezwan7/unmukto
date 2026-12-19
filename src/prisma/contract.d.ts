@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'73d89c94ae881e3a73a7123d0968593c3202e9d2fbc6e0aa58ff5eda09406f91'>;
+  StorageHashBase<'99eebb14d79746b05a7b9af953756fc83d9e9f3490db60a721da58458cb40f54'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -505,6 +505,12 @@ export type FieldOutputTypes = {
       readonly roomId: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly SavedTour: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Seat: {
       readonly columnNumber: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -848,6 +854,12 @@ export type FieldInputTypes = {
       readonly passengerId: CodecTypes['pg/int4@1']['input'];
       readonly roomId: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly SavedTour: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
     };
     readonly Seat: {
       readonly columnNumber: CodecTypes['pg/int4@1']['input'] | null;
@@ -1193,6 +1205,12 @@ export type StorageColumnTypes = {
       readonly roomId: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly SavedTour: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Seat: {
       readonly columnNumber: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1537,6 +1555,12 @@ export type StorageColumnInputTypes = {
       readonly roomId: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly SavedTour: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
+    };
     readonly Seat: {
       readonly columnNumber: CodecTypes['pg/int4@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1762,7 +1786,8 @@ export namespace Models {
     name: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     bookings: public_CustomerBooking[];
-    readonly [RelationKeys]?: 'bookings';
+    savedTours: public_SavedTour[];
+    readonly [RelationKeys]?: 'bookings' | 'savedTours';
   };
   export type public_CustomerBooking = {
     bookingId: CodecTypes['pg/int4@1']['output'];
@@ -1992,6 +2017,15 @@ export namespace Models {
     room: public_Room;
     readonly [RelationKeys]?: 'hotelStay' | 'passenger' | 'room';
   };
+  export type public_SavedTour = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    customerAccountId: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    tourId: CodecTypes['pg/int4@1']['output'];
+    customerAccount: public_CustomerAccount;
+    tour: public_Tour;
+    readonly [RelationKeys]?: 'customerAccount' | 'tour';
+  };
   export type public_Seat = {
     columnNumber: CodecTypes['pg/int4@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -2042,7 +2076,8 @@ export namespace Models {
     guide: public_TourGuide | null;
     itineraries: public_Itinerary[];
     paymentPolicy: public_TourPaymentPolicy | null;
-    readonly [RelationKeys]?: 'departures' | 'guide' | 'itineraries' | 'paymentPolicy';
+    savedBy: public_SavedTour[];
+    readonly [RelationKeys]?: 'departures' | 'guide' | 'itineraries' | 'paymentPolicy' | 'savedBy';
   };
   export type public_TourGuide = {
     accommodation: CodecTypes['pg/text@1']['output'] | null;
@@ -2136,6 +2171,7 @@ export declare const models: {
     Room: Models.public_Room;
     RoomAllotment: Models.public_RoomAllotment;
     RoomAssignment: Models.public_RoomAssignment;
+    SavedTour: Models.public_SavedTour;
     Seat: Models.public_Seat;
     SeatAssignment: Models.public_SeatAssignment;
     SeatLayout: Models.public_SeatLayout;
@@ -4231,6 +4267,77 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly SavedTour: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly customerAccountId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly tourId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['customerAccountId', 'tourId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'SavedTour_customerAccountId_idx_24c06369';
+                  readonly prefix: 'SavedTour_customerAccountId_idx';
+                  readonly columns: readonly ['customerAccountId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SavedTour_tourId_idx_5405fc10';
+                  readonly prefix: 'SavedTour_tourId_idx';
+                  readonly columns: readonly ['tourId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SavedTour';
+                    readonly columns: readonly ['customerAccountId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomerAccount';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SavedTour';
+                    readonly columns: readonly ['tourId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tour';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Seat: {
               columns: {
                 readonly columnNumber: {
@@ -4969,6 +5076,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RoomAssignment';
     };
+    readonly SavedTour: { readonly namespace: 'public' & NamespaceId; readonly model: 'SavedTour' };
     readonly Seat: { readonly namespace: 'public' & NamespaceId; readonly model: 'Seat' };
     readonly SeatAssignment: {
       readonly namespace: 'public' & NamespaceId;
@@ -5766,6 +5874,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'CustomerBooking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['customerAccountId'];
+                };
+              };
+              readonly savedTours: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SavedTour';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -7206,6 +7325,62 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SavedTour: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly customerAccountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tourId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly customerAccount: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomerAccount';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['customerAccountId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tour: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tour' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SavedTour';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly customerAccountId: { readonly column: 'customerAccountId' };
+                readonly id: { readonly column: 'id' };
+                readonly tourId: { readonly column: 'tourId' };
+              };
+            };
+          };
           readonly Seat: {
             readonly fields: {
               readonly columnNumber: {
@@ -7530,6 +7705,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
+              readonly savedBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SavedTour';
+                };
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['tourId'];

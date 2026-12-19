@@ -190,6 +190,28 @@ departure allocation/availability and passenger seat assignment before this sess
 - Reuses migration 13 and the existing WebsiteContent revision checks.
   No migration or hosted data edits are needed.
 
+## Saved tours, recent visits and sharing (Phase 3H)
+
+- The heart on a catalog card, homepage card or tour details page saves the
+  tour across departure dates. Open **Saved tours** from the header or
+  My bookings at `/account/saved`. Guest saves live in this browser.
+  After Google sign-in, a verified customer session merges guest choices
+  into the account. The server validates ownership on each change.
+- Saved cards use the earliest open public departure, including current seats,
+  fare and deposit. If no open date exists they show availability without
+  a booking button. Hidden or archived tours expose no private details.
+  **Book now** opens the existing date and price controls. Checkout rechecks
+  capacity and pricing. Tour comparison was excluded at the owner's request.
+- Tour details show up to four other recently visited public tours. The
+  browser stores the IDs locally, and Clear history removes them. Sharing
+  supports WhatsApp, copy link and native sharing on compatible devices.
+  The link includes only the selected departure. Social previews use the
+  tour cover with the existing destination artwork as a fallback.
+- Migration 14 (`20261219T2220_saved_tours`) adds SavedTour and unique
+  account/tour pairs. Applied only to local PostgreSQL. Keep the hosted
+  reference at migration 13 until the owner approves the hosted migration.
+  Apply it before deploying this feature to production.
+
 ## Tour and itinerary editing
 
 - Open **Admin → Tours → Edit tour** for the title, description, cover image,
@@ -614,6 +636,15 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3H passed lint, TypeScript, production webpack build and
+  all 74 tests. PostgreSQL verified migration 14 locally. Chrome at 320–1440 px
+  checked both languages, guest persistence, history clearing, mobile booking,
+  merging into a signed-in account and isolation between two test accounts.
+  Local production checks included copy link, WhatsApp URL, simulated native
+  sharing, custom cover metadata and three fallback images. Used test sessions
+  without a live Google login or sending any messages. Phase 3G remains live
+  on production, verified on the Vercel domain at merge `8cbfcf4`.
 
 - 2026-12-20 Phase 3G passed lint, TypeScript, the production webpack build
   and 69 tests. Chrome checks at 320–1440 px on isolated PostgreSQL covered

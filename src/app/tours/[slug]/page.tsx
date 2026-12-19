@@ -8,7 +8,13 @@ import { Globe, Ticket } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { MobilePanel } from "@/components/discovery/mobile-panel";
 import { getCustomerSession, isCustomerAuthConfigured } from "@/customer-auth";
-import { getPublicTourBySlug } from "@/lib/catalog";
+import { TourLibrary, SavedLink } from "@/components/discovery/library";
+import { RecentlyViewed } from "@/components/discovery/collections";
+import { tourChoices } from "@/lib/saved-tours";
+import { tourCoverSource } from "@/lib/tour-cover";
+import { delivery } from "@/lib/tour-photos";
+import "@/components/discovery/discovery.css";
+import { getPublicTours, getPublicTourBySlug } from "@/lib/catalog";
 import { publicGuide } from "@/lib/trip-content-server";
 import { parseParty } from "@/lib/customer-return";
 import { englishBookings, switchLanguage } from "@/app/account/bookings/language";
@@ -29,12 +35,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const cover = tourCoverSource(data.tour.coverImage);
+  const destination = slug.replace(/^demo-/, "");
+  const scene = destination === "coxs-bazar" ? "coast" : destination === "sreemangal" ? "tea" : "hills";
+  const image = new URL(
+    cover ? delivery(cover, 1200) : "/images/share/" + scene,
+    process.env.AUTH_URL || "https://unmukto.vercel.app",
+  ).href;
   return {
+    twitter: { card: "summary_large_image", images: [image] },
     title: `${data.tour.title} | Unmukto`,
     description: data.tour.description || `${data.tour.title} — উন্মুক্তর সাথে ভ্রমণের নতুন গল্প।`,
     openGraph: {
       title: `${data.tour.title} — Unmukto`,
       description: data.tour.description || "চেনা গণ্ডির বাইরে, নতুন পথের খোঁজে।",
+      images: [{ url: image, alt: data.tour.title }],
       locale: "bn_BD",
       type: "website",
     },
@@ -43,12 +58,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TourPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const [data, session, en, query, site] = await Promise.all([
+  const [data, session, en, query, site, trips] = await Promise.all([
     getPublicTourBySlug(slug),
     getCustomerSession(),
     englishBookings(),
     searchParams,
     website(),
+    getPublicTours(),
   ]);
   if (!data) notFound();
   const customer = session ? { name: session.user?.name, email: session.user?.email } : undefined;
@@ -76,7 +92,7 @@ export default async function TourPage({ params, searchParams }: Props) {
   const selected = Number(query.reserve ?? query.departure);
   const initialParty = parseParty(query.party);
   return (
-    <>
+    <TourLibrary owner={session?.customerAccountId} en={en}>
       <div id="top" lang={en ? "en" : "bn"} className={"trip-page " + bengali.variable}>
         <header>
           <div className="wrap between">
@@ -92,6 +108,7 @@ export default async function TourPage({ params, searchParams }: Props) {
                   {t("English", "বাংলা")}
                 </button>
               </form>
+              <SavedLink en={en} />
               <div className="desktop">{bookings}</div>
               <MobilePanel title={t("মেনু", "Menu")} menu en={en}>
                 <div className="stack popup">
@@ -117,8 +134,9 @@ export default async function TourPage({ params, searchParams }: Props) {
         />
       </div>
       <div className="pb-28 min-[901px]:pb-0">
+        <RecentlyViewed key={slug} en={en} current={data.tour.id} trips={[...tourChoices(trips).values()]} />
         <SiteFooter en={en} />
       </div>
-    </>
+    </TourLibrary>
   );
 }
