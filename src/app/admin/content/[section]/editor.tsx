@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { WebsiteBody } from "@/components/website/body";
 import {
   categories,
+  socialFields,
   parseContent,
   pathFor,
   titles,
@@ -173,7 +174,8 @@ export function Editor({
   async function save(publish: boolean) {
     if (
       busy ||
-      (publish && !confirm("Publish this page in both languages? Visitors will see these changes immediately."))
+      (publish &&
+        !confirm("Publish this page in both languages? Visitors will see these changes immediately."))
     )
       return;
     setBusy(true);
@@ -256,13 +258,32 @@ export function Editor({
             </p>
             {(["phone", "whatsapp", "email"] as const).map((field, i) => (
               <label className="grid gap-1" key={field}>
-                {["Phone", "WhatsApp", "Email"][i]}
+                {["Phone", "WhatsApp (optional)", "Email"][i]}
                 <Input
                   value={value[field]}
                   onChange={(e) => change({ ...value, [field]: e.target.value.trim() })}
                 />
               </label>
             ))}
+            <div className="pt-4 border-t space-y-3">
+              <h2 className="text-lg font-semibold">Social links</h2>
+              <p className="text-sm text-muted-foreground">
+                Add full HTTPS links to your public profiles. Blank links stay hidden on Contact and in the
+                footer. The WhatsApp number above also controls chat links across the site.
+              </p>
+              {socialFields.map(([key, name, , example]) => (
+                <label className="grid gap-1" key={key}>
+                  {name}
+                  <Input
+                    type="url"
+                    maxLength={500}
+                    placeholder={"https://" + example}
+                    value={value[key] ?? ""}
+                    onChange={(e) => change({ ...value, [key]: e.target.value.trim() })}
+                  />
+                </label>
+              ))}
+            </div>
           </div>
         ) : (
           <label className="grid gap-2 text-sm">

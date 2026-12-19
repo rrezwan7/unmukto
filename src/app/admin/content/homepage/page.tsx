@@ -7,10 +7,11 @@ import { areas, defaults, readBlock } from "@/lib/homepage";
 import { HomeEditor } from "./editor";
 export default async function Page() {
   await requireAdminPage();
-  const [site, trips, rows] = await Promise.all([
+  const [site, trips, rows, tourNames] = await Promise.all([
     website(),
     getPublicTours(),
     db.orm.public.WebsiteContent.all(),
+    db.orm.public.Tour.select("title").all(),
   ]);
   const initial = areas.map((area) => {
     const row = rows.find((r) => r.section === area);
@@ -29,6 +30,7 @@ export default async function Page() {
     <HomeEditor
       initial={initial}
       tours={tours}
+      tourNames={[...new Set(tourNames.map((t) => t.title))].sort()}
       faq={site.faq.map((q) => ({ id: q.id, question: q.question }))}
       upload={storageMode() !== "links"}
       now={new Date().getTime()}

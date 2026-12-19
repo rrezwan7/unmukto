@@ -1,0 +1,169 @@
+.discovery {
+  .wrap.figures {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 22px;
+    flex-wrap: wrap;
+    background: #123e33;
+    color: white;
+    margin-top: 48px;
+    border-radius: 20px;
+    padding: 28px 16px;
+  }
+  .figures div {
+    display: flex;
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+  .figures dt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #e1f0e9;
+    font-size: 14px;
+  }
+  .figures dt svg {
+    color: #ffcf87;
+    width: 18px;
+  }
+  .figures dd {
+    font-weight: 700;
+    font-size: clamp(25px, 3vw, 34px);
+    overflow-wrap: anywhere;
+  }
+  .wrap.testimonials {
+    padding-top: 52px;
+  }
+  .testimonials .spread {
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .story-controls {
+    display: flex;
+    gap: 8px;
+  }
+  .story-controls button {
+    width: 42px;
+    height: 42px;
+    justify-content: center;
+    background: white;
+    border: 1px solid #d4e1d8;
+    border-radius: 50%;
+  }
+  .story-controls button:hover {
+    background: #e5f1e9;
+  }
+  .story-controls button:nth-child(2) svg {
+    width: 16px;
+  }
+  .story-track {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .story-track figure {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 calc((100% - 40px) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px;
+    overflow-wrap: anywhere;
+  }
+  .story-track figure > svg {
+    color: #bf7a32;
+    fill: currentColor;
+    width: 25px;
+    height: 25px;
+  }
+  .story-track blockquote {
+    margin: 16px 0 24px;
+    line-height: 1.75;
+    white-space: pre-line;
+  }
+  .story-track figcaption {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .story-track figcaption span,
+  .story-track img {
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    object-fit: cover;
+  }
+  .story-track figcaption span {
+    display: grid;
+    place-items: center;
+    background: #e4f2e9;
+    color: var(--green);
+    font-size: 21px;
+    font-weight: 650;
+  }
+  .story-track small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .story-track {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (max-width: 960px) {
+    .story-track figure {
+      flex-basis: calc((100% - 20px) / 2);
+    }
+  }
+  @media (max-width: 680px) {
+    .wrap.figures {
+      margin-top: 32px;
+      gap: 24px 8px;
+      padding: 24px 8px;
+    }
+    .figures div {
+      flex: 1 0 45%;
+      min-width: 0;
+    }
+    .figures dt {
+      font-size: 13px;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .figures dt svg {
+      display: none;
+    }
+    .wrap.testimonials {
+      padding-top: 36px;
+    }
+    .testimonials .spread {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .testimonials h2 {
+      font-size: 22px;
+    }
+    .story-controls {
+      gap: 4px;
+    }
+    .story-controls button {
+      width: 36px;
+      height: 36px;
+    }
+    .story-track figure {
+      flex-basis: 100%;
+      padding: 22px;
+    }
+  }
+}

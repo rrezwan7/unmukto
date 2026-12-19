@@ -18,7 +18,7 @@ export async function saveContent(section: Section, raw: string, revision: numbe
     return {
       error:
         section === "contact"
-          ? "Use international numbers starting with + and a valid email address."
+          ? "Check your email, international numbers (+ country code) and HTTPS profile links for each platform."
           : "Check both languages and the length of each field. Complete both translations before publishing.",
     };
   const value = JSON.stringify(valid);

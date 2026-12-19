@@ -214,6 +214,29 @@ departure allocation/availability and passenger seat assignment before this sess
   Counts remained at 10 tours, 19 departures, 22 bookings, 15 payments
   and one customer account.
 
+## Homepage testimonials, tour figures and social links (Phase 3I)
+
+- **Admin → Setup → Website content → Homepage** has two new tabs.
+  Testimonials and Tour figures each have independent visibility, drafts,
+  bilingual previews and publication. Both are hidden by default.
+- Staff may add up to 12 testimonials, reorder, hide or remove them, and
+  optionally upload a photo, select a tour and set the travel month.
+  The tour name is saved as it appeared when selected. Obtain permission
+  to use genuine feedback and photos. No customer submission or rating system.
+- The slider between the benefits and FAQ shows three cards on desktop,
+  two on tablets and one on phones. It supports swiping, manual controls,
+  pausing and reduced motion. Hidden entries stay off the public page.
+- Enter verified totals for completed tours, destinations, travellers and
+  years of experience. Empty fields are omitted. A trailing + is optional.
+- **Website content → Contact & social links** controls the Facebook page,
+  Facebook group, Instagram, YouTube and WhatsApp. Empty links are hidden.
+  The Contact page and footer use the same settings. Clearing WhatsApp
+  also removes chat links and leaves email support available.
+- Reuses WebsiteContent and existing photo storage. No migration. The local
+  demo includes unpublished example drafts for the two new tabs only.
+  The examples and figures are illustrative and must be replaced before
+  any real publication.
+
 ## Tour and itinerary editing
 
 - Open **Admin → Tours → Edit tour** for the title, description, cover image,
@@ -638,6 +661,15 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3I passed lint, TypeScript, the production webpack build
+  and all 77 tests. Chrome at 320–1440 px exercised local photo upload and
+  cleanup, reordering, hidden entries, draft isolation, preview switching,
+  publication, localized figures, automatic and manual sliding, reduced
+  motion, social links on Contact and the footer, and restoring defaults.
+  Used isolated PostgreSQL and local photo storage. No hosted writes or
+  live Cloudinary uploads. The local demo has two unpublished example drafts.
+  Production remains on Phase 3H, verified at merge `e4c7154`.
 
 - 2026-12-20 Phase 3H passed lint, TypeScript, production webpack build and
   all 74 tests. PostgreSQL verified migration 14 locally. Chrome at 320–1440 px

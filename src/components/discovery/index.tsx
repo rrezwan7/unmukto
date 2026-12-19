@@ -1,3 +1,4 @@
+import { Travellers } from "./travellers";
 import {
   activeBanner,
   featured,
@@ -208,14 +209,17 @@ export async function Discovery({
                   })}
                 </div>
               </section>
+              <Travellers figures={config.figures} testimonials={config.testimonials} en={en} />
               <section className="faq wrap" id="help">
                 <div>
                   <h2>{t("সাধারণ প্রশ্ন", "Common questions")}</h2>
                   <div className="contact">
-                    <a className="textlink" href={whatsapp}>
-                      <MessageCircle />
-                      {t("হোয়াটসঅ্যাপে কথা বলুন", "Chat on WhatsApp")}
-                    </a>
+                    {site.contact.whatsapp && (
+                      <a className="textlink" href={whatsapp}>
+                        <MessageCircle />
+                        {t("হোয়াটসঅ্যাপে কথা বলুন", "Chat on WhatsApp")}
+                      </a>
+                    )}
 
                     <a className="textlink" href={"mailto:" + contact}>
                       <Mail />

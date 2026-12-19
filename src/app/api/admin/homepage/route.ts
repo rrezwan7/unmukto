@@ -2,13 +2,11 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/prisma/db";
 import { saveWebsite } from "@/lib/content-write";
 import { checkAdminApi } from "@/lib/admin-auth";
-import { areas, problem, readBlock, type Block } from "@/lib/homepage";
+import { areas, problem, readBlock, pictures } from "@/lib/homepage";
 import { removePhoto, storageMode, storePhoto, validatePhoto } from "@/lib/photo-storage";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 const conflict = () => fail("This section has changed. Reload before saving again.", 409);
-const pictures = (block: Block | null) =>
-  block?.area === "banner" ? block.items.flatMap((b) => [b.desktop, b.mobile]) : [];
 // Tour IDs are positive. Reserve 0 for managed homepage images.
 async function cleanup(urls: string[]) {
   if (!urls.length) return;
@@ -17,7 +15,7 @@ async function cleanup(urls: string[]) {
       db.raw.sql`
  SELECT "coverImage" AS value FROM "Tour" WHERE "coverImage" IS NOT NULL
  UNION ALL SELECT gallery FROM "TourGuide" WHERE gallery IS NOT NULL
- UNION ALL SELECT coalesce(draft,'') || coalesce(published,'') FROM "WebsiteContent" WHERE section='banner'
+ UNION ALL SELECT coalesce(draft,'') || coalesce(published,'') FROM "WebsiteContent" WHERE section IN ('banner','testimonials')
  `
         .returnsRow({ value: "pg/text@1" })
         .build(),
@@ -29,9 +27,9 @@ async function cleanup(urls: string[]) {
           await removePhoto(0, { url, asset, alt: "" });
       }),
     );
-    if (results.some((r) => r.status === "rejected")) console.warn("Banner cleanup incomplete");
+    if (results.some((r) => r.status === "rejected")) console.warn("Homepage photo cleanup incomplete");
   } catch {
-    console.warn("Unable to check unused banner images");
+    console.warn("Unable to check unused homepage images");
   }
 }
 
@@ -54,7 +52,7 @@ export async function PUT(request: Request) {
   )
     return fail("Invalid section.");
   const block = readBlock(area, value);
-  if (!block) return fail("Check the field lengths, image settings and dates.");
+  if (!block) return fail("Check the field lengths, photo settings and dates.");
   const error = problem(block);
   if (publish && error) return fail(error);
   const row = await db.orm.public.WebsiteContent.where({ section: area }).first();
@@ -71,9 +69,9 @@ export async function PUT(request: Request) {
   const pending = new Map<string, Buffer>();
   for (const { url } of pictures(block)) {
     if (!url || previous.has(url) || pending.has(url)) continue;
-    if (!/^upload-[a-f0-9-]{36}$/.test(url)) return fail("Choose your banner images again.");
+    if (!/^upload-[a-f0-9-]{36}$/.test(url)) return fail("Choose your photos again.");
     const file = form.get(url);
-    if (!(file instanceof File)) return fail("Missing banner photo.");
+    if (!(file instanceof File)) return fail("Missing photo.");
     if (storageMode() === "links") return fail("Cloudinary is not configured.", 503);
     try {
       pending.set(url, await validatePhoto(file));
