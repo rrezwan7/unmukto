@@ -39,6 +39,7 @@ type Props = {
   selected: number;
   initialParty: Party | null;
   resume: boolean;
+  whatsapp:string;
   guide: Guide | null;
   pickups: (Pickup & { departureId: number })[];
   en: boolean;
@@ -51,6 +52,7 @@ export function BookingQuoteForm({
   selected,
   initialParty,
   resume,
+  whatsapp,
   guide,
   pickups,
   en,
@@ -468,6 +470,7 @@ export function BookingQuoteForm({
         data={data}
         title={title}
         dep={dep}
+        whatsapp={whatsapp}
         guide={guide}
         override={pickups.find((p) => p.departureId === id)}
         date={date}

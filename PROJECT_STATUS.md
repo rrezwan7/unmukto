@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 12 on 2026-12-14 (Asia/Dhaka). Prisma
+The shared schema reached migration 13 on 2026-12-20 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -144,6 +144,25 @@ departure allocation/availability and passenger seat assignment before this sess
   rechecks files with Sharp, strips metadata and stores WebP. Cleanup is
   best effort after replacement, removal or failed saves. It skips external
   links and assets still referenced by a tour. Check server logs for failures.
+
+## Public pages and website content (Phase 3F)
+
+- About, Contact and FAQ use the public language preference and navigation.
+  The homepage shows the first three visible questions. The FAQ supports
+  keyword search and five categories. WhatsApp, phone and email are shared
+  across the public website and customer support links.
+- Open **Admin → Setup → Website content** at /admin/content. Each section
+  has its own draft and published version. Edit both translations, preview
+  them and publish together. In articles, start section headings with ## and
+  a space. FAQs share order, category and visibility across languages.
+- Booking, cancellation, terms and privacy start as private suggestions for
+  business and legal review. Until published, these pages return 404 and
+  stay out of the footer. Published versions appear at /policies/booking,
+  /policies/cancellation, /policies/terms and /policies/privacy with the
+  publication date in Bangladesh time. Text edits never change booking rules.
+- Migration 13 (20261219T2132_website_content) adds WebsiteContent only.
+  The hosted migration passed full Prisma verification. Public pages
+  use defaults without this table, and admin editing requires the migration.
 
 ## Tour and itinerary editing
 
@@ -569,6 +588,17 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3F passed lint, TypeScript, the webpack build and 64 tests.
+  Migration 13 passed locally and on hosted PostgreSQL. Hosted counts remained
+  at 10 tours, 19 departures, 22 bookings, 15 payments, 15 seat assignments
+  and 24 room assignments. No policies were published. Local demo counts
+  stayed at 16 bookings and 14 payments. Chrome checks at 320–1440 px covered
+  both languages, mobile footer, FAQ filters, anonymous admin redirects,
+  preview, draft isolation, stale edits, publishing all seven sections,
+  shared contact links, adding, reordering and hiding questions. Test
+  publications used an isolated admin session and database. The persistent
+  local demo still uses defaults. Public routes also passed on migration 12.
 
 - 2026-12-20 Phase 3E passed lint, the production webpack build including
   TypeScript, and 60 tests. Browser checks against isolated PostgreSQL

@@ -1,3 +1,4 @@
+import {SiteFooter} from "@/components/website/footer";
 import { transportEnd } from "@/lib/departure-schedule";
 import { daysUntil, tripAction } from "@/lib/my-trips";
 import { Amounts, TripCard, TravelInfo, TripSupport } from "./trip-view";
@@ -606,6 +607,7 @@ export default async function CustomerBookingsPage({
           </Link>
         )}
       </main>
+      <SiteFooter en={en}/>
     </div>
   );
 }

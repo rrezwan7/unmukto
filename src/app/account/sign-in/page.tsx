@@ -1,3 +1,4 @@
+import {SiteFooter} from "@/components/website/footer";
 import { englishBookings, switchLanguage } from "../bookings/language";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -62,6 +63,7 @@ export default async function CustomerSignInPage({
           {en ? "Back to tours" : "ট্যুর তালিকায় ফিরুন"}
         </Link>
       </main>
+      <SiteFooter en={en}/>
     </div>
   );
 }

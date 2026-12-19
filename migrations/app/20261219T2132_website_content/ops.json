@@ -1,0 +1,41 @@
+[
+  {
+    "id": "table.WebsiteContent",
+    "label": "Create table \"WebsiteContent\"",
+    "summary": "Creates table \"WebsiteContent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WebsiteContent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WebsiteContent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WebsiteContent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WebsiteContent\"",
+        "sql": "CREATE TABLE \"public\".\"WebsiteContent\" (\n  \"draft\" text,\n  \"published\" text,\n  \"publishedAt\" text,\n  \"revision\" int4 NOT NULL,\n  \"section\" text NOT NULL,\n  PRIMARY KEY (\"section\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WebsiteContent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WebsiteContent\""
+        ]
+      }
+    ]
+  }
+]
