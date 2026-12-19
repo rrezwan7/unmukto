@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-14 (Asia/Dhaka)
+Last updated: 2026-12-20 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -124,6 +124,26 @@ departure allocation/availability and passenger seat assignment before this sess
   and DeparturePickup tables. Applied locally and on the hosted database.
   Prisma verified the hosted schema. Guide editing requires
   migration 12 and public pages still work without these tables.
+
+## Tour photos (Phase 3D)
+
+- Open **Admin → Tours → Edit tour → Photos**. Choose or drop up to 12
+  JPG, PNG or WebP photos (15 MB each), or add HTTPS and /images/ links.
+  Tap a photo to change the cover, edit a caption, replace, move, or remove
+  it. The first photo is the cover. Preview and discard work locally.
+  **Save photos** publishes the whole gallery together. Public photos
+  support swipe, keyboard navigation and optional captions.
+- No migration. Tour.coverImage keeps the first URL. TourGuide.gallery
+  stores ordered JSON including captions and upload IDs. Legacy newline
+  galleries remain readable and empty galleries use existing fallbacks.
+- Set server-only CLOUDINARY_URL in .env and Vercel for hosted uploads.
+  Use the Cloudinary API Keys page and the format in .env.example. Restart
+  or redeploy after configuration. Without it, link management still works.
+  The local demo always uses ~/.local/share/unmukto-demo/photos.
+- Browser compression caps each upload at 320 KB. The authenticated route
+  rechecks files with Sharp, strips metadata and stores WebP. Cleanup is
+  best effort after replacement, removal or failed saves. It skips external
+  links and assets still referenced by a tour. Check server logs for failures.
 
 ## Tour and itinerary editing
 
@@ -536,6 +556,14 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3D passed lint, webpack production build with TypeScript,
+  and 55 tests. Chrome on isolated PostgreSQL with a simulated admin
+  session covered bulk upload, captions, setting the cover, editing the
+  tour and guide without losing photos, replacement, cleanup, removal,
+  invalid files, stale saves, more than 12 items and mobile swiping.
+  Local disk storage worked end to end. Cloudinary upload and removal
+  were simulated. Live testing awaits account configuration.
 
 - 2026-12-14 Phase 3C passed ESLint, TypeScript, the webpack production
   build and all 51 tests. Browser checks on isolated PostgreSQL covered
