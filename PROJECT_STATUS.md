@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 13 on 2026-12-20 (Asia/Dhaka). Prisma
+The shared schema reached migration 14 on 2026-12-20 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -208,9 +208,11 @@ departure allocation/availability and passenger seat assignment before this sess
   The link includes only the selected departure. Social previews use the
   tour cover with the existing destination artwork as a fallback.
 - Migration 14 (`20261219T2220_saved_tours`) adds SavedTour and unique
-  account/tour pairs. Applied only to local PostgreSQL. Keep the hosted
-  reference at migration 13 until the owner approves the hosted migration.
-  Apply it before deploying this feature to production.
+  account/tour pairs. Applied locally and to hosted PostgreSQL on 2026-12-20.
+  The hosted preview showed only this additive migration. The table was
+  present after migration, and the tracked db reference advanced to 14.
+  Counts remained at 10 tours, 19 departures, 22 bookings, 15 payments
+  and one customer account.
 
 ## Tour and itinerary editing
 
