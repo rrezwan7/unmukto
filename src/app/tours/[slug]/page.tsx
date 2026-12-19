@@ -1,3 +1,5 @@
+import { website } from "@/lib/website-server";
+import { SiteFooter } from "@/components/website/footer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,11 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TourPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const [data, session, en, query] = await Promise.all([
+  const [data, session, en, query, site] = await Promise.all([
     getPublicTourBySlug(slug),
     getCustomerSession(),
     englishBookings(),
     searchParams,
+    website(),
   ]);
   if (!data) notFound();
   const customer = session ? { name: session.user?.name, email: session.user?.email } : undefined;
@@ -60,8 +63,8 @@ export default async function TourPage({ params, searchParams }: Props) {
       <Link href="/tours" className="current">
         {t("ট্যুরসমূহ", "Tours")}
       </Link>
-      <Link href="/#about">{t("আমাদের সম্পর্কে", "About us")}</Link>
-      <Link href="/#help">{t("যোগাযোগ", "Contact")}</Link>
+      <Link href="/about">{t("আমাদের সম্পর্কে", "About us")}</Link>
+      <Link href="/contact">{t("যোগাযোগ", "Contact")}</Link>
     </>
   );
   const bookings = (
@@ -73,43 +76,49 @@ export default async function TourPage({ params, searchParams }: Props) {
   const selected = Number(query.reserve ?? query.departure);
   const initialParty = parseParty(query.party);
   return (
-    <div lang={en ? "en" : "bn"} className={"trip-page " + bengali.variable}>
-      <header>
-        <div className="wrap between">
-          <Link href="/" className="brand">
-            <BrandLogo size={47} />
-            UNMUKTO
-          </Link>
-          <nav>{links}</nav>
-          <div className="tools row">
-            <form action={switchLanguage}>
-              <button type="submit" name="language" value={en ? "bn" : "en"} lang={en ? "bn" : "en"}>
-                <Globe />
-                {t("English", "বাংলা")}
-              </button>
-            </form>
-            <div className="desktop">{bookings}</div>
-            <MobilePanel title={t("মেনু", "Menu")} menu en={en}>
-              <div className="stack popup">
-                {links}
-                {bookings}
-              </div>
-            </MobilePanel>
+    <>
+      <div id="top" lang={en ? "en" : "bn"} className={"trip-page " + bengali.variable}>
+        <header>
+          <div className="wrap between">
+            <Link href="/" className="brand">
+              <BrandLogo size={47} />
+              UNMUKTO
+            </Link>
+            <nav>{links}</nav>
+            <div className="tools row">
+              <form action={switchLanguage}>
+                <button type="submit" name="language" value={en ? "bn" : "en"} lang={en ? "bn" : "en"}>
+                  <Globe />
+                  {t("English", "বাংলা")}
+                </button>
+              </form>
+              <div className="desktop">{bookings}</div>
+              <MobilePanel title={t("মেনু", "Menu")} menu en={en}>
+                <div className="stack popup">
+                  {links}
+                  {bookings}
+                </div>
+              </MobilePanel>
+            </div>
           </div>
-        </div>
-      </header>
-      <BookingQuoteForm
-        key={slug + "-" + selected + "-" + query.party}
-        data={data}
-        selected={selected}
-        initialParty={initialParty}
-        resume={Boolean(query.reserve && customer && initialParty)}
-        guide={guide}
-        pickups={pickups}
-        en={en}
-        customer={customer}
-        signIn={isCustomerAuthConfigured()}
-      />
-    </div>
+        </header>
+        <BookingQuoteForm
+          key={slug + "-" + selected + "-" + query.party}
+          data={data}
+          selected={selected}
+          initialParty={initialParty}
+          resume={Boolean(query.reserve && customer && initialParty)}
+          guide={guide}
+          whatsapp={site.contact.whatsapp}
+          pickups={pickups}
+          en={en}
+          customer={customer}
+          signIn={isCustomerAuthConfigured()}
+        />
+      </div>
+      <div className="pb-28 min-[901px]:pb-0">
+        <SiteFooter en={en} />
+      </div>
+    </>
   );
 }

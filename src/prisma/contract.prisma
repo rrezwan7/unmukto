@@ -651,3 +651,11 @@ model DeparturePickup {
   reportingTime String?
   departure Departure @relation(fields: [departureId], references: [id], onDelete: Cascade)
 }
+
+model WebsiteContent {
+  section String @id
+  draft String?
+  published String?
+  publishedAt String?
+  revision Int
+}

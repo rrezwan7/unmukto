@@ -42,6 +42,7 @@ export function TourOverview({
   data,
   title,
   dep,
+  whatsapp,
   guide,
   override,
   date,
@@ -50,6 +51,7 @@ export function TourOverview({
   data: PublicTourDetail;
   title: string;
   dep?: PublicDeparture;
+  whatsapp:string;
   guide: Guide | null;
   override?: Pickup;
   date: string;
@@ -309,7 +311,7 @@ export function TourOverview({
         <div className="help">
           <a
             href={
-              "https://wa.me/8801712621585?text=" +
+              "https://wa.me/"+whatsapp.slice(1)+"?text=" +
               encodeURIComponent(t("জানতে চাই – ", "Question about ") + title + " " + date)
             }
           >

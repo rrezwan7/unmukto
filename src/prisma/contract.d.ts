@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a97ed9cca26a7869ba86ba675607da8a7cd9165f423e5346afe17f534368ce88'>;
+  StorageHashBase<'73d89c94ae881e3a73a7123d0968593c3202e9d2fbc6e0aa58ff5eda09406f91'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -583,6 +583,13 @@ export type FieldOutputTypes = {
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly WebsiteContent: {
+      readonly draft: CodecTypes['pg/text@1']['output'] | null;
+      readonly published: CodecTypes['pg/text@1']['output'] | null;
+      readonly publishedAt: CodecTypes['pg/text@1']['output'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly section: CodecTypes['pg/text@1']['output'];
+    };
   };
 };
 export type FieldInputTypes = {
@@ -919,6 +926,13 @@ export type FieldInputTypes = {
       readonly seatLayoutId: CodecTypes['pg/int4@1']['input'] | null;
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly WebsiteContent: {
+      readonly draft: CodecTypes['pg/text@1']['input'] | null;
+      readonly published: CodecTypes['pg/text@1']['input'] | null;
+      readonly publishedAt: CodecTypes['pg/text@1']['input'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly section: CodecTypes['pg/text@1']['input'];
     };
   };
 };
@@ -1257,6 +1271,13 @@ export type StorageColumnTypes = {
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly WebsiteContent: {
+      readonly draft: CodecTypes['pg/text@1']['output'] | null;
+      readonly published: CodecTypes['pg/text@1']['output'] | null;
+      readonly publishedAt: CodecTypes['pg/text@1']['output'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly section: CodecTypes['pg/text@1']['output'];
+    };
   };
 };
 export type StorageColumnInputTypes = {
@@ -1593,6 +1614,13 @@ export type StorageColumnInputTypes = {
       readonly seatLayoutId: CodecTypes['pg/int4@1']['input'] | null;
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly WebsiteContent: {
+      readonly draft: CodecTypes['pg/text@1']['input'] | null;
+      readonly published: CodecTypes['pg/text@1']['input'] | null;
+      readonly publishedAt: CodecTypes['pg/text@1']['input'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly section: CodecTypes['pg/text@1']['input'];
     };
   };
 };
@@ -2070,6 +2098,14 @@ export namespace Models {
     seatLayout: public_SeatLayout | null;
     readonly [RelationKeys]?: 'departures' | 'seatAssignments' | 'seatLayout';
   };
+  export type public_WebsiteContent = {
+    draft: CodecTypes['pg/text@1']['output'] | null;
+    published: CodecTypes['pg/text@1']['output'] | null;
+    publishedAt: CodecTypes['pg/text@1']['output'] | null;
+    revision: CodecTypes['pg/int4@1']['output'];
+    section: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
@@ -2108,6 +2144,7 @@ export declare const models: {
     TourPaymentPolicy: Models.public_TourPaymentPolicy;
     User: Models.public_User;
     Vehicle: Models.public_Vehicle;
+    WebsiteContent: Models.public_WebsiteContent;
   };
 };
 
@@ -4766,6 +4803,39 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly WebsiteContent: {
+              columns: {
+                readonly draft: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly published: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly publishedAt: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly section: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['section'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
           };
           readonly valueSet: {
             readonly BlogPostStatus: {
@@ -4916,6 +4986,10 @@ type ContractBase = Omit<
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Vehicle: { readonly namespace: 'public' & NamespaceId; readonly model: 'Vehicle' };
+    readonly WebsiteContent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WebsiteContent';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -7789,6 +7863,42 @@ type ContractBase = Omit<
                 readonly seatLayoutId: { readonly column: 'seatLayoutId' };
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly WebsiteContent: {
+            readonly fields: {
+              readonly draft: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly published: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly section: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'WebsiteContent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly draft: { readonly column: 'draft' };
+                readonly published: { readonly column: 'published' };
+                readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly revision: { readonly column: 'revision' };
+                readonly section: { readonly column: 'section' };
               };
             };
           };

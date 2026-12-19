@@ -145,6 +145,25 @@ departure allocation/availability and passenger seat assignment before this sess
   best effort after replacement, removal or failed saves. It skips external
   links and assets still referenced by a tour. Check server logs for failures.
 
+## Public pages and website content (Phase 3F)
+
+- About, Contact and FAQ use the public language preference and navigation.
+  The homepage shows the first three visible questions. The FAQ supports
+  keyword search and five categories. WhatsApp, phone and email are shared
+  across the public website and customer support links.
+- Open **Admin → Setup → Website content** at /admin/content. Each section
+  has its own draft and published version. Edit both translations, preview
+  them and publish together. In articles, start section headings with ## and
+  a space. FAQs share order, category and visibility across languages.
+- Booking, cancellation, terms and privacy start as private suggestions for
+  business and legal review. Until published, these pages return 404 and
+  stay out of the footer. Published versions appear at /policies/booking,
+  /policies/cancellation, /policies/terms and /policies/privacy with the
+  publication date in Bangladesh time. Text edits never change booking rules.
+- Migration 13 (20261219T2132_website_content) adds WebsiteContent only.
+  The hosted database remains at migration 12 pending approval. Public pages
+  use defaults without this table, and admin editing requires the migration.
+
 ## Tour and itinerary editing
 
 - Open **Admin → Tours → Edit tour** for the title, description, cover image,
@@ -569,6 +588,15 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-20 Phase 3F passed lint, TypeScript, the webpack build and 64 tests.
+  Migration 13 was verified on isolated local PostgreSQL. Local demo counts
+  stayed at 16 bookings and 14 payments. Chrome checks at 320–1440 px covered
+  both languages, mobile footer, FAQ filters, anonymous admin redirects,
+  preview, draft isolation, stale edits, publishing all seven sections,
+  shared contact links, adding, reordering and hiding questions. Test
+  publications used an isolated admin session and database. The persistent
+  local demo still uses defaults. Public routes also passed on migration 12.
 
 - 2026-12-20 Phase 3E passed lint, the production webpack build including
   TypeScript, and 60 tests. Browser checks against isolated PostgreSQL

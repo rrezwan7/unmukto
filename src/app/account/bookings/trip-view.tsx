@@ -1,3 +1,5 @@
+import {website} from "@/lib/website-server";
+import {whatsApp} from "@/lib/website";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -302,11 +304,12 @@ export async function TravelInfo({ booking, departure, bookingId, en, days, unde
     </section>
   );
 }
-export function TripSupport({ en, reference }: { en: boolean; reference: string }) {
+export async function TripSupport({ en, reference }: { en: boolean; reference: string }) {
+  const {contact}=await website();
   const message = en ? "Hi Unmukto, I need help with booking " : "আমার বুকিং সম্পর্কে সাহায্য চাই। বুকিং নম্বর ";
   return (
     <a
-      href={"https://wa.me/8801712621585?text=" + encodeURIComponent(message + reference)}
+      href={whatsApp(contact,message+reference)}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex gap-2 items-center min-h-11 font-semibold text-emerald-800"

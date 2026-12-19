@@ -34,13 +34,13 @@ export function PublicHeader({ activePath, compact, english }: { activePath?: st
           হোম
         </Link>
         <Link
-          href="/#tours"
+          href="/tours"
           className="transition-colors hover:text-[#a66521]"
         >
           আসন্ন ট্যুর
         </Link>
         <Link
-          href="/#about"
+          href="/about"
           className="transition-colors hover:text-[#a66521]"
         >
           আমাদের কথা

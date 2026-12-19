@@ -139,6 +139,10 @@
     "Vehicle": {
       "model": "Vehicle",
       "namespace": "public"
+    },
+    "WebsiteContent": {
+      "model": "WebsiteContent",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -4775,6 +4779,67 @@
               "namespaceId": "public",
               "table": "Vehicle"
             }
+          },
+          "WebsiteContent": {
+            "fields": {
+              "draft": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "published": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "section": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "draft": {
+                  "column": "draft"
+                },
+                "published": {
+                  "column": "published"
+                },
+                "publishedAt": {
+                  "column": "publishedAt"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "section": {
+                  "column": "section"
+                }
+              },
+              "namespaceId": "public",
+              "table": "WebsiteContent"
+            }
           }
         }
       }
@@ -8172,6 +8237,43 @@
                   ]
                 }
               ]
+            },
+            "WebsiteContent": {
+              "columns": {
+                "draft": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "published": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "publishedAt": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "section": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "section"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -8254,7 +8356,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a97ed9cca26a7869ba86ba675607da8a7cd9165f423e5346afe17f534368ce88"
+    "storageHash": "73d89c94ae881e3a73a7123d0968593c3202e9d2fbc6e0aa58ff5eda09406f91"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

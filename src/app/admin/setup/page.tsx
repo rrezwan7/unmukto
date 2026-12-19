@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin-auth";
 
 const sections = [
+  { title: "Website content", description: "Edit About us, contact details, FAQs and policies.", href: "/admin/content" },
   { title: "Tours", description: "Create tours and edit itineraries, deposits, and cancellation rules.", href: "/admin/tours" },
   { title: "Departures", description: "Schedule trips and set fares, room options, vehicles, and stays.", href: "/admin/departures" },
   { title: "Vehicles", description: "Manage the fleet and vehicle availability.", href: "/admin/vehicles" },
