@@ -16,16 +16,24 @@ import {
   CalendarDays,
 } from "lucide-react";
 import type { PublicTourDetail, PublicDeparture } from "@/lib/catalog";
-import { tourCoverSource } from "@/lib/tour-cover";
+import { readPhotos, delivery, type TourPhoto } from "@/lib/tour-photos";
 import { lines, pickupFor, type Guide, type Pickup } from "@/lib/trip-content";
 
-type Photo = { url: string } | { sprite: string };
-function PhotoView({ photo }: { photo: Photo }) {
+type Photo = (TourPhoto | { sprite: string }) & { alt?: string };
+function PhotoView({ photo, width = 1600 }: { photo: Photo; width?: number }) {
   const [failed, setFailed] = useState(false);
   if ("sprite" in photo) return <span className={"pic " + photo.sprite} />;
   return (
     <span className="pic custom">
-      {!failed && <Image src={photo.url} alt="" fill unoptimized onError={() => setFailed(true)} />}
+      {!failed && (
+        <Image
+          src={delivery(photo.url, width)}
+          alt={photo.alt}
+          fill
+          unoptimized
+          onError={() => setFailed(true)}
+        />
+      )}
     </span>
   );
 }
@@ -53,13 +61,10 @@ export function TourOverview({
   const [index, setIndex] = useState(0);
   const [share, setShare] = useState("");
   const gallery = useRef<HTMLDialogElement>(null);
-  const links = [
-    ...new Set(
-      [tour.coverImage, ...lines(guide?.gallery)].map(tourCoverSource).filter((s): s is string => Boolean(s)),
-    ),
-  ];
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const pictures = readPhotos(tour.coverImage, guide?.gallery);
   const slug = tour.slug.replace(/^demo-/, "");
-  const photos: Photo[] = links.map((url) => ({ url }));
+  const photos: Photo[] = [...pictures];
   if (!photos.length) {
     const fallback =
       slug === "sajek-hills"
@@ -161,7 +166,7 @@ export function TourOverview({
       )}
       <section className={"gallery " + (photos.length === 1 ? "single" : photos.length === 2 ? "two" : "")}>
         <div className="hero">
-          <PhotoView key={links[0]} photo={photos[0]} />
+          <PhotoView key={pictures[0]?.url} photo={photos[0]} />
           <button onClick={() => open(0)} aria-label={t("ছবি দেখুন", "Open photo")} />
           <div className="intro">
             {stops.length > 0 && (
@@ -196,7 +201,7 @@ export function TourOverview({
             onClick={() => open(i + 1)}
             aria-label={t("ছবি ", "Photo ") + num(i + 2)}
           >
-            <PhotoView photo={p} />
+            <PhotoView photo={p} width={720} />
             {i === Math.min(photos.length - 2, 1) && <span className="over row">{all}</span>}
           </button>
         ))}
@@ -209,6 +214,18 @@ export function TourOverview({
       <dialog
         className="photo"
         ref={gallery}
+        onTouchStart={(e) => {
+          touch.current =
+            e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dx = e.changedTouches[0].clientX - start.x;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - start.y))
+            move(dx < 0 ? 1 : -1);
+        }}
         aria-label={title}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") move(-1);
@@ -225,7 +242,8 @@ export function TourOverview({
             <X />
           </button>
         </div>
-        <PhotoView key={index} photo={photos[index] ?? photos[0]} />
+        <PhotoView key={index} width={1920} photo={photos[index] ?? photos[0]} />
+        {photos[index]?.alt && <p className="text-center text-sm py-2 wrap-anywhere">{photos[index].alt}</p>}
         {photos.length > 1 && (
           <div className="row bar">
             <button aria-label={t("আগের ছবি", "Previous")} onClick={() => move(-1)}>

@@ -1,5 +1,6 @@
 "use client";
 
+import PhotoManager, { type GalleryProps } from "./photo-manager";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ type EditableTour = {
   updatedAt: string;
 };
 
-export default function TourDetailsForm({ initialTour }: { initialTour: EditableTour }) {
+export default function TourDetailsForm({ initialTour, photos, mode }: { initialTour: EditableTour } & GalleryProps) {
   const [tour, setTour] = useState(initialTour);
   const [savedTour, setSavedTour] = useState(initialTour);
   const [saving, setSaving] = useState(false);
@@ -55,6 +56,7 @@ export default function TourDetailsForm({ initialTour }: { initialTour: Editable
   }
 
   return (
+    <>
     <section aria-labelledby="tour-details" className="rounded-lg border bg-card p-5">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="tour-details" className="text-lg font-semibold">Tour details</h2>
@@ -69,10 +71,6 @@ export default function TourDetailsForm({ initialTour }: { initialTour: Editable
           <label className="grid gap-1.5 text-sm font-medium">
             Description
             <Textarea rows={4} value={tour.description ?? ""} onChange={(event) => setTour({ ...tour, description: event.target.value })} />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium">
-            Cover image
-            <Input placeholder="https://… or /images/…" value={tour.coverImage ?? ""} onChange={(event) => setTour({ ...tour, coverImage: event.target.value })} />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5 text-sm">
@@ -95,5 +93,10 @@ export default function TourDetailsForm({ initialTour }: { initialTour: Editable
         {message && <p role="status" className="mt-3 text-sm">{message}</p>}
       </form>
     </section>
+    <PhotoManager id={tour.id} mode={mode} photos={photos} disabled={saving} onSave={(coverImage, updatedAt) => {
+      setTour(current => ({ ...current, coverImage, updatedAt }));
+      setSavedTour(current => ({ ...current, coverImage, updatedAt }));
+    }} />
+    </>
   );
 }

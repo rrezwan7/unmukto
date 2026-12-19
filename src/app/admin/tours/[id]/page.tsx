@@ -1,3 +1,6 @@
+import { readPhotos } from "@/lib/tour-photos";
+import { storageMode } from "@/lib/photo-storage";
+import { publicGuide } from "@/lib/trip-content-server";
 import { GuideEditor } from "../../guide-editor";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +18,7 @@ export default async function EditTourPage({ params }: PageProps<"/admin/tours/[
 
   const tour = await db.orm.public.Tour.where({ id }).first();
   if (!tour) notFound();
+  const { guide } = await publicGuide(id, []);
   const itinerary = await getTourItinerary(tour.id);
 
   return (
@@ -23,7 +27,7 @@ export default async function EditTourPage({ params }: PageProps<"/admin/tours/[
         <Link href="/admin/tours" className="text-sm text-muted-foreground hover:underline">← Back to Tours</Link>
         <h1 className="mt-3 text-2xl font-semibold">Edit Tour</h1>
       </div>
-      <TourDetailsForm initialTour={tour} />
+      <TourDetailsForm initialTour={tour} photos={readPhotos(tour.coverImage, guide?.gallery)} mode={storageMode()} />
       <GuideEditor id={tour.id} />
       <PaymentPolicy tourId={tour.id} />
       <ItineraryEditor tourId={tour.id} initialItinerary={itinerary} />

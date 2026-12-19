@@ -28,10 +28,12 @@ async function save(
       });
     } else {
       if (!(await lockTour(tx, id))) return false;
+      const details: Partial<Guide> = { ...fields };
+      delete details.gallery;
       await tx.orm.public.TourGuide.upsert({
         conflictOn: { tourId: id },
-        create: { tourId: id, ...fields },
-        update: fields,
+        create: { tourId: id, ...details },
+        update: details,
       });
     }
     return true;
@@ -98,14 +100,6 @@ export async function GuideEditor({ id, departure = false }: { id: number; depar
           pickup
         ) : (
           <>
-            {section(
-              "Photos",
-              field(
-                "gallery",
-                "Gallery",
-                "The cover above appears first. Add up to 8 HTTPS links or /images/ paths, one per line.",
-              ),
-            )}
             {section(
               "Package details",
               <>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, Clock3, ArrowUpRight } from "lucide-react";
 import { tourName, type Trip } from "@/lib/discovery";
+import { delivery } from "@/lib/tour-photos";
 import { tourCoverSource } from "@/lib/tour-cover";
 
 const images: Record<string, string> = { "sajek-hills": "0%", "coxs-bazar": "50%", sreemangal: "100%" };
@@ -35,7 +36,7 @@ export function TripCard({ trip, en }: { trip: Trip; en: boolean }) {
         className={"cover " + (cover ? "custom" : position ? "" : "fallback")}
         style={{ backgroundPositionX: position }}
       >
-        {cover && <Image src={cover} fill unoptimized sizes="(max-width:600px) 95vw, 390px" alt="" />}
+        {cover && <Image src={delivery(cover, 840)} fill unoptimized sizes="(max-width:600px) 95vw, 390px" alt="" />}
         <span className={"badge row " + (status !== "open" ? "closed" : seats <= 4 ? "low" : "")}>
           {status === "full"
             ? t("আসন পূর্ণ", "Sold out")

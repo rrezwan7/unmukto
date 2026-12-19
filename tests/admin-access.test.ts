@@ -20,6 +20,7 @@ const readWritePaths = [
   "/api/departures/1/hotel-stays", "/api/departures/1/hotel-stays/1/room-assignments",
 ];
 const routes = [
+  { path: "/api/tours/1/photos", method: "PUT" },
   { path: "/admin/reports/download?format=xlsx", method: "GET" },
   ...readWritePaths.flatMap((path) => [{ path, method: "GET" }, { path, method: "POST" }]),
   { path: "/api/vehicles/1", method: "PATCH" },
