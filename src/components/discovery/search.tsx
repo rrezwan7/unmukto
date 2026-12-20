@@ -6,6 +6,7 @@ import { defaults, type Banner } from "@/lib/homepage";
 import { MapPin, CalendarDays, Search, Wallet } from "lucide-react";
 import type { Search as Params, Trip } from "@/lib/discovery";
 import { readFilters, tourName } from "@/lib/discovery";
+import { DestinationField } from "./destination-field";
 import { MobilePanel } from "./mobile-panel";
 
 export function TripSearch({
@@ -33,28 +34,10 @@ export function TripSearch({
     timeZone: "Asia/Dhaka",
   });
   const title = t("ট্যুর খুঁজুন", "Find tours");
-  function fields(id: string) {
+  function fields() {
     return (
       <>
-        <div className="field">
-          <MapPin />
-          <label>
-            <small>{t("কোথায় যাবেন?", "Destination")}</small>
-            <input
-              name="q"
-              type="search"
-              maxLength={100}
-              list={id}
-              placeholder={t("সব গন্তব্য", "Anywhere")}
-              defaultValue={f.q}
-            />
-            <datalist id={id}>
-              {destinations.map((d) => (
-                <option key={d} value={d} />
-              ))}
-            </datalist>
-          </label>
-        </div>
+        <DestinationField destinations={destinations} query={f.q} en={en} />
         <div className="field">
           <CalendarDays />
           <label>
@@ -137,19 +120,19 @@ export function TripSearch({
               </span>
             )}
             <MobilePanel title={title} en={en}>
-              <form action="/tours">{fields("places-mobile")}</form>
+              <form action="/tours">{fields()}</form>
             </MobilePanel>
           </div>
         </section>
         <form action="/tours" className="search wrap">
-          {fields("places")}
+          {fields()}
         </form>
       </>
     );
   }
   return (
     <form action="/tours" key={JSON.stringify(f)}>
-      <div className="search">{fields("places")}</div>
+      <div className="search">{fields()}</div>
       <div className="extras">
         <label>
           {t("সময়কাল", "Duration")}
