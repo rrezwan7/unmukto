@@ -108,6 +108,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
         {report.error ? <p role="alert">{report.error}</p> : report.groups.map(group =>
           <Results key={group.source} report={report} group={group} page={page} print={print} />)}
         <p className="text-xs text-[#496357]">{f.tab === "balances" ? "Confirmed bookings only. Pending transfers are excluded from the amount still to collect."
+          : f.tab === "discounts" ? "Confirmed and completed bookings by departure date. Net booked is the fare after discounts, including unpaid balances."
           : f.tab === "tours" ? "Includes all payments and refunds for the selected departures. Only confirmed and completed guests are counted."
           : "Approved payments use verification dates. Refunds use completion dates. Pending refunds use cancellation dates."}</p>
       </div>

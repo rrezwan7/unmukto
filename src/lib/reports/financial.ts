@@ -9,6 +9,7 @@ export type Payment = {
   amount: string; reference: string; date: string;
 };
 export type RecordInput = {
+  discount?: { original: string; amount: string; couponCode: string | null };
   id: number; reference: string; customer: string; phone: string;
   source: string; tour: number; trip: number; title: string; departure: string;
   guests: number; status: string; paid: string; fare: string; due: string; payments: Payment[];
@@ -32,6 +33,7 @@ export function display(value: Cell) {
   return value < zero ? "−" + takaLabel(-value) : takaLabel(value);
 }
 const headings = {
+  discounts: ["Offer", "Bookings", "Original value", "Discount", "Net booked"],
   tours: ["Tour", "Departure", "Guests", "Collected", "To collect", "Under review", "Refunds paid", "Net"],
   transactions: ["Date", "Customer", "Booking", "Tour", "Method", "Reference", "Status", "Amount"],
   balances: ["Departure", "Customer", "Phone", "Booking", "Tour", "Fare", "Paid", "Under review", "To collect"],
@@ -59,7 +61,7 @@ export function buildReport(input: RecordInput[], f: Filters, now = new Date()) 
     ? "That tour or departure is unavailable for this data source. Clear the filters." : "");
   const range = f.period === "all" ? "All time" : f.from + " to " + f.to;
   const period = f.tab === "balances" ? "Current balances" :
-    (f.tab === "tours" || f.byTrip ? "Departure dates · " : "Transaction dates · ") + range;
+    (f.tab === "tours" || f.tab === "discounts" || f.byTrip ? "Departure dates · " : "Transaction dates · ") + range;
   const inPeriod = (date: string) => f.period === "all" || (date.slice(0,10) >= f.from && date.slice(0,10) <= f.to);
   const query = f.q.toLowerCase();
   const phone = phoneSearchDigits(f.q);
@@ -67,6 +69,8 @@ export function buildReport(input: RecordInput[], f: Filters, now = new Date()) 
     const totals = newTotals();
     const breakdown = new Map<string, bigint>();
     const departures = new Map<number, { title: string; date: string; totals: Totals }>();
+    const offers = new Map<string, { bookings: number; original: bigint; discount: bigint; net: bigint }>();
+    let original = zero, coupons = zero, group = zero, net = zero;
     const rows: Row[] = [];
     for (const b of scoped) {
       if (error || b.source !== source || (f.tour && b.tour !== Number(f.tour)) || (f.trip && b.trip !== Number(f.trip))) continue;
@@ -74,6 +78,26 @@ export function buildReport(input: RecordInput[], f: Filters, now = new Date()) 
       const match = !query || [customer, b.reference, b.phone].some(v => v.toLowerCase().includes(query))
         || Boolean(phone && phoneSearchDigits(b.phone).includes(phone));
       const confirmed = b.status === "CONFIRMED";
+      if (f.tab === "discounts") {
+        if ((!confirmed && b.status !== "COMPLETED") || !inPeriod(b.departure)) continue;
+        const d = b.discount;
+        const name = !d ? "Standard fare" : d.couponCode ? "Coupon · " + d.couponCode : "Group discount";
+        if (!name.toLowerCase().includes(query)) continue;
+        const entry = offers.get(name) ?? { bookings: 0, original: zero, discount: zero, net: zero };
+        const gross = amount(d?.original ?? b.fare);
+        const saved = d ? amount(d.amount) : zero;
+        const value = amount(b.fare);
+        entry.bookings++;
+        entry.original += gross;
+        entry.discount += saved;
+        entry.net += value;
+        offers.set(name, entry);
+        original += gross;
+        if (d?.couponCode) coupons += saved;
+        else group += saved;
+        net += value;
+        continue;
+      }
       const pending = b.payments.filter(p => p.status === "PENDING");
       const balance = bookingBalance(b.due, pending);
       if (f.tab === "balances") {
@@ -120,12 +144,17 @@ export function buildReport(input: RecordInput[], f: Filters, now = new Date()) 
     for (const [id, { title, date, totals: t }] of departures) {
       rows.push({ trip: id, cells: [title, date, t.guests, t.collected, t.outstanding, t.reviewing, t.refunds, t.collected - t.refunds] });
     }
+    for (const [name, entry] of offers) {
+      rows.push({ cells: [name, entry.bookings, entry.original, entry.discount, entry.net] });
+    }
     const dateIndex = f.tab === "tours" ? 1 : 0;
     rows.sort((a,b) => String(a.cells[dateIndex]).localeCompare(String(b.cells[dateIndex])) * (f.tab === "transactions" ? -1 : 1));
-    const summary = metrics(f.tab, totals);
+    const summary: [string, bigint][] = f.tab === "discounts" ? [
+      ["Original value", original], ["Coupon discounts", coupons], ["Group discounts", group], ["Net booked", net],
+    ] : metrics(f.tab, totals);
     const pending: [string, bigint][] = [];
     if (f.tab === "tours") pending.push(["Under review", totals.reviewing]);
-    if (f.tab !== "balances") pending.push(["Refunds due", totals.refundDue]);
+    if (f.tab !== "balances" && f.tab !== "discounts") pending.push(["Refunds due", totals.refundDue]);
     return { source, label: sources[source], summary, pending, rows, breakdown: Array.from(breakdown) };
   });
   const description = [period, selectedTrip?.title || selectedTour, f.method && methods[f.method],

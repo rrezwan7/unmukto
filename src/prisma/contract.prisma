@@ -103,6 +103,7 @@ model Tour {
   paymentPolicy TourPaymentPolicy?
   guide TourGuide?
   savedBy SavedTour[]
+  groupOffer GroupOffer?
 
   createdAt   TimestamptzString          @default(now())
   updatedAt   temporal.updatedAtString()
@@ -391,6 +392,7 @@ model Booking {
   customer     User?     @relation("CustomerBookings", fields: [customerId], references: [id])
   accountBooking CustomerBooking?
   paymentTerms BookingPaymentTerms?
+  discount BookingDiscount?
   release      ReservationRelease?
   guide        User?     @relation("AssignedGuide", fields: [guideId], references: [id])
   roomOption   DepartureRoomOption? @relation(fields: [roomOptionId], references: [id])
@@ -672,4 +674,31 @@ model SavedTour {
 
   @@unique([customerAccountId, tourId])
   @@index([tourId])
+}
+
+model Coupon {
+  code String @id
+  settings String
+  revision Int
+  archived Boolean @default(false)
+  uses BookingDiscount[]
+}
+
+model GroupOffer {
+  tourId Int @id
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  settings String
+  revision Int
+}
+
+model BookingDiscount {
+  bookingId Int @id
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  couponCode String?
+  coupon Coupon? @relation(fields: [couponCode], references: [code])
+  original Decimal
+  amount Decimal
+  rule String
+
+  @@index([couponCode])
 }

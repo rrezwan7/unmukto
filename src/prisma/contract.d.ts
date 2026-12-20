@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'99eebb14d79746b05a7b9af953756fc83d9e9f3490db60a721da58458cb40f54'>;
+  StorageHashBase<'80d5eb9ee430538e7e5bc846797d920f25ddc861691ed83f073ecff1af0cd49c'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -313,6 +313,13 @@ export type FieldOutputTypes = {
       readonly totalAmount: CodecTypes['pg/numeric@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly BookingDiscount: {
+      readonly amount: CodecTypes['pg/numeric@1']['output'];
+      readonly bookingId: CodecTypes['pg/int4@1']['output'];
+      readonly couponCode: CodecTypes['pg/text@1']['output'] | null;
+      readonly original: CodecTypes['pg/numeric@1']['output'];
+      readonly rule: CodecTypes['pg/text@1']['output'];
+    };
     readonly BookingPaymentTerms: {
       readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
       readonly bkash: CodecTypes['pg/text@1']['output'] | null;
@@ -338,6 +345,12 @@ export type FieldOutputTypes = {
     readonly BookingSettings: {
       readonly guestBookingEnabled: CodecTypes['pg/bool@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Coupon: {
+      readonly archived: CodecTypes['pg/bool@1']['output'];
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly settings: CodecTypes['pg/text@1']['output'];
     };
     readonly CustomerAccount: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -415,6 +428,11 @@ export type FieldOutputTypes = {
       readonly itineraryId: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly GroupOffer: {
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly settings: CodecTypes['pg/text@1']['output'];
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
     };
     readonly Hotel: {
       readonly address: CodecTypes['pg/text@1']['output'] | null;
@@ -663,6 +681,13 @@ export type FieldInputTypes = {
       readonly totalAmount: CodecTypes['pg/numeric@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly BookingDiscount: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly bookingId: CodecTypes['pg/int4@1']['input'];
+      readonly couponCode: CodecTypes['pg/text@1']['input'] | null;
+      readonly original: CodecTypes['pg/numeric@1']['input'];
+      readonly rule: CodecTypes['pg/text@1']['input'];
+    };
     readonly BookingPaymentTerms: {
       readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
       readonly bkash: CodecTypes['pg/text@1']['input'] | null;
@@ -688,6 +713,12 @@ export type FieldInputTypes = {
     readonly BookingSettings: {
       readonly guestBookingEnabled: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Coupon: {
+      readonly archived: CodecTypes['pg/bool@1']['input'];
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly settings: CodecTypes['pg/text@1']['input'];
     };
     readonly CustomerAccount: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -765,6 +796,11 @@ export type FieldInputTypes = {
       readonly itineraryId: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly GroupOffer: {
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly settings: CodecTypes['pg/text@1']['input'];
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
     };
     readonly Hotel: {
       readonly address: CodecTypes['pg/text@1']['input'] | null;
@@ -1013,6 +1049,13 @@ export type StorageColumnTypes = {
       readonly totalAmount: CodecTypes['pg/numeric@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly BookingDiscount: {
+      readonly amount: CodecTypes['pg/numeric@1']['output'];
+      readonly bookingId: CodecTypes['pg/int4@1']['output'];
+      readonly couponCode: CodecTypes['pg/text@1']['output'] | null;
+      readonly original: CodecTypes['pg/numeric@1']['output'];
+      readonly rule: CodecTypes['pg/text@1']['output'];
+    };
     readonly BookingPaymentTerms: {
       readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
       readonly bkash: CodecTypes['pg/text@1']['output'] | null;
@@ -1038,6 +1081,12 @@ export type StorageColumnTypes = {
     readonly BookingSettings: {
       readonly guestBookingEnabled: CodecTypes['pg/bool@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Coupon: {
+      readonly archived: CodecTypes['pg/bool@1']['output'];
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly settings: CodecTypes['pg/text@1']['output'];
     };
     readonly CustomerAccount: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1115,6 +1164,11 @@ export type StorageColumnTypes = {
       readonly itineraryId: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly GroupOffer: {
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly settings: CodecTypes['pg/text@1']['output'];
+      readonly tourId: CodecTypes['pg/int4@1']['output'];
     };
     readonly Hotel: {
       readonly address: CodecTypes['pg/text@1']['output'] | null;
@@ -1363,6 +1417,13 @@ export type StorageColumnInputTypes = {
       readonly totalAmount: CodecTypes['pg/numeric@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly BookingDiscount: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly bookingId: CodecTypes['pg/int4@1']['input'];
+      readonly couponCode: CodecTypes['pg/text@1']['input'] | null;
+      readonly original: CodecTypes['pg/numeric@1']['input'];
+      readonly rule: CodecTypes['pg/text@1']['input'];
+    };
     readonly BookingPaymentTerms: {
       readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
       readonly bkash: CodecTypes['pg/text@1']['input'] | null;
@@ -1388,6 +1449,12 @@ export type StorageColumnInputTypes = {
     readonly BookingSettings: {
       readonly guestBookingEnabled: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Coupon: {
+      readonly archived: CodecTypes['pg/bool@1']['input'];
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly settings: CodecTypes['pg/text@1']['input'];
     };
     readonly CustomerAccount: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1465,6 +1532,11 @@ export type StorageColumnInputTypes = {
       readonly itineraryId: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly GroupOffer: {
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly settings: CodecTypes['pg/text@1']['input'];
+      readonly tourId: CodecTypes['pg/int4@1']['input'];
     };
     readonly Hotel: {
       readonly address: CodecTypes['pg/text@1']['input'] | null;
@@ -1726,6 +1798,7 @@ export namespace Models {
     accountBooking: public_CustomerBooking | null;
     customer: public_User | null;
     departure: public_Departure;
+    discount: public_BookingDiscount | null;
     guide: public_User | null;
     passengers: public_Passenger[];
     paymentTerms: public_BookingPaymentTerms | null;
@@ -1737,6 +1810,7 @@ export namespace Models {
       | 'accountBooking'
       | 'customer'
       | 'departure'
+      | 'discount'
       | 'guide'
       | 'passengers'
       | 'paymentTerms'
@@ -1744,6 +1818,16 @@ export namespace Models {
       | 'release'
       | 'roomHolds'
       | 'roomOption';
+  };
+  export type public_BookingDiscount = {
+    amount: CodecTypes['pg/numeric@1']['output'];
+    bookingId: CodecTypes['pg/int4@1']['output'];
+    couponCode: CodecTypes['pg/text@1']['output'] | null;
+    original: CodecTypes['pg/numeric@1']['output'];
+    rule: CodecTypes['pg/text@1']['output'];
+    booking: public_Booking;
+    coupon: public_Coupon | null;
+    readonly [RelationKeys]?: 'booking' | 'coupon';
   };
   export type public_BookingPaymentTerms = {
     bankTransfer: CodecTypes['pg/text@1']['output'] | null;
@@ -1777,6 +1861,14 @@ export namespace Models {
     guestBookingEnabled: CodecTypes['pg/bool@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_Coupon = {
+    archived: CodecTypes['pg/bool@1']['output'];
+    code: CodecTypes['pg/text@1']['output'];
+    revision: CodecTypes['pg/int4@1']['output'];
+    settings: CodecTypes['pg/text@1']['output'];
+    uses: public_BookingDiscount[];
+    readonly [RelationKeys]?: 'uses';
   };
   export type public_CustomerAccount = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1893,6 +1985,13 @@ export namespace Models {
     hotelStays: public_HotelStay[];
     itinerary: public_Itinerary;
     readonly [RelationKeys]?: 'hotelStays' | 'itinerary';
+  };
+  export type public_GroupOffer = {
+    revision: CodecTypes['pg/int4@1']['output'];
+    settings: CodecTypes['pg/text@1']['output'];
+    tourId: CodecTypes['pg/int4@1']['output'];
+    tour: public_Tour;
+    readonly [RelationKeys]?: 'tour';
   };
   export type public_Hotel = {
     address: CodecTypes['pg/text@1']['output'] | null;
@@ -2073,11 +2172,13 @@ export namespace Models {
     title: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     departures: public_Departure[];
+    groupOffer: public_GroupOffer | null;
     guide: public_TourGuide | null;
     itineraries: public_Itinerary[];
     paymentPolicy: public_TourPaymentPolicy | null;
     savedBy: public_SavedTour[];
-    readonly [RelationKeys]?: 'departures' | 'guide' | 'itineraries' | 'paymentPolicy' | 'savedBy';
+    readonly [RelationKeys]?:
+      'departures' | 'groupOffer' | 'guide' | 'itineraries' | 'paymentPolicy' | 'savedBy';
   };
   export type public_TourGuide = {
     accommodation: CodecTypes['pg/text@1']['output'] | null;
@@ -2150,9 +2251,11 @@ export declare const models: {
     BlogPostTag: Models.public_BlogPostTag;
     BlogTag: Models.public_BlogTag;
     Booking: Models.public_Booking;
+    BookingDiscount: Models.public_BookingDiscount;
     BookingPaymentTerms: Models.public_BookingPaymentTerms;
     BookingRoomHold: Models.public_BookingRoomHold;
     BookingSettings: Models.public_BookingSettings;
+    Coupon: Models.public_Coupon;
     CustomerAccount: Models.public_CustomerAccount;
     CustomerBooking: Models.public_CustomerBooking;
     Departure: Models.public_Departure;
@@ -2162,6 +2265,7 @@ export declare const models: {
     DepartureRoomOption: Models.public_DepartureRoomOption;
     DepartureVehicle: Models.public_DepartureVehicle;
     Destination: Models.public_Destination;
+    GroupOffer: Models.public_GroupOffer;
     Hotel: Models.public_Hotel;
     HotelStay: Models.public_HotelStay;
     Itinerary: Models.public_Itinerary;
@@ -2727,6 +2831,71 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly BookingDiscount: {
+              columns: {
+                readonly amount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly bookingId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly couponCode: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly original: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly rule: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['bookingId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BookingDiscount_couponCode_idx_0fdea78d';
+                  readonly prefix: 'BookingDiscount_couponCode_idx';
+                  readonly columns: readonly ['couponCode'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingDiscount';
+                    readonly columns: readonly ['bookingId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingDiscount';
+                    readonly columns: readonly ['couponCode'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Coupon';
+                    readonly columns: readonly ['code'];
+                  };
+                },
+              ];
+            };
             readonly BookingPaymentTerms: {
               columns: {
                 readonly bankTransfer: {
@@ -2926,6 +3095,38 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Coupon: {
+              columns: {
+                readonly archived: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly code: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly settings: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['code'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -3537,6 +3738,42 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Itinerary';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly GroupOffer: {
+              columns: {
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly settings: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly tourId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['tourId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GroupOffer';
+                    readonly columns: readonly ['tourId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tour';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5013,6 +5250,10 @@ type ContractBase = Omit<
     };
     readonly BlogTag: { readonly namespace: 'public' & NamespaceId; readonly model: 'BlogTag' };
     readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
+    readonly BookingDiscount: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BookingDiscount';
+    };
     readonly BookingPaymentTerms: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BookingPaymentTerms';
@@ -5025,6 +5266,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BookingSettings';
     };
+    readonly Coupon: { readonly namespace: 'public' & NamespaceId; readonly model: 'Coupon' };
     readonly CustomerAccount: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CustomerAccount';
@@ -5057,6 +5299,10 @@ type ContractBase = Omit<
     readonly Destination: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Destination';
+    };
+    readonly GroupOffer: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GroupOffer';
     };
     readonly Hotel: { readonly namespace: 'public' & NamespaceId; readonly model: 'Hotel' };
     readonly HotelStay: { readonly namespace: 'public' & NamespaceId; readonly model: 'HotelStay' };
@@ -5539,6 +5785,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly discount: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingDiscount';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookingId'];
+                };
+              };
               readonly guide: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -5647,6 +5905,67 @@ type ContractBase = Omit<
                 readonly status: { readonly column: 'status' };
                 readonly totalAmount: { readonly column: 'totalAmount' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly BookingDiscount: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly bookingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly couponCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly original: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly rule: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly booking: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['bookingId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly coupon: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Coupon';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['couponCode'];
+                  readonly targetFields: readonly ['code'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BookingDiscount';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly bookingId: { readonly column: 'bookingId' };
+                readonly couponCode: { readonly column: 'couponCode' };
+                readonly original: { readonly column: 'original' };
+                readonly rule: { readonly column: 'rule' };
               };
             };
           };
@@ -5833,6 +6152,49 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly guestBookingEnabled: { readonly column: 'guestBookingEnabled' };
                 readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly Coupon: {
+            readonly fields: {
+              readonly archived: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly settings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly uses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingDiscount';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['code'];
+                  readonly targetFields: readonly ['couponCode'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Coupon';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly archived: { readonly column: 'archived' };
+                readonly code: { readonly column: 'code' };
+                readonly revision: { readonly column: 'revision' };
+                readonly settings: { readonly column: 'settings' };
               };
             };
           };
@@ -6530,6 +6892,42 @@ type ContractBase = Omit<
                 readonly itineraryId: { readonly column: 'itineraryId' };
                 readonly name: { readonly column: 'name' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly GroupOffer: {
+            readonly fields: {
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly settings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tourId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly tour: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tour' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'GroupOffer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly revision: { readonly column: 'revision' };
+                readonly settings: { readonly column: 'settings' };
+                readonly tourId: { readonly column: 'tourId' };
               };
             };
           };
@@ -7670,6 +8068,18 @@ type ContractBase = Omit<
                   readonly model: 'Departure';
                 };
                 readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
+              readonly groupOffer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GroupOffer';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['tourId'];

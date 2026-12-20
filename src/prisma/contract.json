@@ -24,6 +24,10 @@
       "model": "Booking",
       "namespace": "public"
     },
+    "BookingDiscount": {
+      "model": "BookingDiscount",
+      "namespace": "public"
+    },
     "BookingPaymentTerms": {
       "model": "BookingPaymentTerms",
       "namespace": "public"
@@ -34,6 +38,10 @@
     },
     "BookingSettings": {
       "model": "BookingSettings",
+      "namespace": "public"
+    },
+    "Coupon": {
+      "model": "Coupon",
       "namespace": "public"
     },
     "CustomerAccount": {
@@ -70,6 +78,10 @@
     },
     "Destination": {
       "model": "Destination",
+      "namespace": "public"
+    },
+    "GroupOffer": {
+      "model": "GroupOffer",
       "namespace": "public"
     },
     "Hotel": {
@@ -1003,6 +1015,22 @@
                   "namespace": "public"
                 }
               },
+              "discount": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingDiscount",
+                  "namespace": "public"
+                }
+              },
               "guide": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1193,6 +1221,100 @@
               },
               "namespaceId": "public",
               "table": "Booking"
+            }
+          },
+          "BookingDiscount": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "couponCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "original": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "rule": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "coupon": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "couponCode"
+                  ],
+                  "targetFields": [
+                    "code"
+                  ]
+                },
+                "to": {
+                  "model": "Coupon",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "couponCode": {
+                  "column": "couponCode"
+                },
+                "original": {
+                  "column": "original"
+                },
+                "rule": {
+                  "column": "rule"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingDiscount"
             }
           },
           "BookingPaymentTerms": {
@@ -1492,6 +1614,73 @@
               },
               "namespaceId": "public",
               "table": "BookingSettings"
+            }
+          },
+          "Coupon": {
+            "fields": {
+              "archived": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "settings": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "uses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "code"
+                  ],
+                  "targetFields": [
+                    "couponCode"
+                  ]
+                },
+                "to": {
+                  "model": "BookingDiscount",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "archived": {
+                  "column": "archived"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "settings": {
+                  "column": "settings"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Coupon"
             }
           },
           "CustomerAccount": {
@@ -2541,6 +2730,64 @@
               },
               "namespaceId": "public",
               "table": "Destination"
+            }
+          },
+          "GroupOffer": {
+            "fields": {
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "settings": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "revision": {
+                  "column": "revision"
+                },
+                "settings": {
+                  "column": "settings"
+                },
+                "tourId": {
+                  "column": "tourId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "GroupOffer"
             }
           },
           "Hotel": {
@@ -4281,6 +4528,22 @@
                   "namespace": "public"
                 }
               },
+              "groupOffer": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "GroupOffer",
+                  "namespace": "public"
+                }
+              },
               "guide": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -5633,6 +5896,86 @@
                 }
               ]
             },
+            "BookingDiscount": {
+              "columns": {
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "couponCode": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "original": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "rule": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingDiscount"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "couponCode"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingDiscount"
+                  },
+                  "target": {
+                    "columns": [
+                      "code"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Coupon"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "couponCode"
+                  ],
+                  "name": "BookingDiscount_couponCode_idx_0fdea78d",
+                  "prefix": "BookingDiscount_couponCode_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "bookingId"
+                ]
+              },
+              "uniques": []
+            },
             "BookingPaymentTerms": {
               "columns": {
                 "bankTransfer": {
@@ -5882,6 +6225,42 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Coupon": {
+              "columns": {
+                "archived": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "code": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "settings": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "code"
                 ]
               },
               "uniques": []
@@ -6653,6 +7032,51 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "GroupOffer": {
+              "columns": {
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "settings": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "tourId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tourId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "GroupOffer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tour"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "tourId"
                 ]
               },
               "uniques": []
@@ -8573,7 +8997,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "99eebb14d79746b05a7b9af953756fc83d9e9f3490db60a721da58458cb40f54"
+    "storageHash": "80d5eb9ee430538e7e5bc846797d920f25ddc861691ed83f073ecff1af0cd49c"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

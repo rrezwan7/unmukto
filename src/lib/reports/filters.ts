@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 
 export const sources = { real: "Real data", demo: "Demo data", all: "All data" };
-export const tabs = { tours: "Tour summary", transactions: "Transactions", balances: "Outstanding balances" };
+export const tabs = { tours: "Tour summary", transactions: "Transactions", balances: "Outstanding balances", discounts: "Discounts" };
 export const periods = {
   today: "Today", yesterday: "Yesterday", week: "This week", month: "This month",
   last: "Last month", all: "All time", custom: "Custom dates",

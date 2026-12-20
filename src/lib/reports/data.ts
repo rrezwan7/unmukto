@@ -24,7 +24,7 @@ export async function loadReport(f: Filters) {
       FROM "Booking" b JOIN "Departure" d ON d.id=b."departureId"
       JOIN "Tour" t ON t.id=d."tourId" LEFT JOIN "User" u ON u.id=b."customerId"
     )
-    SELECT c.*, (SELECT count(*)::int FROM "Passenger" WHERE "bookingId"=c.id) AS guests,
+    SELECT c.*, x."couponCode" AS code, x.original::text AS original, x.amount::text AS discount, (SELECT count(*)::int FROM "Passenger" WHERE "bookingId"=c.id) AS guests,
       coalesce(bt."refundAmount",0)::text AS refund,
       coalesce(bt."refundReference",'') AS "refundRef",
       coalesce(to_char(bt."cancelledAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI'),'') AS cancelled,
@@ -37,15 +37,16 @@ export async function loadReport(f: Filters) {
                        ELSE p."createdAt" END) AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI')
         ) ORDER BY p.id) FROM "Payment" p WHERE p."bookingId"=c.id),'[]')::text AS entries
     FROM classified c LEFT JOIN "BookingPaymentTerms" bt ON bt."bookingId"=c.id
+    LEFT JOIN "BookingDiscount" x ON x."bookingId"=c.id
     WHERE (${f.source}::text='all' OR c.source=${f.source}::text)
     ORDER BY c.departure, c.trip, c.id
   `.returnsRow({
     id: "pg/int4@1", tour: "pg/int4@1", trip: "pg/int4@1", guests: "pg/int4@1",
     reference: text, status: text, due: text, fare: text, paid: text, customer: text, phone: text, title: text,
     departure: text, source: text, refund: text, refundRef: text, cancelled: text,
-    refunded: text, entries: text,
+    refunded: text, entries: text, code: text, original: text, discount: text,
   }).build());
-  return buildReport(rows.map(({ entries, ...row }) => ({
-    ...row, payments: JSON.parse(entries) as Payment[],
+  return buildReport(rows.map(({ entries, original, discount, code, ...row }) => ({
+    ...row, discount: discount ? { amount: discount, original, couponCode: code } : undefined, payments: JSON.parse(entries) as Payment[],
   })), f);
 }

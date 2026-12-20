@@ -237,6 +237,36 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Coupons and promotional offers (Phase 3K)
+
+- **Admin → Setup → Coupons** manages fixed BDT and percentage codes.
+  Codes support optional percentage caps, a minimum booking value, tour
+  selection, inclusive Bangladesh dates, total and per-account limits,
+  pausing, and permanent archiving. Codes are private by default.
+- **Group discounts** applies the highest eligible tier per adult. Staff can
+  also open it from Edit Tour. It starts disabled. Coupons cover passenger
+  fares, group savings cover adults, and neither reduces room surcharges.
+  The larger saving wins. Ties preserve the coupon.
+- Public offers appear on tour cards and detail pages. The existing homepage
+  banner editor remains available for separately scheduled campaigns.
+  Checkout accepts private codes and shows the original fare, savings,
+  net fare, capped deposit and remaining balance in Bangla and English.
+- The server locks coupon usage across departures and recalculates the quote
+  before booking. BookingDiscount preserves the winning rule and amounts
+  for existing bookings, customer trip details, vouchers and admin review.
+  Refunds still use verified payments. Active holds and submitted payments
+  reserve a use. Expired unpaid holds free it. Transfers first reported
+  after a coupon expires with the hold can be returned or rejected only.
+  Confirmed redemptions remain consumed after cancellation.
+- **Reports → Discounts** groups confirmed and completed bookings by offer
+  and departure date. Net booked includes unpaid balances. PDF and Excel
+  keep real and demo groups separate, as do coupon limits.
+- Migration 15, `20261220T2015_tour_discounts`, adds Coupon, GroupOffer and
+  BookingDiscount. Only local databases have this migration. Apply and verify
+  it with owner approval before merging to main. The localhost demo has
+  TRIP10 (10% off, up to ৳300) and ৳200 off each adult for Sajek groups
+  of two or more. No offers are seeded on the hosted database.
+
 ## Tour and itinerary editing
 
 - Open **Admin → Tours → Edit tour** for the title, description, cover image,
@@ -662,6 +692,18 @@ instructions.
 
 ## Verification
 
+- 2026-12-21 Phase 3K passed lint, typecheck, the production webpack build
+  and all 83 tests with no skips. Prisma verified the new contract against
+  isolated PostgreSQL. Browser checks covered coupon creation, disabling
+  and reenabling, public and private visibility, Bangla mobile checkout,
+  English desktop checkout, group pricing, expiry and concurrent last-use
+  reservations on different departures. Only one reservation succeeded.
+  A pending transfer retained its coupon through hold expiry. A transfer
+  reported after release could not be approved. A ৳1,200 fare with TRIP10
+  left ৳580 due after a verified ৳500 deposit. The voucher downloaded,
+  the report showed ৳1,080 net booked, and PDF and Excel exports worked.
+  No hosted writes or outbound customer emails.
+
 - 2026-12-20 Phase 3I passed lint, TypeScript, the production webpack build
   and all 77 tests. Chrome at 320–1440 px exercised local photo upload and
   cleanup, reordering, hidden entries, draft isolation, preview switching,
@@ -901,8 +943,7 @@ configure only an isolated localhost test server to run those checks.
 ## Implementation plan
 
 - On 2026-12-21 the owner deferred Phase 3J (SEO, Google indexing and
-  search visibility) for a future milestone. Next up for planning is
-  Phase 3K (discount coupons and promotional offers).
+  search visibility) for a future milestone. Phase 3K is ready for local review.
 
 ### 1. Production admin access
 

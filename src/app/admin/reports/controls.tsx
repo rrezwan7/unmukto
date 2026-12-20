@@ -21,7 +21,7 @@ export function Controls({ f, tours, trips }: {
             <option value="activity">Transaction</option><option value="departure">Departure</option>
           </select>
         </label>}
-        <label>{f.tab === "tours" ? "Departure dates" : "Period"}
+        <label>{f.tab !== "transactions" ? "Departure dates" : "Period"}
           <select name="period" className={input} value={period} onChange={e => setPeriod(e.target.value as Filters["period"])}>
             {Object.entries(periods).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
           </select>
@@ -55,7 +55,7 @@ export function Controls({ f, tours, trips }: {
       </>}
       {f.tab !== "tours" && <label className="col-span-2">Search
         <input type="search" name="q" defaultValue={f.q} maxLength={120} className={input}
-          placeholder={f.tab === "transactions" ? "Name, phone, booking or transaction ID" : "Name, phone or booking"} />
+          placeholder={f.tab === "discounts" ? "Coupon code or offer" : f.tab === "transactions" ? "Name, phone, booking or transaction ID" : "Name, phone or booking"} />
       </label>}
       <div className="flex min-h-10 items-center gap-3">
         <button className="min-h-10 cursor-pointer rounded-lg bg-[#193d32] px-4 text-sm text-white hover:bg-[#275940]">Apply</button>

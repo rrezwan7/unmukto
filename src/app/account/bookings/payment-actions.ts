@@ -1,5 +1,6 @@
 "use server";
 
+import { expiredCouponHold, releasedCouponNote } from "@/lib/offers-server";
 import { redirect } from "next/navigation";
 import { englishBookings } from "./language";
 import { revalidatePath } from "next/cache";
@@ -101,7 +102,9 @@ export async function manageBookingPayment(
       }
       const existing = await Payment.where({ manualVerificationKey: `${channel.method}:${reference.toUpperCase()}` }).first();
       if (existing) return { error: en ? "That transaction ID has already been verified." : "এই ট্রানজ্যাকশন আইডি আগে যাচাই করা হয়েছে।" };
+      const released = booking.status === "PENDING" && await expiredCouponHold(tx, bookingId);
       const payment = await Payment.create({
+        ...(released && { notes: releasedCouponNote }),
         bookingId, method: channel.method, amount: takaString(amount), referenceNumber: reference, status: "PENDING",
       });
       notice = { kind: "submitted", paymentId: payment.id, amount: payment.amount };

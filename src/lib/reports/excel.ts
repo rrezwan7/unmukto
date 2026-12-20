@@ -19,7 +19,7 @@ export function reportExcel(report: Report) {
   });
   return write(report.groups.map(group => ({
     sheet: group.label,
-    columns: report.columns.map(name => ({ width: ["Tour", "Customer", "Booking", "Reference"].includes(name) ? 32 : 22 })),
+    columns: report.columns.map(name => ({ width: ["Tour", "Customer", "Booking", "Reference", "Offer"].includes(name) ? 32 : 22 })),
     data: [
       [{ ...heading("Unmukto · " + report.title + " · " + group.label + " (BDT)"), span: report.columns.length }],
       [{ value: report.description, span: report.columns.length, wrap: true }],

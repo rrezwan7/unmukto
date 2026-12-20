@@ -4,6 +4,7 @@ import type { BookingNotice } from "@/lib/booking-email";
 import { notifyCustomer } from "@/lib/booking-notifications";
 import { db } from "@/prisma/db";
 import { bookingRoomHolds, checkoutLodgingSetting, lockHeldRooms, planCheckoutRoomHolds } from "@/lib/booking-room-holds";
+import { expiredCouponHold, releasedCouponNote } from "@/lib/offers-server";
 import { committedSeatCounts, lockDeparture, passengerNeedsSeat, transportSeatCapacity } from "@/lib/reservation-inventory";
 import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
 import { depositRequired, takaMinor, takaString } from "@/lib/tour-payment-rules";
@@ -51,6 +52,7 @@ export async function confirmGuestBookingManually({
         ? await tx.orm.public.Payment.where({ id: paymentId, bookingId }).first() : null;
       if (payment?.status === "APPROVED") return { confirmed: true };
       if (paymentId && (!payment || payment.status !== "PENDING")) return { error: "Payment is no longer pending." };
+      if (payment?.notes === releasedCouponNote) return { error: releasedCouponNote };
       const paid = takaMinor(booking.paidAmount);
       const quotedTotal = takaMinor(booking.totalAmount);
       if (paid === null || quotedTotal === null) return { error: "Review the booking balance." };
@@ -89,7 +91,7 @@ export async function confirmGuestBookingManually({
         return { error: "Only a pending reservation can be confirmed." };
       }
       const late = !lockedBooking?.active;
-      if (late && !payment) {
+      if (!payment && (late || await expiredCouponHold(tx, bookingId))) {
         return { error: "The hold has expired. Review availability before arranging another reservation." };
       }
       if (booking.roomOptionId !== null && form.get("lodgingVerified") !== "on") {

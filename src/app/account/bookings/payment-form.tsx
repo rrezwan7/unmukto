@@ -31,13 +31,14 @@ function Instructions({ text, en }: { text: string; en: boolean }) {
   );
 }
 
-export function PaymentForm({ english: en, bookingId, departureId, minimum, due, channels, holdUntil, departureMs, serverNow }: {
+export function PaymentForm({ english: en, bookingId, departureId, minimum, due, channels, couponHold, holdUntil, departureMs, serverNow }: {
   english: boolean;
   bookingId: number;
   departureId: number;
   minimum: string;
   due: string;
   channels: Channel[];
+  couponHold?: boolean;
   holdUntil?: number;
   departureMs: number;
   serverNow: number;
@@ -75,7 +76,7 @@ export function PaymentForm({ english: en, bookingId, departureId, minimum, due,
     <div className="space-y-4 pt-2 [&_input]:accent-[#11644f] [&_fieldset]:min-w-0 [&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-xl [&_button[type=submit]]:bg-[#254f3e] [&_button[type=submit]]:py-3 [&_button[type=submit]]:text-base [&_button[type=submit]]:text-white">
       {expired ? (
         <p role="alert" className="rounded-xl bg-amber-50 p-4 font-semibold text-amber-950">
-          {en ? "Hold expired. Do not send money. Report only a transfer already made. Availability will be checked again." : "সংরক্ষণের সময় শেষ। নতুন করে টাকা পাঠাবেন না। আগে পাঠিয়ে থাকলে যাচাইয়ের জন্য তথ্য দিন। আসন ও রুমের প্রাপ্যতা আবার যাচাই করা হবে।"}
+          {couponHold ? (en ? "Coupon hold expired. Do not send money. Report an earlier transfer here for a return, or reserve again." : "কুপনের সময় শেষ। টাকা পাঠাবেন না। আগে পাঠানো টাকা ফেরতের জন্য তথ্য দিন অথবা আবার বুকিং করুন।") : en ? "Hold expired. Do not send money. Report only a transfer already made. Availability will be checked again." : "সংরক্ষণের সময় শেষ। নতুন করে টাকা পাঠাবেন না। আগে পাঠিয়ে থাকলে যাচাইয়ের জন্য তথ্য দিন। আসন ও রুমের প্রাপ্যতা আবার যাচাই করা হবে।"}
         </p>
       ) : seconds !== null && (
         <div className="sticky top-2 z-10 flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-amber-950">
