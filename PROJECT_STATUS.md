@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-20 (Asia/Dhaka)
+Last updated: 2026-12-21 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -899,6 +899,10 @@ Two native PostgreSQL migration tests may skip without `TEST_DATABASE_URL`;
 configure only an isolated localhost test server to run those checks.
 
 ## Implementation plan
+
+- On 2026-12-21 the owner deferred Phase 3J (SEO, Google indexing and
+  search visibility) for a future milestone. Next up for planning is
+  Phase 3K (discount coupons and promotional offers).
 
 ### 1. Production admin access
 
