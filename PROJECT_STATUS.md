@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 14 on 2026-12-20 (Asia/Dhaka). Prisma
+The shared schema reached migration 15 on 2026-12-21 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -262,8 +262,9 @@ departure allocation/availability and passenger seat assignment before this sess
   and departure date. Net booked includes unpaid balances. PDF and Excel
   keep real and demo groups separate, as do coupon limits.
 - Migration 15, `20261220T2015_tour_discounts`, adds Coupon, GroupOffer and
-  BookingDiscount. Only local databases have this migration. Apply and verify
-  it with owner approval before merging to main. The localhost demo has
+  BookingDiscount. It was applied to hosted PostgreSQL on 2026-12-21.
+  Full verification passed with no pending migrations. Counts remained at
+  10 tours, 22 bookings and 15 payments. The localhost demo has
   TRIP10 (10% off, up to ৳300) and ৳200 off each adult for Sajek groups
   of two or more. No offers are seeded on the hosted database.
 
@@ -948,7 +949,7 @@ configure only an isolated localhost test server to run those checks.
 ## Implementation plan
 
 - On 2026-12-21 the owner deferred Phase 3J (SEO, Google indexing and
-  search visibility) for a future milestone. Phase 3K is ready for local review.
+  search visibility) for a future milestone. The owner approved Phase 3K for release.
 
 ### 1. Production admin access
 
