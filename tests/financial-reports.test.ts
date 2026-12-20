@@ -63,3 +63,16 @@ test("both exports support Bengali, multiple sources and multiple pages", async 
   const pdf = (await reportPdf(r)).toString("latin1");
   assert.ok((pdf.match(/\/Type \/Page\b/g) ?? []).length > 2);
 });
+
+test("discount reports use confirmed fare snapshots once per booking and keep demo totals separate", async () => {
+  const coupon = { ...booking, discount: { original: "1350", amount: "150", couponCode: "HELLO" } };
+  const group = { ...demo, status: "COMPLETED", discount: { original: "1500", amount: "300", couponCode: null } };
+  const rows = [coupon, group, booking, demo, { ...coupon, status: "PENDING" }];
+  const f = filters({ tab: "discounts", source: "all", period: "all" });
+  const r = buildReport(rows, f);
+  assert.deepEqual(r.groups[0].summary.map(([,value]) => value), [255000,15000,0,240000].map(BigInt));
+  assert.deepEqual(r.groups[1].summary.map(([,value]) => value), [150000,0,30000,120000].map(BigInt));
+  assert.equal(buildReport(rows,{ ...f, q:"hello" }).groups[0].rows.length, 1);
+  assert.equal((await reportExcel(r)).subarray(0,2).toString(), "PK");
+  assert.equal((await reportPdf(r)).subarray(0,4).toString(), "%PDF");
+});

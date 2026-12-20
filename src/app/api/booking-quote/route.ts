@@ -1,3 +1,4 @@
+import { getCustomerSession } from "@/customer-auth";
 import { bookingIdIsValid, getDepartureBookingQuote } from "@/lib/departure-booking-quote";
 import { checkoutLodgingSetting } from "@/lib/booking-room-holds";
 import { guestBookingIsEnabled } from "@/lib/booking-settings";
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "ভাড়া হিসাবের জন্য যাত্রী ও রুমের তথ্য দিন।" }, { status: 400 });
   }
 
-  const { departureId, roomOptionId, adults, children, infants } = input as Record<string, unknown>;
+  const { departureId, roomOptionId, adults, children, infants, coupon } = input as Record<string, unknown>;
   if (
     !bookingIdIsValid(departureId) || !bookingIdIsValid(roomOptionId) ||
     !bookingIdIsValid(adults) || !countIsValid(children) || !countIsValid(infants)
@@ -25,16 +26,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await getDepartureBookingQuote(departureId, roomOptionId, { adults, children, infants });
+    const session = coupon ? await getCustomerSession() : null;
+    const result = await getDepartureBookingQuote(departureId, roomOptionId, { adults, children, infants }, undefined, coupon, session?.customerAccountId);
     if (result.error !== undefined) {
-      return Response.json({ error: result.error }, { status: result.status });
+      return Response.json({ error: result.error, ...("couponError" in result && { couponError: true }) }, { status: result.status });
     }
     const cancelBefore = result.policy ? cancellationDeadline(result.departureMs, result.policy.cancellationDays) : 0;
     const lodging = await checkoutLodgingSetting(departureId);
     return Response.json({
       quote: result.quote,
+      saving: result.saving,
       quoteVersion: result.quoteVersion,
-      guestBookingEnabled: !result.policy && await guestBookingIsEnabled(),
+      guestBookingEnabled: !result.requiresAccount && !result.policy && await guestBookingIsEnabled(),
       lodgingHoldsEnabled: lodging.enabled,
       manualPaymentSetupRequired: result.manualPaymentSetupRequired,
       ...(result.policy && {

@@ -9,6 +9,7 @@ type Props = {
   departureId: number;
   roomOptionId: number;
   quoteVersion: string;
+  coupon?: string;
   counts: PassengerCounts;
   lodgingHoldsEnabled: boolean;
   manualPayment: boolean;
@@ -25,6 +26,7 @@ export function ReservationForm({
   departureId,
   roomOptionId,
   quoteVersion,
+  coupon,
   counts,
   lodgingHoldsEnabled,
   manualPayment,
@@ -97,6 +99,7 @@ export function ReservationForm({
           departureId,
           roomOptionId,
           quoteVersion,
+          coupon,
           reservationKey: key.current,
           mode: customer ? "customer" : undefined,
           lodgingHoldsEnabled,

@@ -10,6 +10,7 @@ export type Voucher = {
   departure: string;
   returnDate: string | null;
   total: string;
+  savings?: string;
   paid: string;
   due: string;
   travellers: { name: string; seat: string; stays: string[] }[];
@@ -97,6 +98,7 @@ export async function voucherPdf(data: Voucher) {
   line((en ? "Departure" : "যাত্রা") + " · " + data.departure, 12);
   if (data.returnDate) line((en ? "Return" : "ফেরা") + " · " + data.returnDate, 12);
   line(en ? "All times are Bangladesh local time." : "সব সময় বাংলাদেশ সময় অনুযায়ী।", 10, false, muted);
+  if (data.savings) line(data.savings, 11, true, green);
   space(85);
   y += 9;
   doc.roundedRect(left, y, width, 64, 9).fill("#EDF3EB");

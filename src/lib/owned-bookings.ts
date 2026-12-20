@@ -4,6 +4,7 @@ import { db } from "@/prisma/db";
 export function ownedBookings(customerAccountId: number, bookingId?: number) {
   return db.orm.public.CustomerBooking.where(bookingId === undefined ? { customerAccountId } : { customerAccountId, bookingId })
     .include("booking", (booking) => booking.select("bookingNumber", "status", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "departureId", "childFeeEnabledAtBooking", "roomOptionId")
+      .include("discount", (d) => d.select("couponCode", "original", "amount"))
       .include("passengers", passengers => passengers.select("id", "name", "passengerType")
         .include("seatAssignment", seat => seat.select("departureId")
           .include("seat", row => row.select("seatNumber"))

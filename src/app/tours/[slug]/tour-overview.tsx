@@ -46,6 +46,7 @@ export function TourOverview({
   whatsapp,
   guide,
   override,
+  offers,
   date,
   en,
 }: {
@@ -54,6 +55,7 @@ export function TourOverview({
   dep?: PublicDeparture;
   whatsapp: string;
   guide: Guide | null;
+  offers?: React.ReactNode;
   override?: Pickup;
   date: string;
   en: boolean;
@@ -221,6 +223,7 @@ export function TourOverview({
         )}
       </dialog>
       <div className="copy">
+        {offers}
         {tour.description && (
           <>
             <h2>{t("ভ্রমণ সম্পর্কে", "About this trip")}</h2>

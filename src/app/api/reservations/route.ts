@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return fail("বুকিংয়ের তথ্য দিন।", 400);
   }
 
-  const { departureId, roomOptionId, reservationKey, quoteVersion, contactName, contactPhone, contactEmail, passengers, mode, lodgingHoldsEnabled } =
+  const { departureId, roomOptionId, reservationKey, quoteVersion, contactName, contactPhone, contactEmail, passengers, mode, lodgingHoldsEnabled, coupon } =
     input as Record<string, unknown>;
   if (
     (mode !== undefined && mode !== "customer") ||
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
         return fail("এই মুহূর্তে অতিথি হিসেবে বুকিং বন্ধ আছে।", 403);
       }
 
-      const result = await getDepartureBookingQuote(departureId, roomOptionId, counts, tx);
+      const result = await getDepartureBookingQuote(departureId, roomOptionId, counts, tx, coupon, customer?.customerAccountId);
       if (result.error !== undefined) return fail(result.error, result.status);
       if (quoteVersion !== result.quoteVersion) {
         return fail("ভাড়া পরিবর্তন হয়েছে। নতুন হিসাব দেখে আবার চেষ্টা করুন।", 409);
@@ -171,6 +171,7 @@ export async function POST(request: Request) {
         roomSurchargeAtBooking: quote.roomSurcharge,
         childFeeEnabledAtBooking: pricing.childFeeEnabled,
       });
+      if (result.saving) await tx.orm.public.BookingDiscount.create({ bookingId: booking.id, ...result.saving });
       await tx.execute(tx.sql.public.Passenger.insert(
         travelers.map((traveler) => ({
           ...traveler,

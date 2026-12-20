@@ -1,3 +1,4 @@
+import { releasedCouponNote } from "@/lib/offers-server";
 import { bookingBalance, takaLabel } from "@/lib/dashboard-summary";
 import { BookingStatus } from "../../booking-status";
 import Link from "next/link";
@@ -63,6 +64,7 @@ async function loadReservations(departureId: number, filter: string, page: numbe
     .select("id", "bookingNumber", "status", "guestContactName", "guestContactPhone",
       "guestContactEmail", "totalAmount", "paidAmount", "dueAmount", "holdExpiresAt", "confirmedAt", "confirmedByGithubId",
       "childFeeEnabledAtBooking", "roomOptionId", "reservationKey", "customerId")
+    .include("discount", (d) => d.select("couponCode", "original", "amount"))
     .include("customer", (customer) => customer.select("name", "phone", "email"))
     .include("roomOption", (room) => room.select("roomType"))
     .include("passengers", (passengers) => passengers.select("id", "name", "passengerType")
@@ -298,6 +300,7 @@ export default async function GuestReservations({
                     <div>
                       <dt className="text-muted-foreground">Quoted total / paid</dt>
                       <dd>৳{booking.totalAmount} / ৳{booking.paidAmount}</dd>
+                      {booking.discount && <dd className="text-emerald-700">৳{booking.discount.original} − ৳{booking.discount.amount} · {booking.discount.couponCode ?? "Group discount"}</dd>}
                       {(takaMinor(booking.dueAmount) ?? BigInt(0)) > BigInt(0) && <dd>Balance due ৳{booking.dueAmount}</dd>}
                     </div>
                     {(booking.reviewStatus === "PENDING" || booking.reviewStatus === "EXPIRED") && booking.holdExpiresAt && (
@@ -358,11 +361,11 @@ export default async function GuestReservations({
                       </li>)}
                     </ul>
                     {pending && <ActionForm key={pending.id} action={reviewPayment.bind(null, departureId, booking.id, pending.id)} submit="Record payment decision">
-                      <p>{booking.reviewStatus === "EXPIRED" ? "The hold expired. Approval rechecks availability." : "Match the amount and transaction ID against your merchant or bank record."}</p>
+                      {pending.notes !== releasedCouponNote && <p>{booking.reviewStatus === "EXPIRED" ? "The hold expired. Approval rechecks availability." : "Match the amount and transaction ID against your merchant or bank record."}</p>}
                       <label className="block">Decision
                         <select className="ml-2 rounded border p-1" name="decision" defaultValue="" required>
                           <option value="" disabled>Select decision</option>
-                          <option value="approve">Verify payment</option>
+                          {pending.notes !== releasedCouponNote && <option value="approve">Verify payment</option>}
                           <option value="reject">Reject unmatched submission</option>
                           <option value="returned">Record a full return already sent</option>
                         </select>

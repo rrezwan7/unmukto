@@ -30,6 +30,7 @@ export default async function EditTourPage({ params }: PageProps<"/admin/tours/[
       <TourDetailsForm initialTour={tour} photos={readPhotos(tour.coverImage, guide?.gallery)} mode={storageMode()} />
       <GuideEditor id={tour.id} />
       <PaymentPolicy tourId={tour.id} />
+      <Link className="block rounded-xl border p-4 font-medium hover:bg-muted" href={"/admin/coupons?tour=" + id}>Group discounts →</Link>
       <ItineraryEditor tourId={tour.id} initialItinerary={itinerary} />
     </main>
   );

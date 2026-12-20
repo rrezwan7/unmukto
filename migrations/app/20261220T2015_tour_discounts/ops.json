@@ -1,0 +1,284 @@
+[
+  {
+    "id": "table.BookingDiscount",
+    "label": "Create table \"BookingDiscount\"",
+    "summary": "Creates table \"BookingDiscount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BookingDiscount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BookingDiscount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BookingDiscount\"",
+        "sql": "CREATE TABLE \"public\".\"BookingDiscount\" (\n  \"amount\" numeric NOT NULL,\n  \"bookingId\" int4 NOT NULL,\n  \"couponCode\" text,\n  \"original\" numeric NOT NULL,\n  \"rule\" text NOT NULL,\n  PRIMARY KEY (\"bookingId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BookingDiscount\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Coupon",
+    "label": "Create table \"Coupon\"",
+    "summary": "Creates table \"Coupon\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Coupon"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Coupon\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Coupon\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Coupon\"",
+        "sql": "CREATE TABLE \"public\".\"Coupon\" (\n  \"archived\" bool DEFAULT false NOT NULL,\n  \"code\" text NOT NULL,\n  \"revision\" int4 NOT NULL,\n  \"settings\" text NOT NULL,\n  PRIMARY KEY (\"code\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Coupon\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Coupon\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.GroupOffer",
+    "label": "Create table \"GroupOffer\"",
+    "summary": "Creates table \"GroupOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "GroupOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"GroupOffer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GroupOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"GroupOffer\"",
+        "sql": "CREATE TABLE \"public\".\"GroupOffer\" (\n  \"revision\" int4 NOT NULL,\n  \"settings\" text NOT NULL,\n  \"tourId\" int4 NOT NULL,\n  PRIMARY KEY (\"tourId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"GroupOffer\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GroupOffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BookingDiscount.BookingDiscount_couponCode_idx_0fdea78d",
+    "label": "Create index \"BookingDiscount_couponCode_idx_0fdea78d\" on \"BookingDiscount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BookingDiscount_couponCode_idx_0fdea78d",
+        "table": "BookingDiscount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BookingDiscount_couponCode_idx_0fdea78d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingDiscount_couponCode_idx_0fdea78d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BookingDiscount_couponCode_idx_0fdea78d\"",
+        "sql": "CREATE INDEX \"BookingDiscount_couponCode_idx_0fdea78d\" ON \"public\".\"BookingDiscount\" (\"couponCode\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BookingDiscount_couponCode_idx_0fdea78d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingDiscount_couponCode_idx_0fdea78d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BookingDiscount.BookingDiscount_bookingId_fkey",
+    "label": "Add foreign key \"BookingDiscount_bookingId_fkey\" on \"BookingDiscount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BookingDiscount_bookingId_fkey",
+        "table": "BookingDiscount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BookingDiscount_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingDiscount_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BookingDiscount_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BookingDiscount\"\nADD CONSTRAINT \"BookingDiscount_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"Booking\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BookingDiscount_bookingId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingDiscount_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BookingDiscount.BookingDiscount_couponCode_fkey",
+    "label": "Add foreign key \"BookingDiscount_couponCode_fkey\" on \"BookingDiscount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BookingDiscount_couponCode_fkey",
+        "table": "BookingDiscount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BookingDiscount_couponCode_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingDiscount_couponCode_fkey",
+          "public",
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BookingDiscount_couponCode_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BookingDiscount\"\nADD CONSTRAINT \"BookingDiscount_couponCode_fkey\"\nFOREIGN KEY (\"couponCode\")\nREFERENCES \"public\".\"Coupon\" (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BookingDiscount_couponCode_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingDiscount_couponCode_fkey",
+          "public",
+          "\"public\".\"BookingDiscount\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.GroupOffer.GroupOffer_tourId_fkey",
+    "label": "Add foreign key \"GroupOffer_tourId_fkey\" on \"GroupOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "GroupOffer_tourId_fkey",
+        "table": "GroupOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"GroupOffer_tourId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GroupOffer_tourId_fkey",
+          "public",
+          "\"public\".\"GroupOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"GroupOffer_tourId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"GroupOffer\"\nADD CONSTRAINT \"GroupOffer_tourId_fkey\"\nFOREIGN KEY (\"tourId\")\nREFERENCES \"public\".\"Tour\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"GroupOffer_tourId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GroupOffer_tourId_fkey",
+          "public",
+          "\"public\".\"GroupOffer\""
+        ]
+      }
+    ]
+  }
+]

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CheckoutSteps } from "@/components/checkout-steps";
-import type { BookingQuote, PassengerCounts } from "@/lib/booking-quote";
+import { fitsPassengerLimits, type BookingQuote, type PassengerCounts } from "@/lib/booking-quote";
+import type { Saving, PublicOffers } from "@/lib/discounts";
+import { CouponField, Offers } from "./offers";
 import { ReservationForm } from "./reservation-form";
 
 import { ArrowRight, CalendarDays, Minus, Plus, ShieldCheck, X } from "lucide-react";
@@ -16,6 +18,7 @@ import { TourOverview } from "./tour-overview";
 type QuoteResponse =
   | {
       quote: BookingQuote;
+      saving: Saving | null;
       quoteVersion: string;
       guestBookingEnabled: boolean;
       lodgingHoldsEnabled: boolean;
@@ -27,7 +30,7 @@ type QuoteResponse =
         refundPercent: number;
       };
     }
-  | { error: string };
+  | { error: string; couponError?: boolean };
 
 type Party = PassengerCounts & { roomOptionId: number };
 const open = (d: PublicDeparture) => d.bookingOpen && d.pricing && d.roomOptions.length > 0;
@@ -35,6 +38,7 @@ function cheapestRoom(departure?: PublicDeparture) {
   return departure?.roomOptions.slice().sort((a, b) => Number(a.surcharge) - Number(b.surcharge))[0];
 }
 type Props = {
+  offers?: PublicOffers;
   data: PublicTourDetail;
   selected: number;
   initialParty: Party | null;
@@ -49,6 +53,7 @@ type Props = {
 
 export function BookingQuoteForm({
   data,
+  offers,
   selected,
   initialParty,
   resume,
@@ -78,6 +83,12 @@ export function BookingQuoteForm({
         : { adults: 1, children: 0, infants: 0, roomOptionId: cheapestRoom(first)?.id ?? 0 },
   });
   const [travelers, setTravelers] = useState(resume && !!current && !!open(current));
+  const [coupon, setCoupon] = useState("");
+  function apply(code: string) {
+    if (coupon === code) return;
+    setResult(null);
+    setCoupon(code);
+  }
   const [retry, setRetry] = useState(0);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [locked, setLocked] = useState(false);
@@ -87,11 +98,11 @@ export function BookingQuoteForm({
     if (location.hash === "#book" && matchMedia("(max-width:900px)").matches) modal.current?.showModal();
   }, []);
   const { id, party } = choice;
+  const storageKey = "unmukto-coupon-" + id;
   const dep = departures.find((d) => d.id === id);
   const room = dep?.roomOptions.find((r) => r.id === party.roomOptionId);
   const ready = !!(dep && open(dep) && room);
   const { adults, children, infants, roomOptionId } = party;
-  const total = adults + children + infants;
   const next =
     "/tours/" +
     encodeURIComponent(tour.slug) +
@@ -125,10 +136,22 @@ export function BookingQuoteForm({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
+        if (resume && !coupon) {
+          try {
+            const stored = sessionStorage.getItem(storageKey);
+            sessionStorage.removeItem(storageKey);
+            if (stored) {
+              setCoupon(stored);
+              return;
+            }
+          } catch {
+            /* Storage can be blocked in private browsing. */
+          }
+        }
         const response = await fetch("/api/booking-quote", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ departureId: id, ...party }),
+          body: JSON.stringify({ departureId: id, ...party, coupon }),
           signal: controller.signal,
         });
         const data = await response.json();
@@ -141,7 +164,7 @@ export function BookingQuoteForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [party, id, retry, ready]);
+  }, [party, id, retry, ready, coupon, resume, storageKey]);
   const valid = ready && result && "quote" in result ? result : null;
   const terms = valid?.paymentTerms;
   const available = valid && !valid.manualPaymentSetupRequired && (customer || valid.guestBookingEnabled);
@@ -182,6 +205,20 @@ export function BookingQuoteForm({
           <div className="between">
             <span>{t("রুম চার্জ", "Room surcharge")}</span>
             {money(valid.quote.roomSurcharge)}
+          </div>
+        </>
+      )}
+      {valid.saving && (
+        <>
+          <div className="between">
+            <span>{t("মূল ভাড়া", "Original price")}</span>
+            <s>{money(valid.saving.original)}</s>
+          </div>
+          <div className="between paid">
+            <span className="min-w-0 break-all">
+              {valid.saving.couponCode ?? t("গ্রুপ ছাড়", "Group discount")}
+            </span>
+            <b>−{money(valid.saving.amount)}</b>
           </div>
         </>
       )}
@@ -279,6 +316,9 @@ export function BookingQuoteForm({
         <>
           <div className="people">
             {(["adults", "children", "infants"] as const).map((key, j) => {
+              const nextParty = { ...party, [key]: party[key] + 1 };
+              const canAdd = room && pricing &&
+                fitsPassengerLimits(nextParty, room, pricing.childFeeEnabled, dep.availableSeats);
               const label = [t("প্রাপ্তবয়স্ক", "Adult"), t("শিশু", "Child"), t("২ বছরের কম", "Under 2")][j];
               return (
                 <div key={key} className="person between">
@@ -303,8 +343,8 @@ export function BookingQuoteForm({
                     <strong>{num(party[key])}</strong>
                     <button
                       aria-label={label + " +"}
-                      disabled={total >= 20}
-                      onClick={() => change({ [key]: party[key] + 1 })}
+                      disabled={!canAdd}
+                      onClick={() => change(nextParty)}
                     >
                       <Plus />
                     </button>
@@ -350,14 +390,24 @@ export function BookingQuoteForm({
                 .join(" · ")}
             </small>
           )}
+          {room && (
+            <CouponField
+              en={en}
+              coupon={coupon}
+              apply={apply}
+              groupWins={Boolean(valid?.saving && !valid.saving.couponCode)}
+            />
+          )}
           {room && !result && <p role="status">{t("ভাড়া হিসাব হচ্ছে…", "Checking fare…")}</p>}
           {result && "error" in result && (
             <p role="alert" className="error">
               {t(
                 result.error,
-                adults + (pricing?.childFeeEnabled ? children : 0) > dep.availableSeats
-                  ? "Not enough seats. Try another date or fewer guests."
-                  : "Check your room capacity and guest count or retry the fare check.",
+                result.couponError
+                  ? "This coupon cannot be used for this booking. Check the code and conditions."
+                  : adults + (pricing?.childFeeEnabled ? children : 0) > dep.availableSeats
+                    ? "Not enough seats. Try another date or fewer guests."
+                    : "Check your room capacity and guest count or retry the fare check.",
               )}{" "}
               <button
                 onClick={() => {
@@ -384,6 +434,13 @@ export function BookingQuoteForm({
                 {!customer && signIn && (
                   <Link
                     className={available ? "link start" : "primary wide"}
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem(storageKey, valid.saving?.couponCode ?? "");
+                      } catch {
+                        /* optional */
+                      }
+                    }}
                     href={"/account/sign-in?next=" + encodeURIComponent(next)}
                   >
                     {t("Google দিয়ে সাইন ইন করুন", "Sign in with Google")}
@@ -420,9 +477,10 @@ export function BookingQuoteForm({
               counts={party}
               roomOptionId={room.id}
               lodgingHoldsEnabled={valid.lodgingHoldsEnabled}
-              manualPayment={!!terms}
+              manualPayment={!!terms && Number(valid.quote.total) > 0}
               customer={customer}
               quoteVersion={valid.quoteVersion}
+              coupon={valid.saving?.couponCode ?? undefined}
               en={en}
               draft={draft}
               setDraft={setDraft}
@@ -470,6 +528,19 @@ export function BookingQuoteForm({
         </p>
       )}
       <TourOverview
+        offers={
+          offers && (
+            <Offers
+              offers={offers}
+              en={en}
+              coupon={coupon}
+              apply={(code) => {
+                apply(code);
+                if (matchMedia("(max-width:900px)").matches) modal.current?.showModal();
+              }}
+            />
+          )
+        }
         data={data}
         title={title}
         dep={dep}

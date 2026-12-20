@@ -38,6 +38,7 @@ import { getPublicTours } from "@/lib/catalog";
 import { matchingTrips, readFilters, type Search } from "@/lib/discovery";
 import { MobilePanel } from "./mobile-panel";
 import { TripSearch } from "./search";
+import { publicOffers } from "@/lib/offers-server";
 import { TripCard } from "./trip-card";
 import "./discovery.css";
 
@@ -120,6 +121,7 @@ export async function Discovery({
   const config = homeSettings(site.publishedRows, preview?.block);
   const now = new Date().getTime();
   const visible = home ? featured(results, config.featured) : results;
+  const offers = await publicOffers(visible, customer?.customerAccountId);
   const banner =
     preview?.block.area === "banner"
       ? (config.banner.items[preview.index] ?? config.banner.items[0])
@@ -177,7 +179,7 @@ export async function Discovery({
             {visible.length ? (
               <div className="grid">
                 {visible.map((trip) => (
-                  <TripCard trip={trip} en={en} key={trip.id} />
+                  <TripCard promoted={Boolean(offers.get(trip.tourId)?.coupons.length || offers.get(trip.tourId)?.tiers.length)} trip={trip} en={en} key={trip.id} />
                 ))}
               </div>
             ) : (

@@ -1,4 +1,5 @@
 import "server-only";
+import { priceOffers } from "./offers-server";
 import { createHash } from "node:crypto";
 import { db } from "@/prisma/db";
 import { calculateBookingQuote, type PassengerCounts } from "@/lib/booking-quote";
@@ -15,6 +16,8 @@ export async function getDepartureBookingQuote(
   roomOptionId: number,
   counts: PassengerCounts,
   tx?: BookingTransaction,
+  coupon?: unknown,
+  account?: number,
 ) {
   const orm = (tx ?? db).orm.public;
   const departure = await orm.Departure
@@ -57,11 +60,14 @@ export async function getDepartureBookingQuote(
   }
   const policy = paymentsAvailable ? await orm.TourPaymentPolicy.where({ tourId: tour.id }).first() : null;
   const manualPaymentSetupRequired = paymentsAvailable && !policy && (takaMinor(quote.total) ?? BigInt(0)) > BigInt(0);
+  const offer = await priceOffers(tour, quote, counts.adults, coupon, account, tx);
+  if (!offer) return { error: "এই বুকিংয়ে কুপনটি প্রযোজ্য নয়। কোড ও শর্ত দেখুন।", couponError: true, status: 409 } as const;
   const quoteVersion = createHash("sha256").update(JSON.stringify([
     departureId, roomOptionId, counts.adults, counts.children, counts.infants,
     pricing.adultFare, pricing.childFare, pricing.childFeeEnabled, room.surcharge, quote.total,
+    ...(offer.saving ? [offer.saving, offer.quote.total] : []),
     ...(policy ? [policy] : []),
   ])).digest("hex");
 
-  return { quote, quoteVersion, departureMs: departure.departureDate.epochMilliseconds, pricing, roomType: room.roomType, policy, manualPaymentSetupRequired };
+  return { ...offer, quoteVersion, departureMs: departure.departureDate.epochMilliseconds, pricing, roomType: room.roomType, policy, manualPaymentSetupRequired };
 }

@@ -7,7 +7,7 @@ import { delivery } from "@/lib/tour-photos";
 import { tourCoverSource } from "@/lib/tour-cover";
 
 const images: Record<string, string> = { "sajek-hills": "0%", "coxs-bazar": "50%", sreemangal: "100%" };
-export function TripCard({ trip, en, savedPage }: { trip: Trip; en: boolean; savedPage?: boolean }) {
+export function TripCard({ trip, en, savedPage, promoted }: { promoted?: boolean; trip: Trip; en: boolean; savedPage?: boolean }) {
   const t = (bn: string, english: string) => (en ? english : bn);
   const locale = en ? "en-GB" : "bn-BD";
   const num = (n: number) => n.toLocaleString(locale);
@@ -40,6 +40,7 @@ export function TripCard({ trip, en, savedPage }: { trip: Trip; en: boolean; sav
         {cover && (
           <Image src={delivery(cover, 840)} fill unoptimized sizes="(max-width:600px) 95vw, 390px" alt="" />
         )}
+        {promoted && status === "open" && <span className="absolute bottom-3 left-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950">{t("বিশেষ ছাড়", "Special offer")}</span>}
         <SaveHeart id={trip.tourId} en={en} title={title} />
         <span className={"badge row " + (status !== "open" ? "closed" : seats <= 4 ? "low" : "")}>
           {status === "full"

@@ -216,6 +216,10 @@ export function Amounts({ booking, en }: { booking: Booking; en: boolean }) {
   const fmt = dashboardFormat(en);
   return (
     <dl className="grid grid-cols-3 gap-2 rounded-xl bg-[#f2f6f1] p-3 sm:p-4">
+      {booking.discount && <div className="col-span-3 border-b pb-2 text-sm text-emerald-800">
+        <dt>{booking.discount.couponCode ?? (en ? "Group discount" : "গ্রুপ ছাড়")}</dt>
+        <dd>{fmt.money(booking.discount.original)} − {fmt.money(booking.discount.amount)}</dd>
+      </div>}
       {[
         [en ? "Total" : "মোট ভাড়া", booking.totalAmount],
         [en ? "Verified" : "যাচাই করা", booking.paidAmount],

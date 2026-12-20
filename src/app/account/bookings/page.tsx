@@ -432,6 +432,7 @@ export default async function CustomerBookingsPage({
                       due={booking.dueAmount}
                       serverNow={now}
                       departureMs={departureMs}
+                      couponHold={!!booking.discount?.couponCode}
                       holdUntil={
                         booking.status === "PENDING" ? booking.holdExpiresAt?.epochMilliseconds : undefined
                       }

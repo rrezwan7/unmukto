@@ -6,6 +6,7 @@ import { display, type Report } from "./financial";
 const green = "#183F33";
 const segmenter = new Intl.Segmenter("bn", { granularity: "grapheme" });
 const widths = {
+  discounts: [275, 95, 140, 135, 145],
   tours: [175, 88, 52, 96, 95, 94, 95, 95],
   transactions: [95, 110, 110, 115, 72, 108, 92, 88],
   balances: [74, 110, 84, 100, 111, 72, 72, 84, 83],

@@ -18,6 +18,7 @@ import { getPublicTours, getPublicTourBySlug } from "@/lib/catalog";
 import { publicGuide } from "@/lib/trip-content-server";
 import { parseParty } from "@/lib/customer-return";
 import { englishBookings, switchLanguage } from "@/app/account/bookings/language";
+import { publicOffers } from "@/lib/offers-server";
 import { BookingQuoteForm } from "./booking-quote-form";
 import "./trip.css";
 
@@ -67,6 +68,7 @@ export default async function TourPage({ params, searchParams }: Props) {
     getPublicTours(),
   ]);
   if (!data) notFound();
+  const offers = await publicOffers([{ tourId: data.tour.id, slug }], session?.customerAccountId);
   const customer = session ? { name: session.user?.name, email: session.user?.email } : undefined;
   const { guide, pickups } = await publicGuide(
     data.tour.id,
@@ -120,6 +122,7 @@ export default async function TourPage({ params, searchParams }: Props) {
           </div>
         </header>
         <BookingQuoteForm
+          offers={offers.get(data.tour.id)}
           key={slug + "-" + selected + "-" + query.party}
           data={data}
           selected={selected}
