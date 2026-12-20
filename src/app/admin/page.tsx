@@ -8,6 +8,7 @@ import { paymentChannels } from "@/lib/tour-payment-rules";
 import { upcomingDepartureReadiness } from "@/lib/departure-readiness";
 import { adminDate, adminDay, adminLink, bookingListHref, queueFilter, queueHref, workFilters } from "./booking-navigation";
 import { BookingPagination } from "./booking-list-controls";
+import { LaunchAlerts } from "./launch-panel";
 import { DashboardRefresh } from "./dashboard-refresh";
 import { UpcomingDepartures } from "./upcoming-departures";
 
@@ -68,6 +69,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             href="#upcoming-departures" icon={CalendarDays} tone="bg-emerald-50 text-emerald-800" />
         </nav>
 
+        <LaunchAlerts />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section aria-labelledby="needs-attention" className="min-w-0 space-y-4 rounded-xl border border-[#dce4da] bg-white p-4 sm:p-6">
             <h2 id="needs-attention" className="scroll-mt-6 text-lg font-semibold">Needs attention</h2>

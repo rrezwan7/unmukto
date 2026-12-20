@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { website } from "@/lib/website-server";
 import { SiteFooter } from "@/components/website/footer";
 import type { Metadata } from "next";
@@ -59,11 +60,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TourPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const [data, session, en, query, site, trips] = await Promise.all([
-    getPublicTourBySlug(slug),
+  const query = await searchParams;
+  const preview = query.preview === "1";
+  if (preview) await requireAdminPage();
+  const [data, session, en, site, trips] = await Promise.all([
+    getPublicTourBySlug(slug, preview),
     getCustomerSession(),
     englishBookings(),
-    searchParams,
     website(),
     getPublicTours(),
   ]);
@@ -121,6 +124,7 @@ export default async function TourPage({ params, searchParams }: Props) {
             </div>
           </div>
         </header>
+        {preview && <div className="rounded-xl bg-amber-50 p-4 text-sm">Admin preview · Booking disabled · <Link href={"/admin/tours/"+data.tour.id} className="underline">Back to editor</Link></div>}
         <BookingQuoteForm
           offers={offers.get(data.tour.id)}
           key={slug + "-" + selected + "-" + query.party}

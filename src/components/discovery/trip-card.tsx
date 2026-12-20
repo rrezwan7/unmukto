@@ -43,7 +43,7 @@ export function TripCard({ trip, en, savedPage, promoted }: { promoted?: boolean
         {promoted && status === "open" && <span className="absolute bottom-3 left-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950">{t("বিশেষ ছাড়", "Special offer")}</span>}
         <SaveHeart id={trip.tourId} en={en} title={title} />
         <span className={"badge row " + (status !== "open" ? "closed" : seats <= 4 ? "low" : "")}>
-          {status === "full"
+          {trip.coming ? t("শীঘ্রই আসছে", "Coming soon") : status === "full"
             ? t("আসন পূর্ণ", "Sold out")
             : status === "closed"
               ? t("বুকিং বন্ধ", "Booking closed")

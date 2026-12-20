@@ -9,6 +9,7 @@ const sections = [
   { title: "Seat layouts", description: "Set up reusable seat labels, positions, and availability.", href: "/admin/seat-layouts" },
   { title: "Hotels and rooms", description: "Manage partner hotels and physical room inventory.", href: "/admin/hotels" },
   { title: "Coupons", description: "Manage coupon codes and automatic group discounts.", href: "/admin/coupons" },
+  { title: "Payment settings", description: "Set default payment instructions, deposits and refund rules.", href: "/admin/payment-settings" },
   { title: "Booking settings", description: "Manage global guest booking controls.", href: "/admin/booking-settings" },
 ];
 

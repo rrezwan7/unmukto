@@ -170,7 +170,7 @@ export function BookingQuoteForm({
   const available = valid && !valid.manualPaymentSetupRequired && (customer || valid.guestBookingEnabled);
   const date = dep ? format(dep) : "";
   const status = (d: PublicDeparture) =>
-    d.isSoldOut
+    tour.coming ? t("শীঘ্রই আসছে", "Coming soon") : d.isSoldOut
       ? t("আসন পূর্ণ", "Sold out")
       : !open(d)
         ? t("বুকিং বন্ধ", "Booking closed")
@@ -457,7 +457,7 @@ export function BookingQuoteForm({
       )}
     </>
   ) : (
-    <p>{t("আসন্ন যাত্রা নেই।", "No upcoming departures.")}</p>
+    <p>{tour.coming ? t("শীঘ্রই আসছে", "Coming soon") : t("আসন্ন যাত্রা নেই।", "No upcoming departures.")}</p>
   );
   if (travelers && dep)
     return (

@@ -237,6 +237,37 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Tour publishing and launch readiness (Phase 3L)
+
+- New tours start in Draft. New departures start hidden with booking closed.
+  Admin → Setup → Tours → Edit tour opens a launch checklist. Expand a
+  date to review readiness and jump to the settings that need attention.
+  Descriptions, photos and itinerary are editorial reminders.
+- Admin preview includes hidden future dates with checkout disabled.
+  Draft, Paused and Archived are private. Coming soon shows the tour
+  without booking. A visible future departure is needed for catalog cards.
+  Published requires at least one visible open date, with fares, a room
+  option, transport capacity and payment terms for paid trips. Prepare
+  dates while the tour is private, then publish. Inventory is still
+  checked at booking time. Overnight stay reminders do not block trips
+  without hotel holds, such as houseboats.
+- Admin → Setup → Payment settings configures defaults. New tours inherit
+  these settings. Existing tours keep their prior configuration unless
+  an admin chooses Use defaults. Save custom settings to override them.
+  Existing reservations keep their original terms.
+- Duplicate tour copies saved information, image references, itinerary,
+  guide, payment preferences and group discounts to a new private draft.
+  Optionally pick a source departure and enter new Bangladesh dates.
+  Duplicate departure copies the pricing, room types and pickup details.
+  Review all dates, assign vehicles and arrange lodging separately.
+  Bookings, payments, room inventory and passenger assignments stay put.
+- Dashboard → Tour setup appears only when an upcoming public departure
+  accepting bookings has setup issues. Booking review stays separate.
+- Migration 16, `20261220T2054_launch_readiness`, adds PaymentDefaults
+  and two Tour fields. Applied to isolated PostgreSQL and local demo only.
+  Verify and apply it with approval before merging and deploying.
+  Hosted PostgreSQL remains on Phase 3K, main merge `bb5c4c5`.
+
 ## Coupons and promotional offers (Phase 3K)
 
 - **Admin → Setup → Coupons** manages fixed BDT and percentage codes.
@@ -692,6 +723,16 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-21 Phase 3L passed lint, typecheck, production webpack build
+  and all 88 tests with no skips. Prisma verified migration 16 on an
+  isolated database seeded at migration 15. Browser checks included new
+  drafts, hidden departures, private preview access, all five statuses,
+  a blocked premature publication, defaults and overrides, both duplication
+  paths, and 360 px admin layouts. A missing payment policy raised a
+  dashboard alert and blocked reopening until defaults were selected.
+  Confirmed copies had fares and room options without bookings, vehicles
+  or stays. No hosted migration or production deployment.
 
 - 2026-12-21 Passenger counters disable additions at the selected room's
   adult, child or total limit, available seats, or 20 guests. Verified

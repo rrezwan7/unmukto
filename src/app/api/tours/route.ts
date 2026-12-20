@@ -16,10 +16,18 @@ export async function POST(request: Request) {
     const denied = await checkAdminApi(request);
     if (denied) return denied;
     const { db } = await import("@/prisma/db");
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (typeof body?.title !== "string" || !body.title.trim() || typeof body.slug !== "string" ||
+        !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(body.slug) || body.slug.length > 120) {
+        return Response.json({ error: "Enter a title and a URL using lowercase letters, numbers and hyphens." }, { status: 400 });
+    }
+    if (await db.orm.public.Tour.where({ slug: body.slug }).first()) {
+        return Response.json({ error: "That URL already belongs to a tour." }, { status: 409 });
+    }
 
     const tour = await db.orm.public.Tour.create({
-        title: body.title,
+        isActive: false, publication: "draft", usePaymentDefaults: true,
+        title: body.title.trim(),
         slug: body.slug,
         description: body.description,
     });

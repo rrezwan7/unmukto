@@ -11,6 +11,14 @@ export async function tourPaymentsAvailable(tx?: BookingTransaction) {
 }
 
 export async function tourPaymentPolicy(tourId: number, tx?: BookingTransaction) {
-  if (!await tourPaymentsAvailable(tx)) return null;
-  return (tx ?? db).orm.public.TourPaymentPolicy.where({ tourId }).first();
+  const orm = (tx ?? db).orm.public;
+  const tour = await orm.Tour.where({ id: tourId }).select("usePaymentDefaults").first();
+  if (!tour?.usePaymentDefaults) return orm.TourPaymentPolicy.where({ tourId }).first();
+  if (tx) {
+    await tx.query(db.raw.sql`SELECT id FROM "PaymentDefaults" WHERE id=1 FOR SHARE`.returnsRow({id:"pg/int4@1"}).build());
+  }
+  const defaults = await orm.PaymentDefaults.where({ id: 1 }).first();
+  if (!defaults) return null;
+  const { minimumDeposit, cancellationDays, refundPercent, bkash, rocket, nagad, bankTransfer } = defaults;
+  return { tourId, minimumDeposit, cancellationDays, refundPercent, bkash, rocket, nagad, bankTransfer };
 }

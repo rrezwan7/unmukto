@@ -104,6 +104,10 @@
       "model": "Payment",
       "namespace": "public"
     },
+    "PaymentDefaults": {
+      "model": "PaymentDefaults",
+      "namespace": "public"
+    },
     "ReservationRelease": {
       "model": "ReservationRelease",
       "namespace": "public"
@@ -3555,6 +3559,97 @@
               "table": "Payment"
             }
           },
+          "PaymentDefaults": {
+            "fields": {
+              "bankTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bkash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minimumDeposit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nagad": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rocket": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "bankTransfer": {
+                  "column": "bankTransfer"
+                },
+                "bkash": {
+                  "column": "bkash"
+                },
+                "cancellationDays": {
+                  "column": "cancellationDays"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "minimumDeposit": {
+                  "column": "minimumDeposit"
+                },
+                "nagad": {
+                  "column": "nagad"
+                },
+                "refundPercent": {
+                  "column": "refundPercent"
+                },
+                "rocket": {
+                  "column": "rocket"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PaymentDefaults"
+            }
+          },
           "ReservationRelease": {
             "fields": {
               "adminGithubId": {
@@ -4490,6 +4585,13 @@
                   "kind": "scalar"
                 }
               },
+              "publication": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "slug": {
                 "nullable": false,
                 "type": {
@@ -4508,6 +4610,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "usePaymentDefaults": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               }
@@ -4624,6 +4733,9 @@
                 "isActive": {
                   "column": "isActive"
                 },
+                "publication": {
+                  "column": "publication"
+                },
                 "slug": {
                   "column": "slug"
                 },
@@ -4632,6 +4744,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "usePaymentDefaults": {
+                  "column": "usePaymentDefaults"
                 }
               },
               "namespaceId": "public",
@@ -7630,6 +7745,70 @@
                 }
               ]
             },
+            "PaymentDefaults": {
+              "columns": {
+                "bankTransfer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "bkash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "cancellationDays": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 7
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "minimumDeposit": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 500
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "nagad": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundPercent": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 100
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "rocket": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ReservationRelease": {
               "columns": {
                 "adminGithubId": {
@@ -8489,6 +8668,15 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "publication": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "published"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "slug": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -8502,6 +8690,15 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "usePaymentDefaults": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
                   "nullable": false
                 }
               },
@@ -8997,7 +9194,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "80d5eb9ee430538e7e5bc846797d920f25ddc861691ed83f073ecff1af0cd49c"
+    "storageHash": "ef4fa2311a3adb4a6e16a6485b621e75d7572ff8392cf206f3f40188a2c86f25"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

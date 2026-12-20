@@ -1,3 +1,4 @@
+import { stageOf, stages } from "@/lib/launch";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin-auth";
 
@@ -41,7 +42,7 @@ export default async function ToursPage() {
                             </div>
 
                             <p className="mt-1 text-sm text-gray-500">
-                                /{tour.slug} · {tour.isActive ? "Published" : "Archived"}
+                                /{tour.slug} · {stages[stageOf(tour)]}
                             </p>
 
                             {tour.description && (

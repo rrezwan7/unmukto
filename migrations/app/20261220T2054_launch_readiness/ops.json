@@ -1,0 +1,125 @@
+[
+  {
+    "id": "table.PaymentDefaults",
+    "label": "Create table \"PaymentDefaults\"",
+    "summary": "Creates table \"PaymentDefaults\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PaymentDefaults"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaymentDefaults\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PaymentDefaults\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaymentDefaults\"",
+        "sql": "CREATE TABLE \"public\".\"PaymentDefaults\" (\n  \"bankTransfer\" text,\n  \"bkash\" text,\n  \"cancellationDays\" int4 DEFAULT 7 NOT NULL,\n  \"id\" int4 NOT NULL,\n  \"minimumDeposit\" int4 DEFAULT 500 NOT NULL,\n  \"nagad\" text,\n  \"refundPercent\" int4 DEFAULT 100 NOT NULL,\n  \"rocket\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaymentDefaults\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PaymentDefaults\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tour.publication",
+    "label": "Add column \"publication\" to \"Tour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "publication",
+        "table": "Tour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"publication\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "publication"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"publication\"",
+        "sql": "ALTER TABLE \"public\".\"Tour\" ADD COLUMN \"publication\" text DEFAULT 'published' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"publication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "publication"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tour.usePaymentDefaults",
+    "label": "Add column \"usePaymentDefaults\" to \"Tour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usePaymentDefaults",
+        "table": "Tour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usePaymentDefaults\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "usePaymentDefaults"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"usePaymentDefaults\"",
+        "sql": "ALTER TABLE \"public\".\"Tour\" ADD COLUMN \"usePaymentDefaults\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usePaymentDefaults\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "usePaymentDefaults"
+        ]
+      }
+    ]
+  }
+]

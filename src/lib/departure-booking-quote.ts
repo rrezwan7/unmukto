@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/prisma/db";
 import { calculateBookingQuote, type PassengerCounts } from "@/lib/booking-quote";
 import { committedSeatCounts, transportSeatCapacity, type BookingTransaction } from "@/lib/reservation-inventory";
-import { tourPaymentsAvailable } from "@/lib/tour-payment-policy";
+import { tourPaymentPolicy, tourPaymentsAvailable } from "@/lib/tour-payment-policy";
 import { takaMinor } from "@/lib/tour-payment-rules";
 
 export function bookingIdIsValid(value: unknown): value is number {
@@ -32,7 +32,7 @@ export async function getDepartureBookingQuote(
     orm.DeparturePricing.where({ departureId }).first(),
     orm.DepartureRoomOption.where({ id: roomOptionId, departureId, isAvailable: true }).first(),
   ]);
-  if (!tour) {
+  if (!tour || tour.publication !== "published") {
     return { error: "এই যাত্রার জন্য ভাড়া হিসাব করা যাচ্ছে না।", status: 404 } as const;
   }
   if (!pricing || !room) {
@@ -54,11 +54,12 @@ export async function getDepartureBookingQuote(
 
   const paymentsAvailable = await tourPaymentsAvailable(tx);
   if (paymentsAvailable && tx) {
-    await tx.query(db.raw.sql`
-      SELECT id FROM "Tour" WHERE id = ${tour.id}::int FOR SHARE
+    const locked = await tx.query(db.raw.sql`
+      SELECT id FROM "Tour" WHERE id = ${tour.id}::int AND "isActive" AND publication = 'published' FOR SHARE
     `.returnsRow({ id: "pg/int4@1" }).build());
+    if (!locked.length) return { error: "বুকিং বন্ধ।", status: 409 } as const;
   }
-  const policy = paymentsAvailable ? await orm.TourPaymentPolicy.where({ tourId: tour.id }).first() : null;
+  const policy = paymentsAvailable ? await tourPaymentPolicy(tour.id, tx) : null;
   const manualPaymentSetupRequired = paymentsAvailable && !policy && (takaMinor(quote.total) ?? BigInt(0)) > BigInt(0);
   const offer = await priceOffers(tour, quote, counts.adults, coupon, account, tx);
   if (!offer) return { error: "এই বুকিংয়ে কুপনটি প্রযোজ্য নয়। কোড ও শর্ত দেখুন।", couponError: true, status: 409 } as const;

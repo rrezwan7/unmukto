@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useRouter } from "next/navigation";
 import { Textarea } from "@/components/ui/textarea";
 
 type EditableTour = {
@@ -19,6 +19,7 @@ type EditableTour = {
 };
 
 export default function TourDetailsForm({ initialTour, photos, mode }: { initialTour: EditableTour } & GalleryProps) {
+  const router = useRouter();
   const [tour, setTour] = useState(initialTour);
   const [savedTour, setSavedTour] = useState(initialTour);
   const [saving, setSaving] = useState(false);
@@ -48,6 +49,7 @@ export default function TourDetailsForm({ initialTour, photos, mode }: { initial
       setTour(result.tour);
       setSavedTour(result.tour);
       setMessage("Tour saved.");
+      router.refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not save the tour.");
     } finally {
@@ -77,15 +79,7 @@ export default function TourDetailsForm({ initialTour, photos, mode }: { initial
               <span className="font-medium">Public URL</span>
               <p className="wrap-anywhere text-muted-foreground">/tours/{tour.slug}</p>
             </div>
-            <label className="grid gap-1.5 text-sm font-medium">
-              Publication status
-              <NativeSelect className="w-full" value={tour.isActive ? "published" : "archived"}
-                onChange={(event) => setTour({ ...tour, isActive: event.target.value === "published" })}>
-                <NativeSelectOption value="published">Published</NativeSelectOption>
-                <NativeSelectOption value="archived">Archived</NativeSelectOption>
-              </NativeSelect>
-              <span className="font-normal text-muted-foreground">Archived tours are hidden from visitors and can be published again.</span>
-            </label>
+
           </div>
           <Button type="submit">{saving ? "Saving…" : "Save tour details"}</Button>
         </fieldset>
@@ -93,10 +87,11 @@ export default function TourDetailsForm({ initialTour, photos, mode }: { initial
         {message && <p role="status" className="mt-3 text-sm">{message}</p>}
       </form>
     </section>
-    <PhotoManager id={tour.id} mode={mode} photos={photos} disabled={saving} onSave={(coverImage, updatedAt) => {
+    <div id="gallery"><PhotoManager id={tour.id} mode={mode} photos={photos} disabled={saving} onSave={(coverImage, updatedAt) => {
+      router.refresh();
       setTour(current => ({ ...current, coverImage, updatedAt }));
       setSavedTour(current => ({ ...current, coverImage, updatedAt }));
-    }} />
+    }} /></div>
     </>
   );
 }

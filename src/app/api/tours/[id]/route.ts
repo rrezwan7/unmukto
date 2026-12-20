@@ -26,6 +26,9 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/tou
         return Response.json({ error: "The tour changed since you opened it. Reload before saving again." }, { status: 409 });
       }
 
+      if (isActive !== current.isActive) {
+        return Response.json({ error: "Use the launch checklist to change publication status." }, { status: 409 });
+      }
       const cover = coverImage?.trim() || null;
       if (cover && !tourCoverSource(cover) && cover !== current.coverImage) {
         return Response.json({ error: "Enter an HTTPS image URL or a local path that starts with /." }, { status: 400 });
@@ -35,7 +38,7 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/tou
         title: title.trim(),
         description: description?.trim() || null,
         coverImage: cover,
-        isActive,
+
       });
       return Response.json({ tour });
     });
