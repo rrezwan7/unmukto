@@ -692,6 +692,11 @@ instructions.
 
 ## Verification
 
+- 2026-12-21 Passenger counters disable additions at the selected room's
+  adult, child or total limit, available seats, or 20 guests. Verified
+  four- and two-person rooms at 390 and 1280 px, including re-enabling
+  after a decrease. TypeScript, targeted lint and 9 quote/discount tests passed.
+
 - 2026-12-21 Phase 3K passed lint, typecheck, the production webpack build
   and all 83 tests with no skips. Prisma verified the new contract against
   isolated PostgreSQL. Browser checks covered coupon creation, disabling

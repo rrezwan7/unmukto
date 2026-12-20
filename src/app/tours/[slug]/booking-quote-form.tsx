@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CheckoutSteps } from "@/components/checkout-steps";
-import type { BookingQuote, PassengerCounts } from "@/lib/booking-quote";
+import { fitsPassengerLimits, type BookingQuote, type PassengerCounts } from "@/lib/booking-quote";
 import type { Saving, PublicOffers } from "@/lib/discounts";
 import { CouponField, Offers } from "./offers";
 import { ReservationForm } from "./reservation-form";
@@ -103,7 +103,6 @@ export function BookingQuoteForm({
   const room = dep?.roomOptions.find((r) => r.id === party.roomOptionId);
   const ready = !!(dep && open(dep) && room);
   const { adults, children, infants, roomOptionId } = party;
-  const total = adults + children + infants;
   const next =
     "/tours/" +
     encodeURIComponent(tour.slug) +
@@ -317,6 +316,9 @@ export function BookingQuoteForm({
         <>
           <div className="people">
             {(["adults", "children", "infants"] as const).map((key, j) => {
+              const nextParty = { ...party, [key]: party[key] + 1 };
+              const canAdd = room && pricing &&
+                fitsPassengerLimits(nextParty, room, pricing.childFeeEnabled, dep.availableSeats);
               const label = [t("প্রাপ্তবয়স্ক", "Adult"), t("শিশু", "Child"), t("২ বছরের কম", "Under 2")][j];
               return (
                 <div key={key} className="person between">
@@ -341,8 +343,8 @@ export function BookingQuoteForm({
                     <strong>{num(party[key])}</strong>
                     <button
                       aria-label={label + " +"}
-                      disabled={total >= 20}
-                      onClick={() => change({ [key]: party[key] + 1 })}
+                      disabled={!canAdd}
+                      onClick={() => change(nextParty)}
                     >
                       <Plus />
                     </button>
