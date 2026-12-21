@@ -1,6 +1,8 @@
+import { History, Messages } from "./communication";
+import { groups } from "@/lib/follow-ups";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Mail, Phone, MessageCircle, ArrowRight } from "lucide-react";
+import { Mail, Phone, ArrowRight } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { loadCustomers, sourceOf } from "@/lib/customer-directory-server";
 import { amount, contactNumber, tabs, type Customer } from "@/lib/customer-directory";
@@ -105,6 +107,7 @@ export default async function Profile({ params, searchParams }: PageProps<"/admi
     const v = query[name];
     if (typeof v === "string") filters.set(name, v.slice(0, 100));
   }
+  const origin = Object.keys(groups).find((k) => k === query.origin);
   const mobile = contactNumber(c.phone);
   const mail = /^[^\s@?#]+@[^\s@?#]+\.[^\s@?#]+$/.test(c.email);
   const sections = Object.keys(tabs) as (keyof typeof tabs)[];
@@ -120,9 +123,13 @@ export default async function Profile({ params, searchParams }: PageProps<"/admi
     <main className={pageClass}>
       <Link
         className="text-sm font-medium hover:underline"
-        href={"/admin/customers?source=" + source + "&" + filters}
+        href={
+          origin
+            ? "/admin/customers/follow-ups?source=" + source + "&group=" + origin
+            : "/admin/customers?source=" + source + "&" + filters
+        }
       >
-        ← Customers
+        ← {origin ? "Follow-ups" : "Customers"}
       </Link>
       <section className={box + " space-y-4 p-5"}>
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -143,15 +150,6 @@ export default async function Profile({ params, searchParams }: PageProps<"/admi
                   <Phone size={15} />
                   Call
                 </a>
-                <a
-                  href={"https://wa.me/" + mobile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={adminLink + " gap-2"}
-                >
-                  <MessageCircle size={16} />
-                  WhatsApp
-                </a>
               </>
             )}
             {mail && (
@@ -168,6 +166,12 @@ export default async function Profile({ params, searchParams }: PageProps<"/admi
             )}
           </div>
         </div>
+        <Messages
+          customer={c}
+          source={source}
+          initial={typeof query.compose === "string" ? Number(query.compose) : null}
+          kind={typeof query.kind === "string" ? query.kind : ""}
+        />
         <dl className="grid grid-cols-2 gap-4 border-t pt-4 sm:grid-cols-4">
           {[
             ["Bookings", c.bookings.length],
@@ -216,7 +220,10 @@ export default async function Profile({ params, searchParams }: PageProps<"/admi
             under review.
           </p>
         </section>
-        <Staff customer={c} source={source} />
+        <div className="min-w-0 space-y-4">
+          <Staff customer={c} source={source} />
+          <History customer={c} source={source} />
+        </div>
       </div>
     </main>
   );

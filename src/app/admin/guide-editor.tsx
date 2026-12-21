@@ -1,3 +1,4 @@
+import { parseBrief } from "@/lib/follow-ups";
 import { revalidatePath } from "next/cache";
 import { ActionForm, type ActionMessage } from "@/components/action-form";
 import { db } from "@/prisma/db";
@@ -17,9 +18,17 @@ async function save(
   await requireAdminPage();
   const { fields, error } = parseGuide(form);
   if (!fields) return { error };
+  const brief = parseBrief(form);
+  if (departure && !brief.fields) return { error: brief.error };
   const saved = await db.transaction(async (tx) => {
     if (departure) {
       if (!(await lockDeparture(tx, id))) return false;
+      if (brief.fields)
+        await tx.orm.public.DepartureBrief.upsert({
+          conflictOn: { departureId: id },
+          create: { departureId: id, ...brief.fields },
+          update: brief.fields,
+        });
       const override = { pickup: fields.pickup, reportingTime: fields.reportingTime };
       await tx.orm.public.DeparturePickup.upsert({
         conflictOn: { departureId: id },
@@ -41,7 +50,7 @@ async function save(
   if (!saved) return { error: "This record is no longer available." };
   revalidatePath(departure ? `/admin/departures/${id}` : `/admin/tours/${id}`);
   revalidatePath("/tours/[slug]", "page");
-  return { message: departure ? "Departure pickup saved." : "Tour information saved." };
+  return { message: departure ? "Departure information saved." : "Tour information saved." };
 }
 
 export async function GuideEditor({ id, departure = false }: { id: number; departure?: boolean }) {
@@ -50,6 +59,7 @@ export async function GuideEditor({ id, departure = false }: { id: number; depar
     (departure
       ? await db.orm.public.DeparturePickup.where({ departureId: id }).first()
       : await db.orm.public.TourGuide.where({ tourId: id }).first()) ?? {};
+  const brief = departure ? await db.orm.public.DepartureBrief.where({ departureId: id }).first() : null;
   const field = (name: keyof Guide, label: string, hint?: string) => (
     <label className="block text-sm font-medium">
       {label}
@@ -86,18 +96,51 @@ export async function GuideEditor({ id, departure = false }: { id: number; depar
   );
   return (
     <section className="rounded-xl border bg-white p-5 space-y-3">
-      <h2 className="font-semibold text-lg">{departure ? "Departure pickup" : "Public tour information"}</h2>
+      <h2 className="font-semibold text-lg">
+        {departure ? "Departure information" : "Public tour information"}
+      </h2>
       <p className="text-sm text-muted-foreground">
         {departure
-          ? "Leave either field blank to use the tour default."
+          ? "Leave pickup or time blank to use the tour default."
           : "Optional. Blank sections stay hidden. Content appears as written in both languages."}
       </p>
       <ActionForm
         action={save.bind(null, id, departure)}
-        submit={departure ? "Save pickup" : "Save tour information"}
+        submit={departure ? "Save departure information" : "Save tour information"}
       >
         {departure ? (
-          pickup
+          <>
+            {pickup}
+            {section(
+              "Traveller instructions",
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Shown on My Trips and vouchers for confirmed travellers. Enter details as they should appear
+                  in both languages.
+                </p>
+                {(
+                  [
+                    ["mapUrl", "Google Maps link"],
+                    ["coordinator", "Coordinator name"],
+                    ["phone", "Coordinator phone"],
+                    ["packing", "What to bring"],
+                    ["instructions", "Special instructions"],
+                  ] as const
+                ).map(([name, label]) => (
+                  <label key={name} className="block text-sm font-medium">
+                    {label}
+                    <textarea
+                      rows={name === "packing" || name === "instructions" ? 3 : 1}
+                      name={name}
+                      className="mt-1 block w-full rounded-lg border p-2 font-normal"
+                      maxLength={name === "coordinator" ? 80 : 1000}
+                      defaultValue={brief?.[name] ?? ""}
+                    />
+                  </label>
+                ))}
+              </>,
+            )}
+          </>
         ) : (
           <>
             {section(

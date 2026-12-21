@@ -1,3 +1,4 @@
+import { CustomerHeader } from "./header";
 import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -6,7 +7,7 @@ import { adminDay, adminLink } from "../booking-navigation";
 import { takaLabel } from "@/lib/dashboard-summary";
 import { directory, filters, orders } from "@/lib/customer-directory";
 import { sourceOf, loadCustomers } from "@/lib/customer-directory-server";
-import { demo } from "@/lib/reports/source";
+
 import { dhakaDay } from "@/lib/discounts";
 import { box, pageClass, Labels, primary, input, fileUrl } from "./shared";
 
@@ -32,31 +33,7 @@ export default async function Customers({ searchParams }: PageProps<"/admin/cust
     "/admin/customers?" + new URLSearchParams({ source, filter: tab, sort, q: search, page: String(n) });
   return (
     <main className={pageClass}>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Customers</h1>
-        {!demo.sandbox && (
-          <nav aria-label="Customer data" className="flex rounded-xl border bg-white p-1">
-            {(["real", "demo"] as const).map((s) => (
-              <Link
-                key={s}
-                href={"/admin/customers?source=" + s}
-                aria-current={s === source ? "page" : undefined}
-                className={
-                  "rounded-lg px-4 py-2 text-sm font-medium " +
-                  (s === source ? "bg-emerald-900 text-white" : "")
-                }
-              >
-                {s === "real" ? "Real" : "Demo"}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </header>
-      {source === "demo" && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Demo only · Excluded from real customer totals.
-        </p>
-      )}
+      <CustomerHeader source={source} />
       <nav className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Customer insights">
         {(Object.keys(counts) as (keyof typeof counts)[]).map((k) => (
           <Link

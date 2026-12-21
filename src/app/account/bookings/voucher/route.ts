@@ -4,6 +4,9 @@ import { dashboardFormat } from "@/lib/customer-bookings";
 import { bookingIdIsValid } from "@/lib/departure-booking-quote";
 import { ownedBookings } from "@/lib/owned-bookings";
 import { passengerNeedsSeat } from "@/lib/reservation-inventory";
+import { briefLines } from "@/lib/follow-ups";
+import { pickupFor } from "@/lib/trip-content";
+import { publicGuide } from "@/lib/trip-content-server";
 import { voucherPdf } from "@/lib/voucher-pdf";
 import { englishBookings } from "../language";
 
@@ -28,7 +31,15 @@ export async function GET(request: Request) {
   const english = await englishBookings();
   const fmt = dashboardFormat(english);
   const pending = english ? "Unassigned" : "বরাদ্দ হয়নি";
+  const { guide, pickups } = await publicGuide(trip.tourId,[booking.departureId]);
+  const { pickup, reportingTime } = pickupFor(guide,pickups[0]);
+  const brief = await db.orm.public.DepartureBrief.where({departureId:booking.departureId}).first();
   const pdf = await voucherPdf({
+    instructions: [
+      ...(pickup ? [(english ? "Meeting point · " : "মিলনস্থল · ") + pickup] : []),
+      ...(reportingTime ? [(english ? "Report at " : "রিপোর্টিং সময় · ") + reportingTime] : []),
+      ...briefLines(brief ?? {},english),
+    ], mapUrl: brief?.mapUrl,
     english, reference: booking.bookingNumber, title: trip.tour?.title ?? "Unmukto",
     completed: booking.status === "COMPLETED",
     departure: (trip.departureTime ? fmt.deadline : fmt.date)(trip.departureDate.epochMilliseconds),

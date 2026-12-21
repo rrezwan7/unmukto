@@ -168,6 +168,7 @@ model Departure {
   bookings        Booking[]
   lodgingSettings DepartureLodgingSettings?
   pickup DeparturePickup?
+  brief DepartureBrief?
 
   createdAt       TimestamptzString          @default(now())
   updatedAt       temporal.updatedAtString()
@@ -724,6 +725,8 @@ model CustomerFile {
   followUp Boolean @default(false)
   revision Int @default(0)
   notes    CustomerNote[]
+  reminders CustomerReminder[]
+  events ContactEvent[]
 }
 
 model CustomerNote {
@@ -733,6 +736,40 @@ model CustomerNote {
   body      String
   createdAt TimestamptzString @default(now())
   file      CustomerFile @relation(fields: [fileKey], references: [key])
+
+  @@index([fileKey])
+}
+
+model DepartureBrief {
+  departureId Int @id
+  mapUrl String?
+  coordinator String?
+  phone String?
+  packing String?
+  instructions String?
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Cascade)
+}
+
+model CustomerReminder {
+  id Int @id @default(autoincrement())
+  fileKey String
+  body String
+  dueAt TimestamptzString
+  completedAt TimestamptzString?
+  revision Int @default(0)
+  file CustomerFile @relation(fields: [fileKey], references: [key])
+
+  @@index([fileKey])
+}
+
+model ContactEvent {
+  id Int @id @default(autoincrement())
+  fileKey String
+  author String
+  summary String
+  bookingId Int?
+  createdAt TimestamptzString @default(now())
+  file CustomerFile @relation(fields: [fileKey], references: [key])
 
   @@index([fileKey])
 }

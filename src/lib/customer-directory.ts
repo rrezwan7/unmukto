@@ -22,6 +22,7 @@ export type RecordRow = {
   contact: string;
   bookingEmail: string;
   id: number;
+  departureId: number;
   reference: string;
   title: string;
   departure: string;

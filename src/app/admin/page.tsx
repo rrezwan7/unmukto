@@ -55,7 +55,8 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
             <p className="mt-1 text-xs text-[#506459]">{adminDate.format(now)} · Bangladesh time</p>
           </div>
-          <Link className={`${adminLink} gap-2 bg-white`} href={bookingListHref()}><Search size={16} aria-hidden />Find a booking</Link>
+          <div className="flex flex-wrap gap-2"><Link className={adminLink+" bg-white"} href="/admin/customers/follow-ups">Follow-ups</Link>
+          <Link className={`${adminLink} gap-2 bg-white`} href={bookingListHref()}><Search size={16} aria-hidden />Find a booking</Link></div>
         </header>
 
         <nav aria-label="Dashboard summary" className={totals ? "grid grid-cols-3 gap-2 sm:gap-4" : "grid"}>

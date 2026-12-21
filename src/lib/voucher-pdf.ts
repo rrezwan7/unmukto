@@ -11,6 +11,8 @@ export type Voucher = {
   returnDate: string | null;
   total: string;
   savings?: string;
+  instructions?: string[];
+  mapUrl?: string | null;
   paid: string;
   due: string;
   travellers: { name: string; seat: string; stays: string[] }[];
@@ -97,6 +99,15 @@ export async function voucherPdf(data: Voucher) {
   line(data.title, 20, true);
   line((en ? "Departure" : "যাত্রা") + " · " + data.departure, 12);
   if (data.returnDate) line((en ? "Return" : "ফেরা") + " · " + data.returnDate, 12);
+  if (data.instructions?.length || data.mapUrl) {
+    section(en ? "Travel instructions" : "যাত্রার নির্দেশনা");
+    for (const item of data.instructions ?? []) line(item);
+    if (data.mapUrl) {
+      space(22);
+      doc.link(left,y,width,19,data.mapUrl);
+      line(en ? "Open Google Maps" : "গুগল ম্যাপ খুলুন",11,true,"#167353");
+    }
+  }
   line(en ? "All times are Bangladesh local time." : "সব সময় বাংলাদেশ সময় অনুযায়ী।", 10, false, muted);
   if (data.savings) line(data.savings, 11, true, green);
   space(85);
