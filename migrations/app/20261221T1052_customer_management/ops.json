@@ -1,0 +1,161 @@
+[
+  {
+    "id": "table.CustomerFile",
+    "label": "Create table \"CustomerFile\"",
+    "summary": "Creates table \"CustomerFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CustomerFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerFile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerFile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerFile\"",
+        "sql": "CREATE TABLE \"public\".\"CustomerFile\" (\n  \"followUp\" bool DEFAULT false NOT NULL,\n  \"key\" text NOT NULL,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  \"vip\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerFile\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerFile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.CustomerNote",
+    "label": "Create table \"CustomerNote\"",
+    "summary": "Creates table \"CustomerNote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CustomerNote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerNote\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerNote\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerNote\"",
+        "sql": "CREATE TABLE \"public\".\"CustomerNote\" (\n  \"author\" text NOT NULL,\n  \"body\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fileKey\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerNote\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerNote\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerNote.CustomerNote_fileKey_idx_0baf3668",
+    "label": "Create index \"CustomerNote_fileKey_idx_0baf3668\" on \"CustomerNote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CustomerNote_fileKey_idx_0baf3668",
+        "table": "CustomerNote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerNote_fileKey_idx_0baf3668\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerNote_fileKey_idx_0baf3668\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerNote_fileKey_idx_0baf3668\"",
+        "sql": "CREATE INDEX \"CustomerNote_fileKey_idx_0baf3668\" ON \"public\".\"CustomerNote\" (\"fileKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerNote_fileKey_idx_0baf3668\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerNote_fileKey_idx_0baf3668\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerNote.CustomerNote_fileKey_fkey",
+    "label": "Add foreign key \"CustomerNote_fileKey_fkey\" on \"CustomerNote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CustomerNote_fileKey_fkey",
+        "table": "CustomerNote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerNote_fileKey_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerNote_fileKey_fkey",
+          "public",
+          "\"public\".\"CustomerNote\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerNote_fileKey_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CustomerNote\"\nADD CONSTRAINT \"CustomerNote_fileKey_fkey\"\nFOREIGN KEY (\"fileKey\")\nREFERENCES \"public\".\"CustomerFile\" (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerNote_fileKey_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerNote_fileKey_fkey",
+          "public",
+          "\"public\".\"CustomerNote\""
+        ]
+      }
+    ]
+  }
+]

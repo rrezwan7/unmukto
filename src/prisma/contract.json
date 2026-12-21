@@ -52,6 +52,14 @@
       "model": "CustomerBooking",
       "namespace": "public"
     },
+    "CustomerFile": {
+      "model": "CustomerFile",
+      "namespace": "public"
+    },
+    "CustomerNote": {
+      "model": "CustomerNote",
+      "namespace": "public"
+    },
     "Departure": {
       "model": "Departure",
       "namespace": "public"
@@ -1851,6 +1859,151 @@
               },
               "namespaceId": "public",
               "table": "CustomerBooking"
+            }
+          },
+          "CustomerFile": {
+            "fields": {
+              "followUp": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "vip": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "key"
+                  ],
+                  "targetFields": [
+                    "fileKey"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerNote",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "followUp": {
+                  "column": "followUp"
+                },
+                "key": {
+                  "column": "key"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "vip": {
+                  "column": "vip"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerFile"
+            }
+          },
+          "CustomerNote": {
+            "fields": {
+              "author": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "body": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "file": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fileKey"
+                  ],
+                  "targetFields": [
+                    "key"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerFile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "author": {
+                  "column": "author"
+                },
+                "body": {
+                  "column": "body"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fileKey": {
+                  "column": "fileKey"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerNote"
             }
           },
           "Departure": {
@@ -6501,6 +6654,121 @@
               },
               "uniques": []
             },
+            "CustomerFile": {
+              "columns": {
+                "followUp": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "vip": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "key"
+                ]
+              },
+              "uniques": []
+            },
+            "CustomerNote": {
+              "columns": {
+                "author": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "body": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "fileKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "fileKey"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerNote"
+                  },
+                  "target": {
+                    "columns": [
+                      "key"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerFile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "fileKey"
+                  ],
+                  "name": "CustomerNote_fileKey_idx_0baf3668",
+                  "prefix": "CustomerNote_fileKey_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Departure": {
               "columns": {
                 "bookingOpen": {
@@ -9194,7 +9462,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ef4fa2311a3adb4a6e16a6485b621e75d7572ff8392cf206f3f40188a2c86f25"
+    "storageHash": "976116cacb900325692632614e5af228b612d2889850613ffc17032cc99e0d52"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

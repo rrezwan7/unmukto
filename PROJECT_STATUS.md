@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 16 on 2026-12-21 (Asia/Dhaka). Prisma
+The shared schema reached migration 17 on 2026-12-21 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -236,6 +236,28 @@ departure allocation/availability and passenger seat assignment before this sess
   demo includes unpublished example drafts for the two new tabs only.
   The examples and figures are illustrative and must be replaced before
   any real publication.
+
+## Customer management and booking history (Phase 3M)
+
+- Admin → Customers opens a searchable directory. Search by name, email,
+  phone (including Bangla digits) or booking reference. Summary cards filter
+  new customers this month, returning travellers and outstanding balances.
+  Returning means at least two confirmed or completed bookings.
+- Profiles show upcoming, past and cancelled bookings, discounts, verified
+  payments, recorded refunds and balances excluding payments under review.
+  Open a booking and return to the same history tab and directory filters.
+  Call and WhatsApp appear for valid Bangladesh mobile numbers.
+- Staff can save VIP and follow-up labels and add dated, attributed private
+  notes. Profiles use existing account links. Guests stay separate per
+  booking even when contact information matches. Real and demo histories,
+  labels and notes are separate, using the financial reports' source rules.
+- Migration 17 adds CustomerFile and CustomerNote. Applied locally and
+  on hosted PostgreSQL on 2026-12-21 following owner review. Full Prisma
+  verification passed and the migration preview showed no pending migrations.
+  The local demo launcher adds eight synthetic accounts and up to seven
+  extra bookings once, including a family trip when seats are available.
+  Open Farhana Rahman (UM-DEMO-101) to review all three history tabs.
+  Demo phone numbers are fictitious. Email delivery is off in the launcher.
 
 ## Tour publishing and launch readiness (Phase 3L)
 
@@ -725,6 +747,10 @@ instructions.
 
 ## Verification
 
+- 2026-12-21 Phase 3M passed lint, typecheck, production webpack build
+  and 91 tests. Isolated PostgreSQL browser checks covered directory search,
+  booking navigation, labels, staff note privacy, real and demo separation
+  for the same account, and mobile widths down to 360px.
 - 2026-12-21 Phase 3L passed lint, typecheck, production webpack build
   and all 88 tests with no skips. Prisma verified migration 16 on an
   isolated database seeded at migration 15. Browser checks included new

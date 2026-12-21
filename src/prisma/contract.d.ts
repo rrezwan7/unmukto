@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ef4fa2311a3adb4a6e16a6485b621e75d7572ff8392cf206f3f40188a2c86f25'>;
+  StorageHashBase<'976116cacb900325692632614e5af228b612d2889850613ffc17032cc99e0d52'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -363,6 +363,19 @@ export type FieldOutputTypes = {
     readonly CustomerBooking: {
       readonly bookingId: CodecTypes['pg/int4@1']['output'];
       readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly CustomerFile: {
+      readonly followUp: CodecTypes['pg/bool@1']['output'];
+      readonly key: CodecTypes['pg/text@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly vip: CodecTypes['pg/bool@1']['output'];
+    };
+    readonly CustomerNote: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly body: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly fileKey: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
     };
     readonly Departure: {
       readonly bookingOpen: CodecTypes['pg/bool@1']['output'];
@@ -744,6 +757,19 @@ export type FieldInputTypes = {
       readonly bookingId: CodecTypes['pg/int4@1']['input'];
       readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly CustomerFile: {
+      readonly followUp: CodecTypes['pg/bool@1']['input'];
+      readonly key: CodecTypes['pg/text@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly vip: CodecTypes['pg/bool@1']['input'];
+    };
+    readonly CustomerNote: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly body: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly fileKey: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+    };
     readonly Departure: {
       readonly bookingOpen: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1124,6 +1150,19 @@ export type StorageColumnTypes = {
       readonly bookingId: CodecTypes['pg/int4@1']['output'];
       readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly CustomerFile: {
+      readonly followUp: CodecTypes['pg/bool@1']['output'];
+      readonly key: CodecTypes['pg/text@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly vip: CodecTypes['pg/bool@1']['output'];
+    };
+    readonly CustomerNote: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly body: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly fileKey: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Departure: {
       readonly bookingOpen: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1503,6 +1542,19 @@ export type StorageColumnInputTypes = {
     readonly CustomerBooking: {
       readonly bookingId: CodecTypes['pg/int4@1']['input'];
       readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly CustomerFile: {
+      readonly followUp: CodecTypes['pg/bool@1']['input'];
+      readonly key: CodecTypes['pg/text@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly vip: CodecTypes['pg/bool@1']['input'];
+    };
+    readonly CustomerNote: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly body: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly fileKey: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
     };
     readonly Departure: {
       readonly bookingOpen: CodecTypes['pg/bool@1']['input'];
@@ -1936,6 +1988,23 @@ export namespace Models {
     customerAccount: public_CustomerAccount;
     readonly [RelationKeys]?: 'booking' | 'customerAccount';
   };
+  export type public_CustomerFile = {
+    followUp: CodecTypes['pg/bool@1']['output'];
+    key: CodecTypes['pg/text@1']['output'];
+    revision: CodecTypes['pg/int4@1']['output'];
+    vip: CodecTypes['pg/bool@1']['output'];
+    notes: public_CustomerNote[];
+    readonly [RelationKeys]?: 'notes';
+  };
+  export type public_CustomerNote = {
+    author: CodecTypes['pg/text@1']['output'];
+    body: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    fileKey: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    file: public_CustomerFile;
+    readonly [RelationKeys]?: 'file';
+  };
   export type public_Departure = {
     bookingOpen: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -2319,6 +2388,8 @@ export declare const models: {
     Coupon: Models.public_Coupon;
     CustomerAccount: Models.public_CustomerAccount;
     CustomerBooking: Models.public_CustomerBooking;
+    CustomerFile: Models.public_CustomerFile;
+    CustomerNote: Models.public_CustomerNote;
     Departure: Models.public_Departure;
     DepartureLodgingSettings: Models.public_DepartureLodgingSettings;
     DeparturePickup: Models.public_DeparturePickup;
@@ -3282,6 +3353,104 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'CustomerAccount';
                     readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly CustomerFile: {
+              columns: {
+                readonly followUp: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly key: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly vip: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['key'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly CustomerNote: {
+              columns: {
+                readonly author: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly body: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly fileKey: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CustomerNote_fileKey_idx_0baf3668';
+                  readonly prefix: 'CustomerNote_fileKey_idx';
+                  readonly columns: readonly ['fileKey'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomerNote';
+                    readonly columns: readonly ['fileKey'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomerFile';
+                    readonly columns: readonly ['key'];
                   };
                 },
               ];
@@ -5415,6 +5584,14 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CustomerBooking';
     };
+    readonly CustomerFile: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CustomerFile';
+    };
+    readonly CustomerNote: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CustomerNote';
+    };
     readonly Departure: { readonly namespace: 'public' & NamespaceId; readonly model: 'Departure' };
     readonly DepartureLodgingSettings: {
       readonly namespace: 'public' & NamespaceId;
@@ -6455,6 +6632,101 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly bookingId: { readonly column: 'bookingId' };
                 readonly customerAccountId: { readonly column: 'customerAccountId' };
+              };
+            };
+          };
+          readonly CustomerFile: {
+            readonly fields: {
+              readonly followUp: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly vip: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: {
+              readonly notes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomerNote';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['key'];
+                  readonly targetFields: readonly ['fileKey'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomerFile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly followUp: { readonly column: 'followUp' };
+                readonly key: { readonly column: 'key' };
+                readonly revision: { readonly column: 'revision' };
+                readonly vip: { readonly column: 'vip' };
+              };
+            };
+          };
+          readonly CustomerNote: {
+            readonly fields: {
+              readonly author: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly body: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly fileKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly file: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomerFile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['fileKey'];
+                  readonly targetFields: readonly ['key'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomerNote';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly author: { readonly column: 'author' };
+                readonly body: { readonly column: 'body' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileKey: { readonly column: 'fileKey' };
+                readonly id: { readonly column: 'id' };
               };
             };
           };
