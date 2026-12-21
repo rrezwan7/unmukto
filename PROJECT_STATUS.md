@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 17 on 2026-12-21 (Asia/Dhaka). Prisma
+The shared schema reached migration 18 on 2026-12-21 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -262,9 +262,9 @@ departure allocation/availability and passenger seat assignment before this sess
   Maps link, coordinator details, packing list and special instructions
   for My Trips and booking vouchers. Free text appears as entered.
 - Migration 18 adds DepartureBrief, CustomerReminder and ContactEvent.
-  Applied and verified locally only. Apply it to hosted PostgreSQL
-  after owner approval before publishing the new routes. The hosted
-  database remains at migration 17. The local demo launcher adds five
+  Applied to hosted PostgreSQL on 2026-12-21 after owner review.
+  Full Prisma verification passed with no migrations pending.
+  The local demo launcher adds five
   reminders and ten communication entries once. For the local review,
   the fixture-only Sajek departure and its two stays moved forward
   seven days to start on 23 December 2026.
