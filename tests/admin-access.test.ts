@@ -116,7 +116,7 @@ test("even an admin session cannot make cross-origin or originless writes", asyn
 
 test("admin pages redirect anonymous users and allow an authorized session", async () => {
   for (const path of [
-    "/admin", "/admin/customers", "/admin/customers/account-1", "/admin/reports", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
+    "/admin", "/admin/customers", "/admin/customers/account-1", "/admin/customers/follow-ups", "/admin/reports", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
     "/admin/tours", "/admin/departures", "/admin/departures/1",
     "/admin/tours/new", "/admin/departures/new",
     "/admin/content/homepage", "/homepage-preview?area=banner&revision=1",

@@ -1,3 +1,4 @@
+import { Planner } from "../reminders";
 import { revalidatePath } from "next/cache";
 import { LockKeyhole } from "lucide-react";
 import { ActionForm, type ActionMessage } from "@/components/action-form";
@@ -55,6 +56,12 @@ async function save(
 }
 
 export async function Staff({ customer: c, source }: { customer: Customer; source: Source }) {
+  const reminders = await db.orm.public.CustomerReminder.where({
+    fileKey: source + ":" + c.key,
+    completedAt: null,
+  })
+    .orderBy((r) => r.dueAt.asc())
+    .all();
   const notes = await db.orm.public.CustomerNote.where({ fileKey: source + ":" + c.key })
     .orderBy((n) => n.id.desc())
     .all();
@@ -85,6 +92,7 @@ export async function Staff({ customer: c, source }: { customer: Customer; sourc
           </label>
         </div>
       </ActionForm>
+      <Planner source={source} customer={c.key} rows={reminders} />
       <div className="space-y-3 border-t pt-4">
         <ActionForm
           key={notes[0]?.id ?? 0}

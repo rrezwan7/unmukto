@@ -40,6 +40,10 @@
       "model": "BookingSettings",
       "namespace": "public"
     },
+    "ContactEvent": {
+      "model": "ContactEvent",
+      "namespace": "public"
+    },
     "Coupon": {
       "model": "Coupon",
       "namespace": "public"
@@ -60,8 +64,16 @@
       "model": "CustomerNote",
       "namespace": "public"
     },
+    "CustomerReminder": {
+      "model": "CustomerReminder",
+      "namespace": "public"
+    },
     "Departure": {
       "model": "Departure",
+      "namespace": "public"
+    },
+    "DepartureBrief": {
+      "model": "DepartureBrief",
       "namespace": "public"
     },
     "DepartureLodgingSettings": {
@@ -1628,6 +1640,94 @@
               "table": "BookingSettings"
             }
           },
+          "ContactEvent": {
+            "fields": {
+              "author": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "summary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "file": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fileKey"
+                  ],
+                  "targetFields": [
+                    "key"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerFile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "author": {
+                  "column": "author"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fileKey": {
+                  "column": "fileKey"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "summary": {
+                  "column": "summary"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ContactEvent"
+            }
+          },
           "Coupon": {
             "fields": {
               "archived": {
@@ -1893,6 +1993,21 @@
               }
             },
             "relations": {
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "key"
+                  ],
+                  "targetFields": [
+                    "fileKey"
+                  ]
+                },
+                "to": {
+                  "model": "ContactEvent",
+                  "namespace": "public"
+                }
+              },
               "notes": {
                 "cardinality": "1:N",
                 "on": {
@@ -1905,6 +2020,21 @@
                 },
                 "to": {
                   "model": "CustomerNote",
+                  "namespace": "public"
+                }
+              },
+              "reminders": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "key"
+                  ],
+                  "targetFields": [
+                    "fileKey"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerReminder",
                   "namespace": "public"
                 }
               }
@@ -2006,6 +2136,94 @@
               "table": "CustomerNote"
             }
           },
+          "CustomerReminder": {
+            "fields": {
+              "body": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "dueAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "file": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fileKey"
+                  ],
+                  "targetFields": [
+                    "key"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerFile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "body": {
+                  "column": "body"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "dueAt": {
+                  "column": "dueAt"
+                },
+                "fileKey": {
+                  "column": "fileKey"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "revision": {
+                  "column": "revision"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerReminder"
+            }
+          },
           "Departure": {
             "fields": {
               "bookingOpen": {
@@ -2092,6 +2310,22 @@
                 },
                 "to": {
                   "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "brief": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "departureId"
+                  ]
+                },
+                "to": {
+                  "model": "DepartureBrief",
                   "namespace": "public"
                 }
               },
@@ -2240,6 +2474,94 @@
               },
               "namespaceId": "public",
               "table": "Departure"
+            }
+          },
+          "DepartureBrief": {
+            "fields": {
+              "coordinator": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "departureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "instructions": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mapUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "packing": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "departure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "departureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Departure",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "coordinator": {
+                  "column": "coordinator"
+                },
+                "departureId": {
+                  "column": "departureId"
+                },
+                "instructions": {
+                  "column": "instructions"
+                },
+                "mapUrl": {
+                  "column": "mapUrl"
+                },
+                "packing": {
+                  "column": "packing"
+                },
+                "phone": {
+                  "column": "phone"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DepartureBrief"
             }
           },
           "DepartureLodgingSettings": {
@@ -6497,6 +6819,82 @@
               },
               "uniques": []
             },
+            "ContactEvent": {
+              "columns": {
+                "author": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "fileKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "summary": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "fileKey"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ContactEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "key"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerFile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "fileKey"
+                  ],
+                  "name": "ContactEvent_fileKey_idx_0baf3668",
+                  "prefix": "ContactEvent_fileKey_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Coupon": {
               "columns": {
                 "archived": {
@@ -6769,6 +7167,82 @@
               },
               "uniques": []
             },
+            "CustomerReminder": {
+              "columns": {
+                "body": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "dueAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "fileKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "fileKey"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerReminder"
+                  },
+                  "target": {
+                    "columns": [
+                      "key"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerFile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "fileKey"
+                  ],
+                  "name": "CustomerReminder_fileKey_idx_0baf3668",
+                  "prefix": "CustomerReminder_fileKey_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Departure": {
               "columns": {
                 "bookingOpen": {
@@ -6870,6 +7344,66 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "DepartureBrief": {
+              "columns": {
+                "coordinator": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "departureId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "instructions": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "mapUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "packing": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "departureId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DepartureBrief"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Departure"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "departureId"
                 ]
               },
               "uniques": []
@@ -9462,7 +9996,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "976116cacb900325692632614e5af228b612d2889850613ffc17032cc99e0d52"
+    "storageHash": "c41036942276b61ffc784343fc6b43bdfa29dfe3402f6505043bd410abee9b91"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

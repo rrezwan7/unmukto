@@ -237,6 +237,38 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Customer follow-ups and trip reminders (Phase 3N)
+
+- Open Admin → Customers → Follow-ups or use the dashboard shortcut.
+  Overdue and scheduled items are private staff tasks with Bangladesh
+  dates and times. Balances due uses the collectible amount for each
+  confirmed booking after pending transfers. Next 72 hours includes
+  confirmed departures in a rolling three-day window.
+- Schedule, complete or reschedule a task from a customer profile.
+  The existing Follow-up label remains a separate manual flag.
+  The timeline includes reservation, confirmation and payment events,
+  reminder changes and staff-reported messages. Staff entries carry the
+  author's GitHub ID and stay within the selected real or demo profile.
+- Staff can edit Bangla and English drafts for payments, departures,
+  meeting points, confirmations and custom messages. Open WhatsApp
+  prepares a conversation for a valid mobile number. Staff must send
+  manually and separately mark the message as sent. This records the
+  type, language, author, time and booking where applicable. No message
+  body or delivery receipt is stored. Demo mode simulates logging only.
+  No automated reminders, jobs or external messaging providers were
+  enabled. Existing transactional email settings are unchanged.
+- Admin → Departures → Setup → Departure information uses the existing
+  pickup and reporting defaults. Traveller instructions adds a Google
+  Maps link, coordinator details, packing list and special instructions
+  for My Trips and booking vouchers. Free text appears as entered.
+- Migration 18 adds DepartureBrief, CustomerReminder and ContactEvent.
+  Applied and verified locally only. Apply it to hosted PostgreSQL
+  after owner approval before publishing the new routes. The hosted
+  database remains at migration 17. The local demo launcher adds five
+  reminders and ten communication entries once. For the local review,
+  the fixture-only Sajek departure and its two stays moved forward
+  seven days to start on 23 December 2026.
+
 ## Customer management and booking history (Phase 3M)
 
 - Admin → Customers opens a searchable directory. Search by name, email,
@@ -747,6 +779,10 @@ instructions.
 
 ## Verification
 
+- 2026-12-21 Phase 3N passed lint, typecheck, production webpack build
+  and 95 tests. Browser checks on isolated PostgreSQL covered reminder
+  actions, draft privacy, WhatsApp link construction without sending,
+  source isolation, mobile layouts, My Trips and both PDF languages.
 - 2026-12-21 Phase 3M passed lint, typecheck, production webpack build
   and 91 tests. Isolated PostgreSQL browser checks covered directory search,
   booking navigation, labels, staff note privacy, real and demo separation

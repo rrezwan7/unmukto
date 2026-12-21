@@ -1,0 +1,323 @@
+[
+  {
+    "id": "table.ContactEvent",
+    "label": "Create table \"ContactEvent\"",
+    "summary": "Creates table \"ContactEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ContactEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ContactEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ContactEvent\"",
+        "sql": "CREATE TABLE \"public\".\"ContactEvent\" (\n  \"author\" text NOT NULL,\n  \"bookingId\" int4,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fileKey\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ContactEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.CustomerReminder",
+    "label": "Create table \"CustomerReminder\"",
+    "summary": "Creates table \"CustomerReminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CustomerReminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerReminder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerReminder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerReminder\"",
+        "sql": "CREATE TABLE \"public\".\"CustomerReminder\" (\n  \"body\" text NOT NULL,\n  \"completedAt\" timestamptz,\n  \"dueAt\" timestamptz NOT NULL,\n  \"fileKey\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerReminder\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerReminder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.DepartureBrief",
+    "label": "Create table \"DepartureBrief\"",
+    "summary": "Creates table \"DepartureBrief\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DepartureBrief"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DepartureBrief\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DepartureBrief\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DepartureBrief\"",
+        "sql": "CREATE TABLE \"public\".\"DepartureBrief\" (\n  \"coordinator\" text,\n  \"departureId\" int4 NOT NULL,\n  \"instructions\" text,\n  \"mapUrl\" text,\n  \"packing\" text,\n  \"phone\" text,\n  PRIMARY KEY (\"departureId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DepartureBrief\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DepartureBrief\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContactEvent.ContactEvent_fileKey_idx_0baf3668",
+    "label": "Create index \"ContactEvent_fileKey_idx_0baf3668\" on \"ContactEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContactEvent_fileKey_idx_0baf3668",
+        "table": "ContactEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContactEvent_fileKey_idx_0baf3668\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEvent_fileKey_idx_0baf3668\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContactEvent_fileKey_idx_0baf3668\"",
+        "sql": "CREATE INDEX \"ContactEvent_fileKey_idx_0baf3668\" ON \"public\".\"ContactEvent\" (\"fileKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContactEvent_fileKey_idx_0baf3668\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContactEvent_fileKey_idx_0baf3668\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerReminder.CustomerReminder_fileKey_idx_0baf3668",
+    "label": "Create index \"CustomerReminder_fileKey_idx_0baf3668\" on \"CustomerReminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CustomerReminder_fileKey_idx_0baf3668",
+        "table": "CustomerReminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerReminder_fileKey_idx_0baf3668\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerReminder_fileKey_idx_0baf3668\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerReminder_fileKey_idx_0baf3668\"",
+        "sql": "CREATE INDEX \"CustomerReminder_fileKey_idx_0baf3668\" ON \"public\".\"CustomerReminder\" (\"fileKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerReminder_fileKey_idx_0baf3668\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerReminder_fileKey_idx_0baf3668\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ContactEvent.ContactEvent_fileKey_fkey",
+    "label": "Add foreign key \"ContactEvent_fileKey_fkey\" on \"ContactEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ContactEvent_fileKey_fkey",
+        "table": "ContactEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ContactEvent_fileKey_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ContactEvent_fileKey_fkey",
+          "public",
+          "\"public\".\"ContactEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ContactEvent_fileKey_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ContactEvent\"\nADD CONSTRAINT \"ContactEvent_fileKey_fkey\"\nFOREIGN KEY (\"fileKey\")\nREFERENCES \"public\".\"CustomerFile\" (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ContactEvent_fileKey_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ContactEvent_fileKey_fkey",
+          "public",
+          "\"public\".\"ContactEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerReminder.CustomerReminder_fileKey_fkey",
+    "label": "Add foreign key \"CustomerReminder_fileKey_fkey\" on \"CustomerReminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CustomerReminder_fileKey_fkey",
+        "table": "CustomerReminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerReminder_fileKey_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerReminder_fileKey_fkey",
+          "public",
+          "\"public\".\"CustomerReminder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerReminder_fileKey_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CustomerReminder\"\nADD CONSTRAINT \"CustomerReminder_fileKey_fkey\"\nFOREIGN KEY (\"fileKey\")\nREFERENCES \"public\".\"CustomerFile\" (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerReminder_fileKey_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerReminder_fileKey_fkey",
+          "public",
+          "\"public\".\"CustomerReminder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DepartureBrief.DepartureBrief_departureId_fkey",
+    "label": "Add foreign key \"DepartureBrief_departureId_fkey\" on \"DepartureBrief\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DepartureBrief_departureId_fkey",
+        "table": "DepartureBrief"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DepartureBrief_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DepartureBrief_departureId_fkey",
+          "public",
+          "\"public\".\"DepartureBrief\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DepartureBrief_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DepartureBrief\"\nADD CONSTRAINT \"DepartureBrief_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DepartureBrief_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DepartureBrief_departureId_fkey",
+          "public",
+          "\"public\".\"DepartureBrief\""
+        ]
+      }
+    ]
+  }
+]

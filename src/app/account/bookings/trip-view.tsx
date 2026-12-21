@@ -1,3 +1,4 @@
+import { db } from "@/prisma/db";
 import {website} from "@/lib/website-server";
 import {whatsApp} from "@/lib/website";
 import Image from "next/image";
@@ -18,6 +19,7 @@ import { dashboardFormat } from "@/lib/customer-bookings";
 import { delivery } from "@/lib/tour-photos";
 import { tourCoverSource } from "@/lib/tour-cover";
 import { publicGuide } from "@/lib/trip-content-server";
+import { briefLines } from "@/lib/follow-ups";
 import { pickupFor, lines } from "@/lib/trip-content";
 import { type tripAction } from "@/lib/my-trips";
 import type { ownedBookings } from "@/lib/owned-bookings";
@@ -239,6 +241,8 @@ export async function TravelInfo({ booking, departure, bookingId, en, days, unde
   const fmt = dashboardFormat(en);
   const { guide, pickups } = await publicGuide(departure.tourId, [booking.departureId]);
   const { pickup, reportingTime } = pickupFor(guide, pickups[0]);
+  const brief = booking.status === "CONFIRMED" || booking.status === "COMPLETED"
+    ? await db.orm.public.DepartureBrief.where({departureId:booking.departureId}).first() : null;
   const list = lines(guide?.notes);
   const day = departure.departureDate.epochMilliseconds;
   return (
@@ -272,13 +276,14 @@ export async function TravelInfo({ booking, departure, bookingId, en, days, unde
           ? t("Report at ", "রিপোর্টিং সময় ") + reportingTime
           : t("Reporting time to be confirmed", "রিপোর্টিং সময় পরে জানানো হবে")}
       </p>
+      {briefLines(brief ?? {},en).map(line => <p key={line} className="whitespace-pre-line wrap-anywhere">{line}</p>)}
       <div className="flex gap-2 flex-wrap">
-        {pickup && (
+        {(brief?.mapUrl || pickup) && (
           <a
             className={outline}
             target="_blank"
             rel="noopener noreferrer"
-            href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(pickup)}
+            href={brief?.mapUrl || "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(pickup ?? "")}
           >
             <Navigation size={16} />
             {t("Get directions", "পথ দেখুন")}

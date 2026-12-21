@@ -31,7 +31,7 @@ export async function loadCustomers(source: Source, key = "") {
  SELECT b.owner AS key,b.owner_name AS name,b.owner_email AS email,b.phone,
  coalesce(b."guestContactName",'') AS contact,coalesce(b."guestContactEmail",'') AS "bookingEmail",
  to_char(b."createdAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD') AS joined,
- b.id,b."bookingNumber" AS reference,b.title,b.departure::text AS departure,
+ b.id,b."departureId",b."bookingNumber" AS reference,b.title,b.departure::text AS departure,
  b."createdAt"::text AS created,greatest(b."updatedAt",m.activity,bt."cancelledAt",bt."refundedAt")::text AS activity,
  CASE WHEN b.status='PENDING' AND b."holdExpiresAt"<=statement_timestamp() AND coalesce(m.pending,0)=0 THEN 'EXPIRED' ELSE b.status::text END AS status,
  (SELECT count(*)::int FROM "Passenger" WHERE "bookingId"=b.id) AS guests,
@@ -44,7 +44,7 @@ export async function loadCustomers(source: Source, key = "") {
  WHERE (${key}::text='' OR b.owner=${key})
  UNION ALL
  SELECT 'account-'||a.id,coalesce(a.name,''),a.email,'','','',
- to_char(a."createdAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD'),0,'','','',a."createdAt"::text,a."createdAt"::text,'',0,
+ to_char(a."createdAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD'),0,0,'','','',a."createdAt"::text,a."createdAt"::text,'',0,
  '0','0','0','','0','0','0','0',false,''
  FROM "CustomerAccount" a WHERE NOT EXISTS(SELECT FROM "CustomerBooking" cb WHERE cb."customerAccountId"=a.id)
  AND (${demo.sandbox}::boolean OR a."googleSubject" LIKE 'demo-%')=${sandbox}::boolean
@@ -60,6 +60,7 @@ export async function loadCustomers(source: Source, key = "") {
         bookingEmail: text,
         joined: text,
         id: integer,
+        departureId: integer,
         reference: text,
         title: text,
         departure: text,
