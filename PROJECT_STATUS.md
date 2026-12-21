@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 15 on 2026-12-21 (Asia/Dhaka). Prisma
+The shared schema reached migration 16 on 2026-12-21 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -264,9 +264,10 @@ departure allocation/availability and passenger seat assignment before this sess
 - Dashboard → Tour setup appears only when an upcoming public departure
   accepting bookings has setup issues. Booking review stays separate.
 - Migration 16, `20261220T2054_launch_readiness`, adds PaymentDefaults
-  and two Tour fields. Applied to isolated PostgreSQL and local demo only.
-  Verify and apply it with approval before merging and deploying.
-  Hosted PostgreSQL remains on Phase 3K, main merge `bb5c4c5`.
+  and two Tour fields. Applied to hosted PostgreSQL on 2026-12-21.
+  Full schema verification passed with no pending migrations. Counts
+  stayed at 10 tours (8 active), 22 bookings, 15 payments and 3 custom
+  policies. Existing tours did not opt into defaults.
 
 ## Coupons and promotional offers (Phase 3K)
 
@@ -732,7 +733,7 @@ instructions.
   paths, and 360 px admin layouts. A missing payment policy raised a
   dashboard alert and blocked reopening until defaults were selected.
   Confirmed copies had fares and room options without bookings, vehicles
-  or stays. No hosted migration or production deployment.
+  or stays. Hosted migration verification is recorded above.
 
 - 2026-12-21 Passenger counters disable additions at the selected room's
   adult, child or total limit, available seats, or 20 guests. Verified
