@@ -20,12 +20,19 @@ export default async function AdminBooking({ params, searchParams }: PageProps<"
   const query = await searchParams;
   const page = adminPageNumber(query.page);
   const fromQueue = query.from === "queue";
-  const back = fromQueue ? queueHref(queueFilter(query.filter), page) + "#needs-attention" :
+  const customer = query.from === "customer" && typeof query.customer === "string" &&
+    /^(guest|user|account)-[1-9]\d{0,9}$/.test(query.customer) ? query.customer : null;
+  const customerQuery = new URLSearchParams({source:query.source === "demo" ? "demo" : "real"});
+  for (const key of ["tab","q","filter","sort","page"]) {
+    const value = query[key];
+    if (typeof value === "string") customerQuery.set(key,value.slice(0,100));
+  }
+  const back = customer ? "/admin/customers/"+customer+"?"+customerQuery : fromQueue ? queueHref(queueFilter(query.filter), page) + "#needs-attention" :
     bookingListHref({ search: bookingSearch(query.q), pending: query.status === "pending", page });
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-      <Link className="text-sm font-medium underline underline-offset-4" href={back}>{fromQueue ? "Back to dashboard" : "Back to bookings"}</Link>
+      <Link className="text-sm font-medium underline underline-offset-4" href={back}>{customer ? "Back to customer" : fromQueue ? "Back to dashboard" : "Back to bookings"}</Link>
       <h1 className="mt-4 text-2xl font-semibold">{booking.bookingNumber}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {booking.departure.tour?.title} · {adminDate.format(booking.departure.departureDate.epochMilliseconds)} (Bangladesh time)
