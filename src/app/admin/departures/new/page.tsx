@@ -7,6 +7,7 @@ type Tour = {
     id: number;
     title: string;
     isActive: boolean;
+    publication: string;
 };
 
 export default function NewDeparturePage() {
@@ -27,7 +28,10 @@ export default function NewDeparturePage() {
             const data = await response.json();
 
             if (response.ok) {
-                setTours((data.tours as Tour[]).filter((tour) => tour.isActive));
+                const choices = (data.tours as Tour[]).filter(t => t.publication !== "archived" && (t.isActive || t.publication !== "published"));
+                setTours(choices);
+                const selected = new URLSearchParams(location.search).get("tour");
+                if (selected && choices.some(t => String(t.id) === selected)) setTourId(selected);
             }
         }
 
@@ -75,7 +79,7 @@ export default function NewDeparturePage() {
 
             console.log("Created departure:", data);
 
-            router.push("/admin/departures");
+            router.push("/admin/departures/" + data.departure.id + "?tab=setup");
         } catch (error) {
             setError(
                 error instanceof Error ? error.message : "Something went wrong"
@@ -90,7 +94,7 @@ export default function NewDeparturePage() {
             <h1 className="text-3xl font-bold">Create Departure</h1>
 
             <p className="mt-2 text-gray-600">
-                Schedule a departure for an existing tour.
+                New departures start hidden. Finish setup before opening bookings.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">

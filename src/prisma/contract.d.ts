@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'80d5eb9ee430538e7e5bc846797d920f25ddc861691ed83f073ecff1af0cd49c'>;
+  StorageHashBase<'ef4fa2311a3adb4a6e16a6485b621e75d7572ff8392cf206f3f40188a2c86f25'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -491,6 +491,16 @@ export type FieldOutputTypes = {
       readonly transactionId: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly PaymentDefaults: {
+      readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
+      readonly bkash: CodecTypes['pg/text@1']['output'] | null;
+      readonly cancellationDays: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly minimumDeposit: CodecTypes['pg/int4@1']['output'];
+      readonly nagad: CodecTypes['pg/text@1']['output'] | null;
+      readonly refundPercent: CodecTypes['pg/int4@1']['output'];
+      readonly rocket: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly ReservationRelease: {
       readonly adminGithubId: CodecTypes['pg/text@1']['output'];
       readonly bookingId: CodecTypes['pg/int4@1']['output'];
@@ -561,9 +571,11 @@ export type FieldOutputTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly publication: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly usePaymentDefaults: CodecTypes['pg/bool@1']['output'];
     };
     readonly TourGuide: {
       readonly accommodation: CodecTypes['pg/text@1']['output'] | null;
@@ -859,6 +871,16 @@ export type FieldInputTypes = {
       readonly transactionId: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly PaymentDefaults: {
+      readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
+      readonly bkash: CodecTypes['pg/text@1']['input'] | null;
+      readonly cancellationDays: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly minimumDeposit: CodecTypes['pg/int4@1']['input'];
+      readonly nagad: CodecTypes['pg/text@1']['input'] | null;
+      readonly refundPercent: CodecTypes['pg/int4@1']['input'];
+      readonly rocket: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly ReservationRelease: {
       readonly adminGithubId: CodecTypes['pg/text@1']['input'];
       readonly bookingId: CodecTypes['pg/int4@1']['input'];
@@ -929,9 +951,11 @@ export type FieldInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly publication: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly usePaymentDefaults: CodecTypes['pg/bool@1']['input'];
     };
     readonly TourGuide: {
       readonly accommodation: CodecTypes['pg/text@1']['input'] | null;
@@ -1227,6 +1251,16 @@ export type StorageColumnTypes = {
       readonly transactionId: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly PaymentDefaults: {
+      readonly bankTransfer: CodecTypes['pg/text@1']['output'] | null;
+      readonly bkash: CodecTypes['pg/text@1']['output'] | null;
+      readonly cancellationDays: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly minimumDeposit: CodecTypes['pg/int4@1']['output'];
+      readonly nagad: CodecTypes['pg/text@1']['output'] | null;
+      readonly refundPercent: CodecTypes['pg/int4@1']['output'];
+      readonly rocket: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly ReservationRelease: {
       readonly adminGithubId: CodecTypes['pg/text@1']['output'];
       readonly bookingId: CodecTypes['pg/int4@1']['output'];
@@ -1297,9 +1331,11 @@ export type StorageColumnTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly publication: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly usePaymentDefaults: CodecTypes['pg/bool@1']['output'];
     };
     readonly TourGuide: {
       readonly accommodation: CodecTypes['pg/text@1']['output'] | null;
@@ -1595,6 +1631,16 @@ export type StorageColumnInputTypes = {
       readonly transactionId: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly PaymentDefaults: {
+      readonly bankTransfer: CodecTypes['pg/text@1']['input'] | null;
+      readonly bkash: CodecTypes['pg/text@1']['input'] | null;
+      readonly cancellationDays: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly minimumDeposit: CodecTypes['pg/int4@1']['input'];
+      readonly nagad: CodecTypes['pg/text@1']['input'] | null;
+      readonly refundPercent: CodecTypes['pg/int4@1']['input'];
+      readonly rocket: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly ReservationRelease: {
       readonly adminGithubId: CodecTypes['pg/text@1']['input'];
       readonly bookingId: CodecTypes['pg/int4@1']['input'];
@@ -1665,9 +1711,11 @@ export type StorageColumnInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly publication: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly usePaymentDefaults: CodecTypes['pg/bool@1']['input'];
     };
     readonly TourGuide: {
       readonly accommodation: CodecTypes['pg/text@1']['input'] | null;
@@ -2070,6 +2118,17 @@ export namespace Models {
     booking: public_Booking;
     readonly [RelationKeys]?: 'booking';
   };
+  export type public_PaymentDefaults = {
+    bankTransfer: CodecTypes['pg/text@1']['output'] | null;
+    bkash: CodecTypes['pg/text@1']['output'] | null;
+    cancellationDays: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    minimumDeposit: CodecTypes['pg/int4@1']['output'];
+    nagad: CodecTypes['pg/text@1']['output'] | null;
+    refundPercent: CodecTypes['pg/int4@1']['output'];
+    rocket: CodecTypes['pg/text@1']['output'] | null;
+    readonly [RelationKeys]?: never;
+  };
   export type public_ReservationRelease = {
     adminGithubId: CodecTypes['pg/text@1']['output'];
     bookingId: CodecTypes['pg/int4@1']['output'];
@@ -2168,9 +2227,11 @@ export namespace Models {
     description: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/int4@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
+    publication: CodecTypes['pg/text@1']['output'];
     slug: CodecTypes['pg/text@1']['output'];
     title: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    usePaymentDefaults: CodecTypes['pg/bool@1']['output'];
     departures: public_Departure[];
     groupOffer: public_GroupOffer | null;
     guide: public_TourGuide | null;
@@ -2271,6 +2332,7 @@ export declare const models: {
     Itinerary: Models.public_Itinerary;
     Passenger: Models.public_Passenger;
     Payment: Models.public_Payment;
+    PaymentDefaults: Models.public_PaymentDefaults;
     ReservationRelease: Models.public_ReservationRelease;
     Room: Models.public_Room;
     RoomAllotment: Models.public_RoomAllotment;
@@ -4203,6 +4265,66 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PaymentDefaults: {
+              columns: {
+                readonly bankTransfer: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly bkash: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly cancellationDays: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 7>;
+                  };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly minimumDeposit: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 500>;
+                  };
+                };
+                readonly nagad: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly refundPercent: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 100>;
+                  };
+                };
+                readonly rocket: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly ReservationRelease: {
               columns: {
                 readonly adminGithubId: {
@@ -4845,6 +4967,15 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
                 };
+                readonly publication: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'published'>;
+                  };
+                };
                 readonly slug: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -4859,6 +4990,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: false;
+                };
+                readonly usePaymentDefaults: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
@@ -5309,6 +5449,10 @@ type ContractBase = Omit<
     readonly Itinerary: { readonly namespace: 'public' & NamespaceId; readonly model: 'Itinerary' };
     readonly Passenger: { readonly namespace: 'public' & NamespaceId; readonly model: 'Passenger' };
     readonly Payment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Payment' };
+    readonly PaymentDefaults: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PaymentDefaults';
+    };
     readonly ReservationRelease: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ReservationRelease';
@@ -7423,6 +7567,57 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PaymentDefaults: {
+            readonly fields: {
+              readonly bankTransfer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly bkash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancellationDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly minimumDeposit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nagad: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly refundPercent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rocket: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PaymentDefaults';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bankTransfer: { readonly column: 'bankTransfer' };
+                readonly bkash: { readonly column: 'bkash' };
+                readonly cancellationDays: { readonly column: 'cancellationDays' };
+                readonly id: { readonly column: 'id' };
+                readonly minimumDeposit: { readonly column: 'minimumDeposit' };
+                readonly nagad: { readonly column: 'nagad' };
+                readonly refundPercent: { readonly column: 'refundPercent' };
+                readonly rocket: { readonly column: 'rocket' };
+              };
+            };
+          };
           readonly ReservationRelease: {
             readonly fields: {
               readonly adminGithubId: {
@@ -8045,6 +8240,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly publication: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly slug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -8059,6 +8258,10 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
+              };
+              readonly usePaymentDefaults: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
             };
             readonly relations: {
@@ -8141,9 +8344,11 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
+                readonly publication: { readonly column: 'publication' };
                 readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly usePaymentDefaults: { readonly column: 'usePaymentDefaults' };
               };
             };
           };

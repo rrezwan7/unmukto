@@ -98,6 +98,9 @@ model Tour {
   coverImage  String?
   isActive    Boolean                    @default(true)
 
+  publication String @default("published")
+  usePaymentDefaults Boolean @default(false)
+
   itineraries Itinerary[]
   departures  Departure[]
   paymentPolicy TourPaymentPolicy?
@@ -701,4 +704,15 @@ model BookingDiscount {
   rule String
 
   @@index([couponCode])
+}
+
+model PaymentDefaults {
+  id Int @id
+  minimumDeposit Int @default(500)
+  cancellationDays Int @default(7)
+  refundPercent Int @default(100)
+  bkash String?
+  rocket String?
+  nagad String?
+  bankTransfer String?
 }

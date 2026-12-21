@@ -37,7 +37,7 @@ export default function NewTourPage() {
                 throw new Error(data.error || "Failed to create tour");
             }
 
-            router.push("/admin/tours");
+            router.push("/admin/tours/" + data.tour.id);
         } catch (error) {
             setError(
                 error instanceof Error ? error.message : "Something went wrong"
@@ -52,7 +52,7 @@ export default function NewTourPage() {
             <h1 className="text-3xl font-bold">Create Tour</h1>
 
             <p className="mt-2 text-gray-600">
-                Add a new tour to your website.
+                Start a private draft. Publish when your first departure is ready.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">

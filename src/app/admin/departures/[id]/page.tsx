@@ -14,6 +14,7 @@ import PricingForm from "./pricing-form";
 import RoomOptionsForm from "./room-options-form";
 import DepartureVehicles from "./departure-vehicles";
 import DepartureHotelStays from "./departure-hotel-stays";
+import { DuplicateForm } from "../../duplicate-form";
 import GuestReservations from "./guest-reservations";
 import DepartureSettingsForm from "./departure-settings-form";
 import LodgingHoldSettings from "./lodging-hold-settings";
@@ -67,7 +68,9 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
         <p className="text-sm text-muted-foreground">
           {schedule.departureDate}{schedule.departureTime && ` at ${schedule.departureTime} (Bangladesh time)`}
         </p>
+        <Link className="inline-block text-sm underline print:hidden" href={"/admin/tours/"+departure.tourId}>Tour launch checklist</Link>
       </header>
+      <div className="mt-3"><DuplicateForm tourId={departure.tourId} departureId={departureId}/></div>
 
       <nav aria-label="Departure sections" className="mt-4 grid grid-cols-2 gap-1.5 border-b pb-3 sm:flex sm:flex-wrap print:hidden">
         {tabs.map(({ value, label }) => {
@@ -111,10 +114,10 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
             initialVisible={departure.customerVisible} initialOpen={departure.bookingOpen} hasHistory={hasHistory} />
           {lodging.available && <LodgingHoldSettings key={`lodging-${departureId}`} departureId={departureId} initialEnabled={lodging.enabled} />}
           <GuideEditor id={departureId} departure />
-          <PricingForm key={departureId} departureId={departureId} initialPricing={pricing && {
+          <div id="pricing"><PricingForm key={departureId} departureId={departureId} initialPricing={pricing && {
             adultFare: pricing.adultFare, childFare: pricing.childFare, childFeeEnabled: pricing.childFeeEnabled,
-          }} />
-          <RoomOptionsForm key={`rooms-${departureId}`} departureId={departureId} />
+          }} /></div>
+          <div id="rooms"><RoomOptionsForm key={`rooms-${departureId}`} departureId={departureId} /></div>
           <section id="departure-vehicles" aria-label="Vehicle setup" className="scroll-mt-4">
             <DepartureVehicles key={`vehicle-setup-${departureId}`} departureId={departureId} mode="setup" />
           </section>

@@ -2,6 +2,8 @@ import "server-only";
 import { Temporal } from "temporal-polyfill";
 import { db } from "@/prisma/db";
 import { localDepartureDay, scheduleFields, transportEnd, type DepartureSchedule } from "@/lib/departure-schedule";
+import { stageOf } from "./launch";
+import { launchDates } from "./launch-server";
 import { lockDeparture, transportSeatCapacity, type BookingTransaction } from "@/lib/reservation-inventory";
 
 export async function departureHasHistory(departureId: number, tx?: BookingTransaction) {
@@ -119,13 +121,18 @@ export async function updateDeparture(id: number, input: {
     }
     if (opening) {
       const [tour, pricing, room, capacity] = await Promise.all([
-        orm.Tour.where({ id: current.tourId, isActive: true }).select("id").first(),
+        orm.Tour.where({ id: current.tourId }).select("id", "publication", "isActive").first(),
         orm.DeparturePricing.where({ departureId: id }).select("id").first(),
         orm.DepartureRoomOption.where({ departureId: id, isAvailable: true }).select("id").first(),
         transportSeatCapacity(id, tx),
       ]);
-      if (!tour || !pricing || !room || capacity === 0) {
-        return { error: "To open bookings, publish the tour and set pricing, an available room option, and a customer-visible vehicle with enabled seats.", status: 409 } as const;
+      if (!tour || stageOf(tour) === "archived" || !pricing || !room || capacity === 0) {
+        return { error: "To open bookings, use a non-archived tour and set pricing, an available room option, and a customer-visible vehicle with enabled seats.", status: 409 } as const;
+      }
+      if (stageOf(tour) === "published") {
+        const check = (await launchDates(current.tourId, tx, id)).find(d => d.id === id);
+        const issue = check?.issues.find(i => i.required);
+        if (!check || issue) return { error: (issue?.label ?? "Review tour setup") + " before opening bookings.", status: 409 } as const;
       }
     }
 

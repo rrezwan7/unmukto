@@ -88,7 +88,7 @@ export default function DepartureSettingsForm({ id, initialSchedule, initialUpda
               <input type="checkbox" checked={bookingOpen} onChange={(event) => setBookingOpen(event.target.checked)} className="size-4" />
               Accept new bookings
             </label>
-            <p className="text-sm text-muted-foreground">Customers can book only when both options are enabled.</p>
+            <p className="text-sm text-muted-foreground">Both options must be enabled and the tour published before customers can book.</p>
           </div>
           <Button type="submit">{saving ? "Saving…" : "Save departure"}</Button>
         </fieldset>

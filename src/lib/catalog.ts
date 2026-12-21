@@ -58,6 +58,7 @@ export type PublicTourDetail = {
     description: string | null;
     coverImage: string | null;
     durationLabel: string;
+    coming: boolean;
   };
   itineraries: PublicItinerary[];
   departures: PublicDeparture[];
@@ -66,10 +67,10 @@ export type PublicTourDetail = {
 export async function getPublicTours(): Promise<Trip[]> {
   const { db } = await import("@/prisma/db");
   const orm = db.orm.public;
-  const [rows, committed, policies] = await Promise.all([
+  const [rows, committed, defaults, policies] = await Promise.all([
     db.runtime().query(db.raw.sql`
       SELECT d.id, t.id AS "tourId", t.title, t.slug, t."coverImage" AS cover,
-        d."bookingOpen" AS enabled,
+        d."bookingOpen" AS enabled, (t.publication='coming') AS coming, t."usePaymentDefaults" AS inherit,
         to_char(d."departureDate" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD') AS date,
         coalesce((d."returnDate" AT TIME ZONE 'Asia/Dhaka')::date -
           (d."departureDate" AT TIME ZONE 'Asia/Dhaka')::date + 1,
@@ -86,32 +87,33 @@ export async function getPublicTours(): Promise<Trip[]> {
           WHERE r."departureId"=d.id AND r."isAvailable"),0))::text AS fare
       FROM "Departure" d JOIN "Tour" t ON t.id=d."tourId"
       LEFT JOIN "DeparturePricing" p ON p."departureId"=d.id
-      WHERE t."isActive" AND d."customerVisible" AND d."departureDate">statement_timestamp()
+      WHERE t."isActive" AND t.publication IN ('published','coming') AND d."customerVisible" AND d."departureDate">statement_timestamp()
     `.returnsRow({
       id:"pg/int4@1", tourId:"pg/int4@1", title:"pg/text@1", slug:"pg/text@1",
-      cover:{codecId:"pg/text@1",nullable:true}, rooms:"pg/bool@1",enabled:"pg/bool@1", date:"pg/text@1",
+      cover:{codecId:"pg/text@1",nullable:true}, rooms:"pg/bool@1",coming:"pg/bool@1",inherit:"pg/bool@1",enabled:"pg/bool@1", date:"pg/text@1",
       days:"pg/int4@1", stops:"pg/text@1", capacity:"pg/int4@1",
       fare:{codecId:"pg/text@1",nullable:true},
     }).build()),
     committedSeatCounts(),
+    orm.PaymentDefaults.where({id:1}).select("minimumDeposit").first(),
     tourPaymentsAvailable().then(ready => ready ? orm.TourPaymentPolicy.select("tourId","minimumDeposit").all() : null),
   ]);
   const deposits = new Map(policies?.map(p=>[p.tourId,p.minimumDeposit]));
-  return rows.map(({capacity,rooms,enabled,stops,fare:raw,...trip})=>{
+  return rows.map(({capacity,rooms,enabled,inherit,stops,fare:raw,...trip})=>{
     const seats = Math.max(0,capacity-(committed.get(trip.id)??0));
     const fare = raw===null ? null : Number(raw);
-    const minimum = deposits.get(trip.tourId);
-    const ready = enabled && rooms && fare!==null && (!policies || fare===0 || minimum!==undefined);
+    const minimum = inherit ? defaults?.minimumDeposit : deposits.get(trip.tourId);
+    const ready = !trip.coming && enabled && rooms && fare!==null && (!policies || fare===0 || minimum!==undefined);
     return {
       ...trip, seats, fare, stops:JSON.parse(stops) as string[],
       deposit:ready && fare && minimum ? Math.min(fare,minimum) : null,
-      status:capacity>0 && !seats ? "full" : ready && seats>0 ? "open" : "closed",
+      status:trip.coming ? "closed" : capacity>0 && !seats ? "full" : ready && seats>0 ? "open" : "closed",
     };
   });
 }
 
 export async function getPublicTourBySlug(
-  slug: string
+  slug: string, preview = false
 ): Promise<PublicTourDetail | null> {
   const { db } = await import("@/prisma/db");
 
@@ -119,7 +121,7 @@ export async function getPublicTourBySlug(
     .where({ slug })
     .first();
 
-  if (!tour || !tour.isActive) {
+  if (!tour || (!preview && (!tour.isActive || !["published","coming"].includes(tour.publication)))) {
     return null;
   }
 
@@ -139,7 +141,7 @@ export async function getPublicTourBySlug(
     ]);
 
   const now = Date.now();
-  const visibleDepartures = departures.filter((d) => d.customerVisible && d.departureDate.epochMilliseconds > now);
+  const visibleDepartures = departures.filter((d) => (preview || d.customerVisible) && d.departureDate.epochMilliseconds > now);
 
   const structuredItineraries: PublicItinerary[] = itineraries.map((it) => ({
     id: it.id,
@@ -222,7 +224,7 @@ export async function getPublicTourBySlug(
       departureTime: dep.departureTime,
       returnDate: dep.returnDate ? localDepartureDay(dep.returnDate).toString() : null,
       returnTime: dep.returnTime,
-      bookingOpen: dep.bookingOpen && availableSeats > 0 && dep.departureDate.epochMilliseconds > Date.now(),
+      bookingOpen: !preview && tour.publication === "published" && dep.bookingOpen && availableSeats > 0 && dep.departureDate.epochMilliseconds > Date.now(),
       pricing: pricing
         ? {
             adultFare: pricing.adultFare.toString(),
@@ -259,6 +261,7 @@ export async function getPublicTourBySlug(
       slug: tour.slug,
       description: tour.description,
       coverImage: tour.coverImage,
+      coming: tour.publication === "coming",
       durationLabel,
     },
     itineraries: structuredItineraries,

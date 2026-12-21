@@ -10,6 +10,7 @@ export type Trip = {
   fare: number | null;
   deposit: number | null;
   seats: number;
+  coming?: boolean;
   status: "open" | "full" | "closed";
 };
 export type Search = Record<string, string | string[] | undefined>;

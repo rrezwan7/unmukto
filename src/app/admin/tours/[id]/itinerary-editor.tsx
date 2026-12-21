@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +45,7 @@ export default function ItineraryEditor({ tourId, initialItinerary }: {
   tourId: number;
   initialItinerary: TourItinerary;
 }) {
+  const router = useRouter();
   const [saved, setSaved] = useState(initialItinerary);
   const [days, setDays] = useState(() => makeDraft(initialItinerary));
   const [saving, setSaving] = useState(false);
@@ -88,6 +90,7 @@ export default function ItineraryEditor({ tourId, initialItinerary }: {
       const result = await response.json() as { itinerary?: TourItinerary; error?: string };
       if (!response.ok || !result.itinerary) throw new Error(result.error ?? "Could not save the itinerary.");
       setSaved(result.itinerary);
+      router.refresh();
       setDays(makeDraft(result.itinerary));
       setMessage("Itinerary saved.");
     } catch (error) {

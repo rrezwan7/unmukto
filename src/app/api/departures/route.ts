@@ -1,5 +1,6 @@
 import { checkAdminApi } from "@/lib/admin-auth";
 import { parseDepartureSchedule } from "@/lib/departure-schedule";
+import { stageOf } from "@/lib/launch";
 import { isDatabaseId, isRecord, lockTour } from "@/lib/tour-editor";
 
 export async function GET() {
@@ -31,11 +32,12 @@ export async function POST(request: Request) {
             return Response.json({ success: false, error: parsed.error }, { status: 400 });
         }
         return await db.transaction(async (tx) => {
-            const tour = await lockTour(tx, tourId);
-            if (!tour?.isActive) {
-                return Response.json({ success: false, error: "Choose a published tour." }, { status: 409 });
+            await lockTour(tx, tourId);
+            const tour = await tx.orm.public.Tour.where({ id: tourId }).first();
+            if (!tour || stageOf(tour) === "archived") {
+                return Response.json({ success: false, error: "Choose a tour that is not archived." }, { status: 409 });
             }
-            const departure = await tx.orm.public.Departure.create({ tourId, ...parsed.schedule });
+            const departure = await tx.orm.public.Departure.create({ tourId, ...parsed.schedule, customerVisible: false, bookingOpen: false });
 
             return Response.json({ success: true, departure }, { status: 201 });
         });
