@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 18 on 2026-12-21 (Asia/Dhaka). Prisma
+The shared schema reached migration 19 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -264,7 +264,9 @@ departure allocation/availability and passenger seat assignment before this sess
   Existing booking and customer audit fields retain GitHub IDs and use
   staff-prefixed identifiers for new Google operators.
 - Migration 19 adds StaffMember, StaffDeparture and StaffEvent, verified
-  on isolated PostgreSQL. Hosted remains at 18 pending owner approval.
+  on isolated and hosted PostgreSQL. Following owner approval on 2026-12-25,
+  full hosted verification passed with no migrations pending. All three
+  staff tables were empty immediately after migration.
   The demo launcher seeds five non-login profiles and fifteen events.
 
 ## Customer follow-ups and trip reminders (Phase 3N)
