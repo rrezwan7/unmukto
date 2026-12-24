@@ -1,3 +1,4 @@
+import {Submit} from "../../admin-tools";
 import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { ActionForm, type ActionMessage } from "@/components/action-form";
@@ -158,7 +159,7 @@ export async function PaymentPolicy({ tourId = 0 }: { tourId?: number }) {
             {operator.role==="owner"&&<Link href="/admin/payment-settings">{defaults ? "View defaults" : "Set up defaults"}</Link>}
             {!tour.usePaymentDefaults && defaults && (
               <form action={inherit.bind(null, tourId)}>
-                <button>Use defaults</button>
+                <Submit label="Use defaults"/>
               </form>
             )}
           </div>

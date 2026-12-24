@@ -147,6 +147,7 @@ model Destination {
 }
 
 model Departure {
+  ledgers TripLedger[]
   id              Int                        @id @default(autoincrement())
   tourId          Int
 
@@ -808,4 +809,38 @@ model StaffEvent {
   createdAt TimestamptzString @default(now())
 
   @@index([actor,createdAt])
+}
+
+model TripLedger {
+  id Int @id @default(autoincrement())
+  departureId Int
+  demo Boolean
+  revision Int @default(0)
+  budget String?
+  snapshot String?
+  closedAt TimestamptzString?
+  closedBy String?
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  expenses TripExpense[]
+
+  @@unique([departureId,demo])
+}
+
+model TripExpense {
+  id Int @id @default(autoincrement())
+  ledgerId Int
+  category String
+  description String
+  amount Decimal
+  paid Decimal
+  vendor String
+  spentOn String
+  dueOn String
+  notes String
+  state String
+  author String
+  receipt String?
+  ledger TripLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict)
+
+  @@index([ledgerId])
 }

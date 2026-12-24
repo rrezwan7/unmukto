@@ -1,3 +1,4 @@
+import {ExpenseAlerts} from "./expense-alerts";
 import StaffDashboard from "./staff-dashboard";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Search, Undo2, Wallet, type LucideIcon } from "lucide-react";
@@ -73,6 +74,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             href="#upcoming-departures" icon={CalendarDays} tone="bg-emerald-50 text-emerald-800" />
         </nav>
 
+        <ExpenseAlerts />
         <LaunchAlerts />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section aria-labelledby="needs-attention" className="min-w-0 space-y-4 rounded-xl border border-[#dce4da] bg-white p-4 sm:p-6">

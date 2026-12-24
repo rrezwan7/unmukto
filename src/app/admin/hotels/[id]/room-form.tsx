@@ -186,7 +186,7 @@ export default function RoomForm({ hotelId, room }: { hotelId: number; room?: Ro
             </div>
 
             <div className="sm:col-span-3">
-              <Button type="submit" disabled={saving}>
+              <Button aria-busy={!!saving} type="submit" disabled={saving}>
                 {saving ? "Saving…" : room ? "Save room" : "Add room"}
               </Button>
             </div>

@@ -1,0 +1,107 @@
+.admin-shell {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+.admin-shell button:enabled {
+  cursor: pointer;
+}
+.admin-shell button[aria-busy="true"] {
+  cursor: progress;
+}
+.admin-shell button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-right: 0.45em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: admin-spin 0.75s linear infinite;
+}
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell button[aria-busy="true"]::before {
+    animation: none;
+  }
+}
+@media screen {
+  .admin-shell.dark {
+    color-scheme: dark;
+    --background: #101c1b;
+    --foreground: #ecf6ef;
+    --card: #182927;
+    --muted: #243a36;
+    --muted-foreground: #b4c8c2;
+    --border: #354e49;
+    --input: #49635d;
+    --popover: #182927;
+    --accent: #2a443f;
+  }
+  .admin-shell.dark
+    :is([class*="text-[#"], [class*="text-stone-"], [class*="text-gray-"], [class*="text-slate-"]) {
+    color: #d8e6e1;
+  }
+  .admin-shell.dark
+    :is(
+      [class*="bg-[#f"],
+      [class*="bg-[#e"],
+      .bg-white,
+      .bg-stone-50,
+      .bg-gray-50,
+      .bg-slate-50,
+      [class*="bg-stone-100"],
+      [class*="bg-gray-100"],
+      dialog,
+      select,
+      textarea,
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      th
+    ) {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
+  .admin-shell.dark main[class*="bg-[#f"] {
+    background: var(--background);
+  }
+  .admin-shell.dark :is([class*="border-[#"], tr, td) {
+    border-color: var(--border);
+  }
+  .admin-shell.dark :is([class*="bg-emerald-50"], [class*="bg-green-50"], .bg-emerald-100, .bg-green-100) {
+    background-color: #163d31;
+  }
+  .admin-shell.dark :is([class*="text-emerald-"], [class*="text-green-"]) {
+    color: #80e3bb;
+  }
+  .admin-shell.dark :is(.bg-amber-50, .bg-yellow-50, .bg-amber-100) {
+    background: #49361a;
+  }
+  .admin-shell.dark :is([class*="text-amber-"], [class*="text-yellow-"]) {
+    color: #ffdc97;
+  }
+  .admin-shell.dark :is(.bg-red-50, .bg-rose-50, .bg-red-100) {
+    background: #502931;
+  }
+  .admin-shell.dark :is([class*="text-red-"], [class*="text-rose-"]) {
+    color: #ffabba;
+  }
+  .admin-shell.dark :is(.bg-blue-50, .bg-blue-100) {
+    background: #193457;
+  }
+  .admin-shell.dark [class*="text-blue-"] {
+    color: #97ccff;
+  }
+  .admin-shell.dark :is(a, button, summary):hover {
+    filter: brightness(1.18);
+  }
+  .admin-shell.dark :is(button, a)[aria-current="page"] {
+    background: #24604c;
+    color: white;
+  }
+}

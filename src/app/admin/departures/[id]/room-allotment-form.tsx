@@ -80,7 +80,7 @@ export default function RoomAllotmentForm({
               onChange={(event) => { setPlaces(event.target.value); setError(""); }} />
           </div>
         )}
-        <Button type="submit" size="sm" disabled={saving || !room || (!room.exclusive && (places === "" || Number(places) === room.allotted))}>
+        <Button aria-busy={!!saving} type="submit" size="sm" disabled={saving || !room || (!room.exclusive && (places === "" || Number(places) === room.allotted))}>
           {saving ? "Saving…" : room?.exclusive ? (room.allotted ? "Release allotment" : "Reserve room") : "Save allotment"}
         </Button>
       </fieldset>

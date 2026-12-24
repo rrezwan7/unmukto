@@ -1,3 +1,4 @@
+import {ExpenseAlerts} from "./expense-alerts";
 import Link from "next/link";
 import { db } from "@/prisma/db";
 import { roleName, type Operator } from "@/lib/staff-policy";
@@ -28,6 +29,7 @@ export default async function StaffDashboard({
           {finance ? "Payment review" : officer ? "Booking desk" : "My departures"}
         </h1>
       </header>
+      {finance && <ExpenseAlerts/>}
       {finance ? (
         <Accounts
           filter={queueFilter(params.filter) === "refunds" ? "refunds" : "payments"}
@@ -79,6 +81,7 @@ async function Trips({ user }: { user: Operator }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {coordinator&&<Link className={adminLink} href={"/admin/departures/"+d.id+"/expenses"}>Submit expense</Link>}
               <Link className={adminLink} href={base + "lists"}>
                 Passenger lists
               </Link>

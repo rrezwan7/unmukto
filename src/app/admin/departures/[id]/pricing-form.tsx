@@ -159,7 +159,7 @@ export default function PricingForm({
               </div>
             )}
 
-            <Button type="submit" disabled={saving}>
+            <Button aria-busy={!!saving} type="submit" disabled={saving}>
               {saving ? "Saving…" : "Save passenger pricing"}
             </Button>
           </fieldset>

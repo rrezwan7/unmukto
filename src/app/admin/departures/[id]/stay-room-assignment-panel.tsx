@@ -80,6 +80,7 @@ export default function StayRoomAssignmentPanel({
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [removing, setRemoving] = useState(false);
   const [pendingPassengerId, setPendingPassengerId] = useState<number | null>(null);
   const [selectedRoomByPassenger, setSelectedRoomByPassenger] = useState<Record<number, string>>({});
 
@@ -157,11 +158,13 @@ export default function StayRoomAssignmentPanel({
         err instanceof Error ? err.message : "Unable to assign room."
       );
     } finally {
+      setRemoving(false);
       setPendingPassengerId(null);
     }
   }
 
   async function handleUnassign(passengerId: number) {
+    setRemoving(true);
     setPendingPassengerId(passengerId);
     clearFeedback();
 
@@ -181,6 +184,7 @@ export default function StayRoomAssignmentPanel({
         err instanceof Error ? err.message : "Unable to unassign passenger."
       );
     } finally {
+      setRemoving(false);
       setPendingPassengerId(null);
     }
   }
@@ -325,7 +329,7 @@ export default function StayRoomAssignmentPanel({
                             [passenger.id]: e.target.value,
                           }))
                         }
-                        disabled={!passenger.canAssign || isPending || rooms.length === 0}
+                        disabled={!passenger.canAssign || pendingPassengerId !== null || rooms.length === 0}
                         className="w-44 text-xs"
                       >
                         <NativeSelectOption value="">
@@ -355,14 +359,15 @@ export default function StayRoomAssignmentPanel({
                       <Button
                         size="sm"
                         variant="outline"
+                        aria-busy={isPending && !removing}
                         onClick={() => handleAssign(passenger.id)}
                         disabled={
-                          !passenger.canAssign || isPending ||
+                          !passenger.canAssign || pendingPassengerId !== null ||
                           !selectedRoomByPassenger[passenger.id] ||
                           selectedRoomByPassenger[passenger.id] === String(passenger.assignment?.roomId)
                         }
                       >
-                        {isPending ? "Saving…" : hasAssignment ? "Change" : "Assign"}
+                        {isPending && !removing ? "Saving…" : hasAssignment ? "Change" : "Assign"}
                       </Button>
 
                       {hasAssignment && (
@@ -371,7 +376,7 @@ export default function StayRoomAssignmentPanel({
                           variant="ghost"
                           className="text-destructive hover:bg-destructive/10"
                           onClick={() => handleUnassign(passenger.id)}
-                          disabled={isPending}
+                          aria-busy={isPending && removing} disabled={pendingPassengerId !== null}
                         >
                           Remove
                         </Button>

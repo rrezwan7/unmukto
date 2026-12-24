@@ -184,7 +184,7 @@ export default function HotelForm({ hotel }: { hotel?: Hotel }) {
             </div>
 
             <div className="md:col-span-2">
-              <Button type="submit" disabled={saving}>
+              <Button aria-busy={!!saving} type="submit" disabled={saving}>
                 {saving ? "Saving…" : "Save hotel"}
               </Button>
             </div>

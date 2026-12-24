@@ -180,7 +180,7 @@ export default function ItineraryEditor({ tourId, initialItinerary }: {
               const key = `new-${nextKey.current++}`;
               changeDays((current) => [...current, { id: null, key, title: "", description: null, stops: [] }]);
             }}>Add day</Button>
-            <Button type="submit">{saving ? "Saving…" : "Save itinerary"}</Button>
+            <Button aria-busy={!!saving} type="submit">{saving ? "Saving…" : "Save itinerary"}</Button>
           </div>
         </fieldset>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}

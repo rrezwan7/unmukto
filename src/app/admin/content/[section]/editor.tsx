@@ -161,7 +161,7 @@ export function Editor({
   const [en, setEn] = useState(false);
   const [live, setLive] = useState(published);
   const [preview, setPreview] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"draft" | "publish" | null>(null);
   const [message, setMessage] = useState(draft ? "Editing a saved draft." : "");
   const [error, setError] = useState("");
   const policy = pathFor(section).startsWith("/policies/");
@@ -178,7 +178,7 @@ export function Editor({
         !confirm("Publish this page in both languages? Visitors will see these changes immediately."))
     )
       return;
-    setBusy(true);
+    setBusy(publish ? "publish" : "draft");
     setError("");
     setMessage("");
     try {
@@ -193,7 +193,7 @@ export function Editor({
     } catch {
       setError("Could not save changes. Check your connection and try again.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   const valid = parseContent(section, JSON.stringify(value), true);
@@ -216,7 +216,7 @@ export function Editor({
           adviser before publishing. Publishing updates the public date.
         </p>
       )}
-      <fieldset disabled={busy} className="space-y-4 min-w-0">
+      <fieldset disabled={!!busy} className="space-y-4 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl bg-stone-100 p-1">
             {["বাংলা", "English"].map((label, i) => (
@@ -301,10 +301,10 @@ export function Editor({
           </label>
         )}
         <div className="sticky bottom-0 border-t bg-white py-4 flex flex-wrap gap-3 items-center">
-          <Button variant="outline" onClick={() => save(false)}>
+          <Button variant="outline" aria-busy={busy === "draft"} onClick={() => save(false)}>
             Save draft
           </Button>
-          <Button className="bg-[#125b49]" onClick={() => save(true)}>
+          <Button className="bg-[#125b49]" aria-busy={busy === "publish"} onClick={() => save(true)}>
             Publish
           </Button>
           <span className="text-sm text-emerald-800" role="status">

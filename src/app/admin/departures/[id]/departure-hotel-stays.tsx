@@ -240,6 +240,7 @@ export default function DepartureHotelStays({
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:bg-destructive/10"
+                          aria-busy={removingStayId === stay.id}
                           disabled={isEditing || removingStayId !== null}
                           onClick={() => void handleDeleteStay(stay.id)}
                         >

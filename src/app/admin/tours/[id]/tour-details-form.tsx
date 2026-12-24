@@ -81,7 +81,7 @@ export default function TourDetailsForm({ initialTour, photos, mode }: { initial
             </div>
 
           </div>
-          <Button type="submit">{saving ? "Saving…" : "Save tour details"}</Button>
+          <Button aria-busy={!!saving} type="submit">{saving ? "Saving…" : "Save tour details"}</Button>
         </fieldset>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
         {message && <p role="status" className="mt-3 text-sm">{message}</p>}

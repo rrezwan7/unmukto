@@ -67,7 +67,7 @@ export default function ManualConfirmationForm({
             </label>
           </div>
         )}
-        <Button type="submit">{pending ? "Confirming…" : "Confirm booking"}</Button>
+        <Button aria-busy={!!pending} type="submit">{pending ? "Confirming…" : "Confirm booking"}</Button>
       </fieldset>
       {result && "error" in result && <p role="alert" className="mt-2 text-destructive">{result.error}</p>}
     </form>

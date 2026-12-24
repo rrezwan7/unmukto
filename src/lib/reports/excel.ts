@@ -1,5 +1,5 @@
 import write from "write-excel-file/node";
-import type { Cell, Report } from "./financial";
+import type { Cell, ExportReport } from "./financial";
 
 function cell(value: Cell) {
   if (typeof value === "bigint") {
@@ -13,7 +13,7 @@ function cell(value: Cell) {
   return typeof value === "number" ? { value, type: Number } : { value, type: String, wrap: true };
 }
 
-export function reportExcel(report: Report) {
+export function reportExcel(report: ExportReport) {
   const heading = (value: string) => ({
     value, type: String, fontWeight: "bold" as const, textColor: "#FFFFFF", backgroundColor: "#183F33",
   });
