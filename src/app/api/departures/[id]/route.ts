@@ -1,11 +1,10 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { updateDeparture } from "@/lib/departure-editor";
 import { parseDepartureSchedule } from "@/lib/departure-schedule";
 import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 
-export async function PATCH(request: Request, { params }: RouteContext<"/api/departures/[id]">) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: RouteContext<"/api/departures/[id]">) {
 
   const id = Number((await params).id);
   const body: unknown = await request.json().catch(() => null);

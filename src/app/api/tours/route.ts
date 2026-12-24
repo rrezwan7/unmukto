@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 
 export async function GET() {
@@ -12,9 +13,8 @@ export async function GET() {
     });
 }
 
-export async function POST(request: Request) {
-    const denied = await checkAdminApi(request);
-    if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request) {
     const { db } = await import("@/prisma/db");
     const body = await request.json().catch(() => null);
     if (typeof body?.title !== "string" || !body.title.trim() || typeof body.slug !== "string" ||

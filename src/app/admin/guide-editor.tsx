@@ -1,4 +1,5 @@
 import { parseBrief } from "@/lib/follow-ups";
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { ActionForm, type ActionMessage } from "@/components/action-form";
 import { db } from "@/prisma/db";
@@ -15,7 +16,7 @@ async function save(
   form: FormData,
 ): Promise<ActionMessage> {
   "use server";
-  await requireAdminPage();
+  const user=await requireAdminPage(departure?"trip":"manage",id);
   const { fields, error } = parseGuide(form);
   if (!fields) return { error };
   const brief = parseBrief(form);
@@ -48,6 +49,7 @@ async function save(
     return true;
   });
   if (!saved) return { error: "This record is no longer available." };
+  await logActivity(user,"Tours",(departure?"Updated departure instructions #":"Edited tour information #")+id);
   revalidatePath(departure ? `/admin/departures/${id}` : `/admin/tours/${id}`);
   revalidatePath("/tours/[slug]", "page");
   return { message: departure ? "Departure information saved." : "Tour information saved." };

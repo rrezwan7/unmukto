@@ -1,13 +1,12 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { lockDeparture } from "@/lib/reservation-inventory";
 import { isDatabaseId } from "@/lib/tour-editor";
 import { lockTransportConfiguration, seatCapacityConflict } from "@/lib/transport-editor";
 
 type Props = { params: Promise<{ id: string; vehicleId: string }> };
 
-export async function DELETE(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const DELETE = managedWrite(handleDELETE);
+async function handleDELETE(request: Request, { params }: Props) {
 
   const fail = (error: string, status: number) => Response.json({ success: false, error }, { status });
   const { id, vehicleId: vehicleParam } = await params;

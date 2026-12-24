@@ -11,7 +11,7 @@ import { Task } from "../reminders";
 import { pageClass, box, fileUrl } from "../shared";
 
 export default async function FollowUps({ searchParams }: PageProps<"/admin/customers/follow-ups">) {
-  await requireAdminPage();
+  await requireAdminPage("customers");
   const params = await searchParams,
     source = sourceOf(params.source);
   const customers = await loadCustomers(source);

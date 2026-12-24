@@ -1,4 +1,4 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { lockRoom } from "@/lib/accommodation-editor";
 import { lockHotelStay } from "@/lib/reservation-inventory";
 import { roomAvailability, roomUnits } from "@/lib/room-capacity";
@@ -11,9 +11,8 @@ function isQuantity(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 20;
 }
 
-export async function PUT(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PUT = managedWrite(handlePUT);
+async function handlePUT(request: Request, { params }: Props) {
   const fail = (error: string, status = 400) => Response.json({ success: false, error }, { status });
 
   const { id, stayId: stayParam } = await params;

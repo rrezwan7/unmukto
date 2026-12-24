@@ -95,7 +95,7 @@ function BookingCard({ b, back }: { b: Customer["bookings"][number]; back: strin
 }
 
 export default async function Profile({ params, searchParams }: PageProps<"/admin/customers/[id]">) {
-  await requireAdminPage();
+  await requireAdminPage("customers");
   const { id } = await params;
   if (!/^(guest|user|account)-[1-9]\d{0,9}$/.test(id)) notFound();
   const query = await searchParams,

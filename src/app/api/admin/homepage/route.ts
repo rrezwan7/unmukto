@@ -1,7 +1,7 @@
+import { managedWrite } from "@/lib/managed-write";
 import { revalidatePath } from "next/cache";
 import { db } from "@/prisma/db";
 import { saveWebsite } from "@/lib/content-write";
-import { checkAdminApi } from "@/lib/admin-auth";
 import { areas, problem, readBlock, pictures } from "@/lib/homepage";
 import { removePhoto, storageMode, storePhoto, validatePhoto } from "@/lib/photo-storage";
 
@@ -33,9 +33,8 @@ async function cleanup(urls: string[]) {
   }
 }
 
-export async function PUT(request: Request) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PUT = managedWrite(handlePUT);
+async function handlePUT(request: Request) {
   if (Number(request.headers.get("content-length")) > 4100000) return fail("Images too large.", 413);
   const form = await request.formData().catch(() => null);
   if (!form) return fail("Invalid request.");

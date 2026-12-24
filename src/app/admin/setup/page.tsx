@@ -14,12 +14,13 @@ const sections = [
 ];
 
 export default async function AdminSetup() {
-  await requireAdminPage();
+  const user=await requireAdminPage();
+  const visible = user.role==="owner" ? [...sections,{title:"Team & Permissions",description:"Manage staff, assigned trips and activity history.",href:"/admin/setup/team"}] : sections.filter(s=>!s.href.endsWith("-settings"));
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-tight">Setup</h1>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {sections.map(({ title, description, href }) => (
+        {visible.map(({ title, description, href }) => (
           <li key={href}>
             <Link className="block h-full rounded-xl border bg-card p-4 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring" href={href}>
               <h2 className="font-semibold">{title}</h2>

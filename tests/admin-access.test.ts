@@ -116,7 +116,7 @@ test("even an admin session cannot make cross-origin or originless writes", asyn
 
 test("admin pages redirect anonymous users and allow an authorized session", async () => {
   for (const path of [
-    "/admin", "/admin/customers", "/admin/customers/account-1", "/admin/customers/follow-ups", "/admin/reports", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
+    "/admin", "/admin/setup/team", "/admin/customers", "/admin/customers/account-1", "/admin/customers/follow-ups", "/admin/reports", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
     "/admin/tours", "/admin/departures", "/admin/departures/1",
     "/admin/tours/new", "/admin/departures/new",
     "/admin/content/homepage", "/homepage-preview?area=banner&revision=1",
@@ -158,7 +158,9 @@ test("customer and admin sessions are isolated", async () => {
   assert.equal(customerProviderData.google.callbackUrl, `${base}/api/customer-auth/callback/google`);
 
   const adminProviders = await fetch(`${base}/api/auth/providers`);
-  assert.deepEqual(Object.keys(await adminProviders.json()), ["github"]);
+  const providers=await adminProviders.json();
+  assert.deepEqual(Object.keys(providers), ["github","google"]);
+  assert.equal(providers.google.callbackUrl, `${base}/api/auth/callback/google`);
 
   const noCustomerSession = await fetch(`${base}/api/customer-auth/session`, { headers: { cookie: admin } });
   assert.equal(await noCustomerSession.json(), null);

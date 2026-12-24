@@ -1,4 +1,4 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { lockHotel, lockRoom, roomNumberExists } from "@/lib/accommodation-editor";
 import { parseRoom } from "@/lib/accommodation-input";
 import { peakRoomUsage } from "@/lib/room-capacity";
@@ -7,9 +7,8 @@ import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 
 type Props = { params: Promise<{ id: string; roomId: string }> };
 
-export async function PATCH(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: Props) {
 
   const fail = (error: string, status = 400) => Response.json({ success: false, error }, { status });
   const { id, roomId: roomParam } = await params;

@@ -28,10 +28,14 @@ const tabs = [
 ] as const;
 
 export default async function DepartureDetailsPage({ params, searchParams }: PageProps<"/admin/departures/[id]">) {
-  await requireAdminPage();
+
   const departureId = Number((await params).id);
   if (!isDatabaseId(departureId)) notFound();
 
+  const user=await requireAdminPage("assign",departureId);
+  const manager=user.role==="manager"||user.role==="owner";
+  const coordinator=user.role==="coordinator";
+  const visible=tabs.filter(t=>manager||t.value==="lists"||t.value==="assignments"||(!coordinator&&t.value==="bookings"));
   const [departure, query] = await Promise.all([
     db.orm.public.Departure.where({ id: departureId }).include("tour", (tour) => tour.select("title")).first(),
     searchParams,
@@ -40,8 +44,8 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
 
   const { guestStatus, guestPage, assignmentBooking } = query;
   const assignmentId = typeof assignmentBooking === "string" ? Number(assignmentBooking) : 0;
-  const tab = tabs.find(({ value }) => value === query.tab)?.value ??
-    (isDatabaseId(assignmentId) ? "assignments" : "bookings");
+  const tab = visible.find(({ value }) => value === query.tab)?.value ??
+    (coordinator || isDatabaseId(assignmentId) ? "assignments" : "bookings");
   const href = `/admin/departures/${departureId}`;
   const schedule = scheduleFields(departure);
   const bookingsQuery = new URLSearchParams({ tab: "bookings" });
@@ -63,17 +67,18 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
       {query.tab === undefined && <LegacyAssignmentLink />}
       <header className="space-y-2">
-        <Link href="/admin/departures" className="text-sm text-muted-foreground hover:underline print:hidden">← Back to departures</Link>
+        <Link href={manager?"/admin/departures":"/admin"} className="text-sm text-muted-foreground hover:underline print:hidden">← {manager?"Back to departures":"Dashboard"}</Link>
         <h1 className="text-2xl font-semibold">{departure.tour?.title ?? "Departure"}</h1>
         <p className="text-sm text-muted-foreground">
           {schedule.departureDate}{schedule.departureTime && ` at ${schedule.departureTime} (Bangladesh time)`}
         </p>
-        <Link className="inline-block text-sm underline print:hidden" href={"/admin/tours/"+departure.tourId}>Tour launch checklist</Link>
+        {manager && <Link className="inline-block text-sm underline print:hidden" href={"/admin/tours/"+departure.tourId}>Tour launch checklist</Link>}
       </header>
-      <div className="mt-3"><DuplicateForm tourId={departure.tourId} departureId={departureId}/></div>
+      {manager && <div className="mt-3"><DuplicateForm tourId={departure.tourId} departureId={departureId}/></div>}
+      {coordinator && <details className="mt-4 print:hidden"><summary className="cursor-pointer font-semibold">Trip instructions</summary><GuideEditor id={departureId} departure /></details>}
 
       <nav aria-label="Departure sections" className="mt-4 grid grid-cols-2 gap-1.5 border-b pb-3 sm:flex sm:flex-wrap print:hidden">
-        {tabs.map(({ value, label }) => {
+        {visible.map(({ value, label }) => {
           const query = new URLSearchParams(bookingsQuery);
           query.set("tab", value);
           if (value === "assignments" && selectedBooking) query.set("assignmentBooking", String(selectedBooking.id));
@@ -99,11 +104,11 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
           </nav>
           <section id="departure-vehicles" aria-label="Bus seat assignments" className="scroll-mt-4">
             <DepartureVehicles key={`seat-assignments-${departureId}-${selectedBooking?.id ?? "all"}`}
-              departureId={departureId} bookingId={selectedBooking?.id} mode="assignments" />
+              departureId={departureId} bookingId={selectedBooking?.id} canManage={manager} mode="assignments" />
           </section>
           <section id="departure-hotel-stays" aria-label="Hotel room assignments" className="scroll-mt-4">
             <DepartureHotelStays key={`room-assignments-${departureId}-${selectedBooking?.id ?? "all"}`}
-              departureId={departureId} bookingId={selectedBooking?.id} mode="assignments" />
+              departureId={departureId} bookingId={selectedBooking?.id} canManage={manager} mode="assignments" />
           </section>
         </>
       )}

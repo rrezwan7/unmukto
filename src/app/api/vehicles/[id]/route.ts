@@ -1,4 +1,4 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { transportEnd } from "@/lib/departure-schedule";
 import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 import { lockTransportConfiguration, lockTransportDepartures, seatCapacityConflict } from "@/lib/transport-editor";
@@ -6,9 +6,8 @@ import { duplicateRegistration, parseVehicle } from "@/lib/vehicle-input";
 
 type Props = { params: Promise<{ id: string }> };
 
-export async function PATCH(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: Props) {
   const fail = (error: string, status = 400) => Response.json({ success: false, error }, { status });
   const id = Number((await params).id);
   if (!isDatabaseId(id)) return fail("Invalid vehicle ID.");

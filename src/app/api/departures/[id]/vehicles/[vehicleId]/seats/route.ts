@@ -5,7 +5,7 @@ type Props = {
 };
 
 export async function GET(_request: Request, { params }: Props) {
-  const denied = await checkAdminApi();
+  const denied = await checkAdminApi(undefined,"assign",Number((await params).id));
   if (denied) return denied;
 
   const { id, vehicleId: vehicleParam } = await params;

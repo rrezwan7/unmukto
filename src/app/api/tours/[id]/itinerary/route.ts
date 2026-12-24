@@ -1,9 +1,8 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { isDatabaseId, isRecord, parseItineraryDays, saveTourItinerary } from "@/lib/tour-editor";
 
-export async function PUT(request: Request, { params }: RouteContext<"/api/tours/[id]/itinerary">) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PUT = managedWrite(handlePUT);
+async function handlePUT(request: Request, { params }: RouteContext<"/api/tours/[id]/itinerary">) {
   const tourId = Number((await params).id);
   const payload: unknown = await request.json().catch(() => null);
   if (!isDatabaseId(tourId) || !isRecord(payload) ||

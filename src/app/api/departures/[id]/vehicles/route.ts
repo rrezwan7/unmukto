@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 import { lockVehicle, vehicleScheduleConflict } from "@/lib/departure-editor";
 import { lockDeparture } from "@/lib/reservation-inventory";
@@ -9,7 +10,7 @@ type Props = {
 };
 
 export async function GET(_request: Request, { params }: Props) {
-  const denied = await checkAdminApi();
+  const denied = await checkAdminApi(undefined,"assign",Number((await params).id));
   if (denied) return denied;
 
   const { id } = await params;
@@ -68,9 +69,8 @@ export async function GET(_request: Request, { params }: Props) {
   }
 }
 
-export async function POST(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request, { params }: Props) {
 
   const { id } = await params;
   const departureId = Number(id);

@@ -1,12 +1,11 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { checkoutLodgingSetupError } from "@/lib/booking-room-holds";
 import { lockDeparture } from "@/lib/reservation-inventory";
 import { lodgingHoldSchemaAvailable } from "@/lib/room-inventory";
 import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 
-export async function PUT(request: Request, { params }: RouteContext<"/api/departures/[id]/lodging-holds">) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PUT = managedWrite(handlePUT);
+async function handlePUT(request: Request, { params }: RouteContext<"/api/departures/[id]/lodging-holds">) {
   const fail = (error: string, status: number) => Response.json({ error }, { status });
   const departureId = Number((await params).id);
   const body: unknown = await request.json().catch(() => null);

@@ -1,11 +1,10 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { lockHotel } from "@/lib/accommodation-editor";
 import { parseHotel } from "@/lib/accommodation-input";
 import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
 
   const fail = (error: string, status = 400) => Response.json({ success: false, error }, { status });
   const id = Number((await params).id);

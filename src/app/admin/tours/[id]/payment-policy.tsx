@@ -1,3 +1,4 @@
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { ActionForm, type ActionMessage } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { db } from "@/prisma/db";
 
 async function savePolicy(tourId: number, _previous: ActionMessage, form: FormData): Promise<ActionMessage> {
   "use server";
-  await requireAdminPage();
+  const actor=await requireAdminPage(tourId ? "manage":"owner");
   const fields = ["minimumDeposit", "cancellationDays", "refundPercent"] as const;
   const amounts = fields.map((field) => {
     const value = form.get(field);
@@ -54,21 +55,24 @@ async function savePolicy(tourId: number, _previous: ActionMessage, form: FormDa
     return true;
   });
   if (!saved) return { error: "Could not save payment settings for this tour." };
+  await logActivity(actor,"Settings",tourId?"Updated payment policy for tour #"+tourId:"Updated payment defaults");
   revalidatePath("/", "layout");
   return { message: "Payment settings saved for new bookings." };
 }
 
 async function inherit(tourId: number) {
   "use server";
-  await requireAdminPage();
+  const actor=await requireAdminPage(tourId ? "manage":"owner");
   await db.transaction(async (tx) => {
     if (await lockTour(tx, tourId))
       await tx.orm.public.Tour.where({ id: tourId }).update({ usePaymentDefaults: true });
   });
+  await logActivity(actor,"Settings",tourId?"Updated payment policy for tour #"+tourId:"Updated payment defaults");
   revalidatePath("/", "layout");
 }
 
 export async function PaymentPolicy({ tourId = 0 }: { tourId?: number }) {
+  const operator=await requireAdminPage(tourId?"manage":"owner");
   if (!(await tourPaymentsAvailable())) return null;
   const [tour, defaults, custom] = await Promise.all([
     tourId ? db.orm.public.Tour.where({ id: tourId }).first() : null,
@@ -151,7 +155,7 @@ export async function PaymentPolicy({ tourId = 0 }: { tourId?: number }) {
             </p>
           )}
           <div className="flex flex-wrap gap-4 text-emerald-800 underline">
-            <Link href="/admin/payment-settings">{defaults ? "View defaults" : "Set up defaults"}</Link>
+            {operator.role==="owner"&&<Link href="/admin/payment-settings">{defaults ? "View defaults" : "Set up defaults"}</Link>}
             {!tour.usePaymentDefaults && defaults && (
               <form action={inherit.bind(null, tourId)}>
                 <button>Use defaults</button>

@@ -1,5 +1,6 @@
+import { eventData } from "@/lib/staff";
 import { lockRoom } from "@/lib/accommodation-editor";
-import { checkAdminApi } from "@/lib/admin-auth";
+import { authorizeApi, checkAdminApi } from "@/lib/admin-auth";
 import { roomAvailability } from "@/lib/room-capacity";
 import { roomCommitments, stayNights } from "@/lib/room-inventory";
 import { canAssignPassenger, holdIsActive, lockHotelStay } from "@/lib/reservation-inventory";
@@ -14,7 +15,7 @@ const validId = (value: unknown): value is number =>
   value > 0 && value <= 2_147_483_647;
 
 export async function GET(_request: Request, { params }: Props) {
-  const denied = await checkAdminApi();
+  const denied = await checkAdminApi(undefined,"assign",Number((await params).id));
   if (denied) return denied;
 
   const { id, stayId: stayIdParam } = await params;
@@ -156,8 +157,8 @@ export async function GET(_request: Request, { params }: Props) {
 }
 
 export async function POST(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+  const actor = await authorizeApi(request,"assign",Number((await params).id));
+  if (actor instanceof Response) return actor;
 
   const { id, stayId: stayIdParam } = await params;
   const departureId = Number(id);
@@ -275,6 +276,7 @@ export async function POST(request: Request, { params }: Props) {
         });
       }
 
+      await tx.orm.public.StaffEvent.create(eventData(actor,"Assignments",`Assigned room ${room.roomNumber} · ${booking.bookingNumber} · Departure #${departureId}`));
       return Response.json(
         { success: true, assignment },
         { status: 200 }
@@ -291,8 +293,8 @@ export async function POST(request: Request, { params }: Props) {
 }
 
 export async function DELETE(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+  const actor = await authorizeApi(request,"assign",Number((await params).id));
+  if (actor instanceof Response) return actor;
 
   const { id, stayId: stayIdParam } = await params;
   const departureId = Number(id);
@@ -338,6 +340,7 @@ export async function DELETE(request: Request, { params }: Props) {
         .where({ id: existing.id })
         .delete();
 
+      await tx.orm.public.StaffEvent.create(eventData(actor,"Assignments",`Removed room assignment for passenger #${passengerId} · Departure #${departureId}`));
       return Response.json({ success: true });
     });
   } catch (error) {

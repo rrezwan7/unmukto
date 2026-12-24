@@ -12,7 +12,7 @@ import { dhakaDay } from "@/lib/discounts";
 import { box, pageClass, Labels, primary, input, fileUrl } from "./shared";
 
 export default async function Customers({ searchParams }: PageProps<"/admin/customers">) {
-  await requireAdminPage();
+  await requireAdminPage("customers");
   const params = await searchParams;
   const source = sourceOf(params.source);
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";

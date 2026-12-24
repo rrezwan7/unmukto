@@ -1,3 +1,4 @@
+import {staffNames} from "@/lib/staff";
 import { db } from "@/prisma/db";
 import { contactNumber, type Customer, type Source } from "@/lib/customer-directory";
 import { pickupFor } from "@/lib/trip-content";
@@ -60,6 +61,7 @@ export async function Messages({
   return <Composer source={source} customer={c.key} initial={initial} kind={kind} trips={drafts} />;
 }
 export async function History({ customer: c, source }: Props) {
+  const authorName=await staffNames();
   const ids = c.bookings.map((b) => b.id);
   const [events, bookings, payments] = await Promise.all([
     db.orm.public.ContactEvent.where({ fileKey: source + ":" + c.key }).all(),
@@ -98,7 +100,7 @@ export async function History({ customer: c, source }: Props) {
       time: Date.parse(e.createdAt),
       text: e.summary,
       ref: ref(e.bookingId),
-      author: e.author === "demo" ? "Demo staff" : "GitHub #" + e.author,
+      author: authorName(e.author),
     });
   entries.sort((a, b) => b.time - a.time);
   return (

@@ -1,3 +1,4 @@
+import StaffDashboard from "./staff-dashboard";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Search, Undo2, Wallet, type LucideIcon } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -35,8 +36,9 @@ function SummaryCard({ href, icon: Icon, label, count, detail, tone }: {
 }
 
 export default async function AdminDashboard({ searchParams }: PageProps<"/admin">) {
-  await requireAdminPage();
+  const user=await requireAdminPage("staff");
   const params = await searchParams;
+  if(user.role!=="owner"&&user.role!=="manager")return <StaffDashboard user={user} params={params}/>;
   const paymentReview = await tourPaymentsAvailable();
   const filter = paymentReview ? queueFilter(params.filter) : "all";
   const page = adminPageNumber(params.page);
@@ -50,6 +52,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
     <main className="min-h-screen bg-[#f6f7f1] text-[#193d32]">
       <DashboardRefresh />
       <div className="mx-auto max-w-6xl space-y-5 px-3 py-6 sm:px-6">
+        {params.denied && <p className="rounded-lg bg-amber-50 p-3">Owner access required.</p>}
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>

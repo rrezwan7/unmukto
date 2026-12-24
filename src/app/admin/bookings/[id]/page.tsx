@@ -9,7 +9,7 @@ import { adminDate, bookingListHref, bookingSearch, queueFilter, queueHref } fro
 import GuestReservations from "../../departures/[id]/guest-reservations";
 
 export default async function AdminBooking({ params, searchParams }: PageProps<"/admin/bookings/[id]">) {
-  await requireAdminPage();
+  await requireAdminPage("bookings");
   const id = Number((await params).id);
   if (!isDatabaseId(id)) notFound();
   const booking = await db.orm.public.Booking.where({ id }).select("bookingNumber", "departureId")

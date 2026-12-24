@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 import { parseDepartureSchedule } from "@/lib/departure-schedule";
 import { stageOf } from "@/lib/launch";
@@ -15,9 +16,8 @@ export async function GET() {
     });
 }
 
-export async function POST(request: Request) {
-    const denied = await checkAdminApi(request);
-    if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request) {
     const { db } = await import("@/prisma/db");
     try {
         const body: unknown = await request.json().catch(() => null);

@@ -1,5 +1,6 @@
 "use server";
 
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { Temporal } from "temporal-polyfill";
 import type { ActionMessage } from "@/components/action-form";
@@ -19,8 +20,8 @@ export async function reviewPayment(
   _previous: ActionMessage,
   form: FormData,
 ): Promise<ActionMessage> {
-  const session = await requireAdminPage();
-  const adminGithubId = session.adminGithubId;
+  const session = await requireAdminPage("finance");
+  const adminGithubId = session.actor;
   if (!adminGithubId) return { error: "Admin session required." };
   const decision = form.get("decision");
 
@@ -45,7 +46,7 @@ export async function reviewPayment(
           if (!payment || payment.status !== "PENDING") return { error: "Payment is no longer pending." };
           if (decision === "reject") {
             await Payment.where({ id: paymentId }).update({
-              status: "REJECTED", notes: `Rejected by GitHub admin ${adminGithubId}`,
+              status: "REJECTED", notes: `Rejected by operator ${adminGithubId}`,
             });
             notice = { kind: "rejected", paymentId, amount: payment.amount };
             return { message: "Payment submission rejected." };
@@ -59,7 +60,7 @@ export async function reviewPayment(
           if (await Payment.where({ manualVerificationKey: key }).first()) return { error: "That transaction is already recorded." };
           await Payment.where({ id: paymentId }).update({
             status: "REFUNDED", manualVerificationKey: key, paymentDate: Temporal.Now.instant(),
-            notes: `Return ${reference} recorded by GitHub admin ${adminGithubId}`,
+            notes: `Return ${reference} recorded by operator ${adminGithubId}`,
           });
           notice = { kind: "returned", paymentId, amount: payment.amount };
           return { message: "Returned payment recorded." };
@@ -81,6 +82,7 @@ export async function reviewPayment(
       });
       if (notice) notifyCustomer(bookingId, notice);
     }
+    if(result.message)await logActivity(session,"Payments",result.message+" · Booking #"+bookingId);
     revalidatePath(`/admin/departures/${departureId}`);
     revalidatePath(`/admin/bookings/${bookingId}`);
     revalidatePath("/admin/bookings");
