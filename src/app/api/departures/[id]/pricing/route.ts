@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 
 type Props = {
@@ -51,12 +52,11 @@ export async function GET(
     }
 }
 
-export async function POST(
+export const POST = managedWrite(handlePOST);
+async function handlePOST(
     request: Request,
     { params }: Props
 ) {
-    const denied = await checkAdminApi(request);
-    if (denied) return denied;
     const { db } = await import("@/prisma/db");
     try {
         const { id } = await params;

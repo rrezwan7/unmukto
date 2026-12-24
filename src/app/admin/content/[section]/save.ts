@@ -2,10 +2,11 @@
 import { requireAdminPage } from "@/lib/admin-auth";
 import { saveWebsite } from "@/lib/content-write";
 import { parseContent, sections, type Section } from "@/lib/website";
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 
 export async function saveContent(section: Section, raw: string, revision: number, publish: boolean) {
-  await requireAdminPage();
+  const actor=await requireAdminPage();
   if (
     !sections.includes(section) ||
     typeof raw !== "string" ||
@@ -24,6 +25,7 @@ export async function saveContent(section: Section, raw: string, revision: numbe
   const value = JSON.stringify(valid);
   const saved = await saveWebsite(section, value, revision, publish);
   if (!saved) return { error: "Someone saved this page since you opened it. Copy your changes and reload." };
+  await logActivity(actor,"Website","Saved website content");
   revalidatePath("/admin/content", "layout");
   if (publish) revalidatePath("/", "layout");
   return { revision: revision + 1 };

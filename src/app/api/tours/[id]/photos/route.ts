@@ -1,6 +1,6 @@
+import { managedWrite } from "@/lib/managed-write";
 import { revalidatePath } from "next/cache";
 import { db } from "@/prisma/db";
-import { checkAdminApi } from "@/lib/admin-auth";
 import { lockTour, isDatabaseId, isRecord } from "@/lib/tour-editor";
 import { readPhotos, photoLink, type TourPhoto, maxPhotos } from "@/lib/tour-photos";
 import { removePhoto, storageMode, storePhoto, validatePhoto } from "@/lib/photo-storage";
@@ -28,9 +28,8 @@ async function cleanup(id: number, photos: TourPhoto[]) {
   }
 }
 
-export async function PUT(request: Request, { params }: RouteContext<"/api/tours/[id]/photos">) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PUT = managedWrite(handlePUT);
+async function handlePUT(request: Request, { params }: RouteContext<"/api/tours/[id]/photos">) {
   const id = Number((await params).id);
   if (!isDatabaseId(id)) return fail("Invalid tour.");
   if (Number(request.headers.get("content-length")) > 4100000) return fail("Gallery too large.", 413);

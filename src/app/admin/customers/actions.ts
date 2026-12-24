@@ -1,4 +1,5 @@
 "use server";
+import { logActivity } from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { db } from "@/prisma/db";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -17,8 +18,8 @@ export async function record(
   _: ActionMessage,
   form: FormData,
 ): Promise<ActionMessage> {
-  const admin = await requireAdminPage();
-  const author = admin.adminGithubId;
+  const admin = await requireAdminPage("customers");
+  const author = admin.actor;
   if (!author || !key || sourceOf(source) !== source) return { error: "Customer unavailable." };
   const [customer] = await loadCustomers(source, key);
   if (!customer) return { error: "Customer unavailable." };
@@ -83,6 +84,7 @@ export async function record(
     return true;
   });
   if (!ok) return { error: "This reminder changed. Refresh to check its status." };
+  await logActivity(admin,"Customers",("Follow-up · "+action)+" · "+source+":"+key);
   revalidatePath("/admin/customers", "layout");
   return { message: action === "sent" ? "Added to communication history." : "Reminder updated." };
 }

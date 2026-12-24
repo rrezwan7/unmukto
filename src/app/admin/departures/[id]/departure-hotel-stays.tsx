@@ -31,11 +31,11 @@ async function readResponse(response: Response) {
 export default function DepartureHotelStays({
   departureId,
   bookingId,
-  mode,
+  mode, canManage=true,
 }: {
   departureId: number;
   bookingId?: number;
-  mode: "assignments" | "setup";
+  mode: "assignments" | "setup"; canManage?:boolean;
 }) {
   const setup = mode === "setup";
   const router = useRouter();
@@ -177,7 +177,7 @@ export default function DepartureHotelStays({
           {stays.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hotel stays scheduled for this departure yet.{" "}
-              {setup ? "Add a hotel stay above." : <Link className="underline"
+              {setup ? "Add a hotel stay above." : canManage && <Link className="underline"
                 href={`/admin/departures/${departureId}?tab=setup#departure-hotel-stays`}>Schedule a hotel stay</Link>}
             </p>
           ) : (
@@ -196,7 +196,7 @@ export default function DepartureHotelStays({
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold">
-                            <Link href={`/admin/hotels/${stay.hotelId}`} className="hover:underline">{stay.hotelName}</Link>
+                            {canManage?<Link href={`/admin/hotels/${stay.hotelId}`} className="hover:underline">{stay.hotelName}</Link>:stay.hotelName}
                           </h3>
                           <span className="text-xs text-muted-foreground">
                             ({stay.hotelLocation})

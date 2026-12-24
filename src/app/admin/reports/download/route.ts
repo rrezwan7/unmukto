@@ -5,7 +5,7 @@ import { reportExcel } from "@/lib/reports/excel";
 import { reportPdf } from "@/lib/reports/pdf";
 
 export async function GET(request: Request) {
-  const denied = await checkAdminApi();
+  const denied = await checkAdminApi(undefined,"finance");
   if (denied) return denied;
   const params = new URL(request.url).searchParams;
   const format = params.get("format");

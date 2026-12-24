@@ -49,11 +49,11 @@ async function readResponse(response: Response) {
 export default function DepartureVehicles({
   departureId,
   bookingId,
-  mode,
+  mode, canManage=true,
 }: {
   departureId: number;
   bookingId?: number;
-  mode: "assignments" | "setup";
+  mode: "assignments" | "setup"; canManage?:boolean;
 }) {
   const setup = mode === "setup";
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -338,7 +338,7 @@ export default function DepartureVehicles({
 
               {allocations.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No vehicles assigned to this departure.{!setup && <>{" "}
+                  No vehicles assigned to this departure.{!setup && canManage && <>{" "}
                     <Link className="underline" href={`/admin/departures/${departureId}?tab=setup#departure-vehicles`}>Set up vehicles</Link>.
                   </>}
                 </p>
@@ -362,7 +362,7 @@ export default function DepartureVehicles({
                     </CardHeader>
 
                     <CardContent>
-                      {allocation.vehicle?.seatLayoutId && (
+                      {canManage && allocation.vehicle?.seatLayoutId && (
                         <Link
                           href={`/admin/seat-layouts/${allocation.vehicle.seatLayoutId}`}
                           className="text-sm underline underline-offset-4"

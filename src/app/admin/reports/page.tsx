@@ -70,7 +70,7 @@ function Results({ report, group, page, print }: {
 }
 
 export default async function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
-  await requireAdminPage();
+  await requireAdminPage("finance");
   const params = await searchParams;
   const f = filters(params);
   const report = await loadReport(f);

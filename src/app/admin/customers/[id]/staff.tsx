@@ -1,3 +1,5 @@
+import {staffNames} from "@/lib/staff";
+import { logActivity } from "@/lib/staff";
 import { Planner } from "../reminders";
 import { revalidatePath } from "next/cache";
 import { LockKeyhole } from "lucide-react";
@@ -18,8 +20,8 @@ async function save(
   form: FormData,
 ): Promise<ActionMessage> {
   "use server";
-  const admin = await requireAdminPage();
-  const author = admin.adminGithubId;
+  const admin = await requireAdminPage("customers");
+  const author = admin.actor;
   if (!author || sourceOf(source) !== source || !id || !(await loadCustomers(source, id)).length)
     return { error: "Customer unavailable." };
   const body = String(form.get("body") ?? "").trim();
@@ -51,11 +53,13 @@ async function save(
     return true;
   });
   if (!saved) return { error: "Labels changed in another tab. Refresh before saving." };
+  await logActivity(admin,"Customers",(kind==="note"?"Added private note":"Updated labels")+" · "+source+":"+id);
   revalidatePath("/admin/customers", "layout");
   return { message: kind === "note" ? "Note added." : "Labels saved." };
 }
 
 export async function Staff({ customer: c, source }: { customer: Customer; source: Source }) {
+  const authorName=await staffNames();
   const reminders = await db.orm.public.CustomerReminder.where({
     fileKey: source + ":" + c.key,
     completedAt: null,
@@ -117,7 +121,7 @@ export async function Staff({ customer: c, source }: { customer: Customer; sourc
               <p className="wrap-anywhere whitespace-pre-wrap">{n.body}</p>
               <p className="mt-2 text-xs text-muted-foreground">
                 {adminDate.format(new Date(n.createdAt))} ·{" "}
-                {n.author === "demo" ? "Demo staff" : "GitHub #" + n.author}
+                {authorName(n.author)}
               </p>
             </li>
           ))}

@@ -28,6 +28,7 @@ if [[ "$(psql -XAt -c 'SELECT count(*) FROM "Tour"')" == 0 ]]; then
 fi
 psql -Xq -v ON_ERROR_STOP=1 -1 -f scripts/demo-customers.sql
 psql -Xq -v ON_ERROR_STOP=1 -1 -f scripts/demo-follow-ups.sql
+psql -Xq -v ON_ERROR_STOP=1 -1 -f scripts/demo-staff.sql
 if [[ "${1:-}" == "--prepare" ]]; then exit 0; fi
 echo "Unmukto demo · local data only · email off · http://localhost:3000/admin"
 if [[ "${1:-}" == "--start" ]]; then

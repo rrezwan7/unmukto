@@ -1,3 +1,4 @@
+import {requireAdminPage} from "@/lib/admin-auth";
 import { releasedCouponNote } from "@/lib/offers-server";
 import { bookingBalance, takaLabel } from "@/lib/dashboard-summary";
 import { BookingStatus } from "../../booking-status";
@@ -188,7 +189,7 @@ function ReleaseRecord({ release }: { release: { reason: string; adminGithubId: 
     <dl className="mt-4 space-y-1 rounded-md border p-3">
       <dt className="font-semibold">Unpaid hold released</dt>
       <dd><time dateTime={release.releasedAt}>{deadlineFormat.format(time.epochMilliseconds)}</time> (Bangladesh time)</dd>
-      <dd>GitHub admin ID {release.adminGithubId}</dd>
+      <dd>Operator {release.adminGithubId}</dd>
       <dd className="wrap-anywhere whitespace-pre-wrap">{release.reason}</dd>
     </dl>
   );
@@ -207,6 +208,8 @@ export default async function GuestReservations({
   lodgingAvailable: boolean;
   bookingId?: number;
 }) {
+  const operator=await requireAdminPage("bookings");
+  const finance=operator.role!=="booking", operations=operator.role!=="accountant";
   const status = filters.find(({ value }) => value === requestedStatus)?.value ?? "all";
   const pageNumber = typeof requestedPage === "string" ? Number(requestedPage) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 1_000_000
@@ -313,7 +316,7 @@ export default async function GuestReservations({
                       <div>
                         <dt className="text-muted-foreground">Manually confirmed (Bangladesh time)</dt>
                         <dd><time dateTime={booking.confirmedAt.toString()}>{deadlineFormat.format(booking.confirmedAt.epochMilliseconds)}</time></dd>
-                        {booking.confirmedByGithubId && <dd>GitHub admin ID {booking.confirmedByGithubId}</dd>}
+                        {booking.confirmedByGithubId && <dd>Operator {booking.confirmedByGithubId}</dd>}
                       </div>
                     )}
                   </dl>
@@ -328,7 +331,7 @@ export default async function GuestReservations({
                     </ul>
                   </div>
                 </div>
-                {webReservation && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && (!terms || takaMinor(booking.totalAmount) === BigInt(0)) && (
+                {operations && webReservation && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && ((!terms && finance) || takaMinor(booking.totalAmount) === BigInt(0)) && (
                   <ManualConfirmationForm
                     confirm={confirmGuestBooking.bind(null, departureId, booking.id)}
                     total={booking.totalAmount}
@@ -336,10 +339,10 @@ export default async function GuestReservations({
                     staysHref={staysHref}
                   />
                 )}
-                {webReservation && canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
+                {operations && webReservation && canRelease && !history.length && booking.reviewStatus === "PENDING" && booking.holdExpiresAt && /^0+(?:\.0+)?$/.test(booking.paidAmount) && (
                   <ReservationReleaseForm release={releaseReservation.bind(null, departureId, booking.id)} />
                 )}
-                {webReservation && canRelease && booking.holdExpiresAt && booking.reviewStatus === "PENDING" && history.length > 0 && (
+                {operations && webReservation && canRelease && booking.holdExpiresAt && booking.reviewStatus === "PENDING" && history.length > 0 && (
                   <p className="mt-4 rounded-md border bg-muted p-3">
                     This hold cannot be released because the booking has payment history.
                     {pending && " Review the pending payment below."}
@@ -351,7 +354,7 @@ export default async function GuestReservations({
                   </p>
                 )}
                 <ReleaseRecord release={releaseByBooking.get(booking.id)} />
-                {history.length > 0 && (
+                {finance && history.length > 0 && (
                   <div className="mt-3 space-y-2 rounded-md border p-3">
                     <h3 className="font-semibold">Payment history</h3>
                     <ul className="space-y-1">
@@ -374,7 +377,7 @@ export default async function GuestReservations({
                       <label className="block">Verified transaction ID<Input name="paymentReference" maxLength={120} /></label>
                       {booking.roomOption && booking.status === "PENDING" && (
                         <div className="space-y-1">
-                          <a className="underline" href={staysHref}>Review scheduled stays</a>
+                          {operations && <a className="underline" href={staysHref}>Review scheduled stays</a>}
                           <label className="flex gap-2"><input type="checkbox" name="lodgingVerified" />I verified lodging is available for every stay.</label>
                         </div>
                       )}
@@ -382,7 +385,7 @@ export default async function GuestReservations({
                     </ActionForm>}
                   </div>
                 )}
-                {terms?.refundAmount && (takaMinor(terms.refundAmount) ?? BigInt(0)) > BigInt(0) && (
+                {finance && terms?.refundAmount && (takaMinor(terms.refundAmount) ?? BigInt(0)) > BigInt(0) && (
                   <div className="mt-3 space-y-2 rounded-md border p-3">
                     <h3 className="font-semibold">Cancellation refund · ৳{terms.refundAmount}</h3>
                     {terms.refundedAt ? <p>Refund recorded · {terms.refundReference}</p> :
@@ -394,7 +397,7 @@ export default async function GuestReservations({
                       </ActionForm>}
                   </div>
                 )}
-                {booking.progress && (
+                {operations && booking.progress && (
                   <div className="mt-4 space-y-3">
                     <RoomAssignmentsByStay progress={booking.progress.roomProgress} />
                     <div className="flex flex-wrap gap-4">

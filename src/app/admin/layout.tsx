@@ -1,3 +1,4 @@
+import {roleName} from "@/lib/staff-policy";
 import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { signOut } from "@/auth";
@@ -12,7 +13,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdminPage();
+  const user=await requireAdminPage("staff");
 
   return (
     <div className="font-[family-name:var(--font-geist-sans)]">
@@ -27,7 +28,7 @@ export default async function AdminLayout({
             {process.env.UNMUKTO_DEMO === "true" && <span className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-950">Demo</span>}
           </Link>
 
-          <AdminNav />
+          <AdminNav role={user.role} />
 
           <form
             className="ml-auto"
@@ -36,7 +37,7 @@ export default async function AdminLayout({
               await signOut({ redirectTo: "/login" });
             }}
           >
-            <Button type="submit" variant="outline" size="sm">
+            <span className="mr-2 text-xs text-emerald-800">{roleName(user.role)}</span><Button type="submit" variant="outline" size="sm">
               Sign out
             </Button>
           </form>

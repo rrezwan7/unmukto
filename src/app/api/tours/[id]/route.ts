@@ -1,11 +1,10 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { tourCoverSource } from "@/lib/tour-cover";
 import { isDatabaseId, isOptionalText, isRecord, lockTour } from "@/lib/tour-editor";
 import { db } from "@/prisma/db";
 
-export async function PATCH(request: Request, { params }: RouteContext<"/api/tours/[id]">) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: RouteContext<"/api/tours/[id]">) {
   const id = Number((await params).id);
   const input: unknown = await request.json().catch(() => null);
   if (!isDatabaseId(id) || !isRecord(input)) {

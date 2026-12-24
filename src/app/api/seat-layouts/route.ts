@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 
 export async function GET() {
@@ -24,9 +25,8 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request) {
 
   const badRequest = (error: string) =>
     Response.json({ success: false, error }, { status: 400 });

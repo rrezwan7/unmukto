@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 import { isDatabaseId, isRecord } from "@/lib/tour-editor";
 import { lockTransportConfiguration, lockTransportDepartures, seatCapacityConflict } from "@/lib/transport-editor";
@@ -107,9 +108,8 @@ function fail(error: string, status = 400) {
   return Response.json({ success: false, error }, { status });
 }
 
-export async function POST(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request, { params }: Props) {
 
   const layoutId = Number((await params).id);
   if (!isDatabaseId(layoutId)) return fail("Invalid layout ID.");
@@ -158,9 +158,8 @@ export async function POST(request: Request, { params }: Props) {
   }
 }
 
-export async function PATCH(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: Props) {
   const layoutId = Number((await params).id);
   if (!isDatabaseId(layoutId)) return fail("Invalid layout ID.");
 

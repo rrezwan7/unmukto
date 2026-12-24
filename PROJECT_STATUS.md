@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-21 (Asia/Dhaka)
+Last updated: 2026-12-25 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 18 on 2026-12-21 (Asia/Dhaka). Prisma
+The shared schema reached migration 19 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -236,6 +236,38 @@ departure allocation/availability and passenger seat assignment before this sess
   demo includes unpublished example drafts for the two new tabs only.
   The examples and figures are illustrative and must be replaced before
   any real publication.
+
+## Admin roles and staff permissions (Phase 3O)
+
+- Setup → Team & Permissions is restricted to owners. The numeric GitHub
+  IDs in `ADMIN_GITHUB_IDS` remain protected owners. Membership changes
+  cannot grant the owner role. Deactivation preserves history.
+- Add staff by exact Google email. Verified Google sign-in binds the first
+  subject to that record. Linked emails are locked. Recheck membership,
+  revision, active status and departure assignments on protected requests.
+  Saving access changes invalidates existing staff sessions. The customer
+  Google session remains separate. Staff cannot sign in to the local demo.
+- Register `https://unmukto.vercel.app/api/auth/callback/google` on the
+  existing Google OAuth client before production staff sign-in. For a
+  non-demo local server use `http://localhost:3000/api/auth/callback/google`.
+  Retain customer callbacks under `/api/customer-auth/callback/google`.
+  No invitation emails are sent. Live Google staff OAuth is unverified.
+- Managers manage trips, bookings, customers, website content and finance.
+  Global booking and payment settings stay owner-only. Booking officers
+  handle reservations, follow-ups, unpaid holds, free confirmations and
+  assignments. Accountants handle payments, refunds and reports.
+  Coordinators can access only their assigned departures for instructions,
+  printed lists and seat/room assignments.
+- Activity can be filtered by staff, category and Bangladesh date. Team
+  and assignment events are written with their changes. Other activity
+  entries are operational history and may be skipped if logging fails.
+  Existing booking and customer audit fields retain GitHub IDs and use
+  staff-prefixed identifiers for new Google operators.
+- Migration 19 adds StaffMember, StaffDeparture and StaffEvent, verified
+  on isolated and hosted PostgreSQL. Following owner approval on 2026-12-25,
+  full hosted verification passed with no migrations pending. All three
+  staff tables were empty immediately after migration.
+  The demo launcher seeds five non-login profiles and fifteen events.
 
 ## Customer follow-ups and trip reminders (Phase 3N)
 
@@ -779,6 +811,12 @@ instructions.
 
 ## Verification
 
+- 2026-12-25 Phase 3O passed lint, typecheck, webpack production build
+  and all 98 tests. Local PostgreSQL checks covered staff subject binding,
+  demo isolation, permission changes and immediate session revocation.
+  Browser checks using simulated sessions exercised all five roles,
+  protected routes, team edits, activity filters, coordinator assignment
+  writes and 360px layouts. No live Google staff login was attempted.
 - 2026-12-21 Phase 3N passed lint, typecheck, production webpack build
   and 95 tests. Browser checks on isolated PostgreSQL covered reminder
   actions, draft privacy, WhatsApp link construction without sending,

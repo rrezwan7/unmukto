@@ -1,0 +1,446 @@
+[
+  {
+    "id": "table.StaffDeparture",
+    "label": "Create table \"StaffDeparture\"",
+    "summary": "Creates table \"StaffDeparture\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffDeparture\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StaffDeparture\"",
+        "sql": "CREATE TABLE \"public\".\"StaffDeparture\" (\n  \"departureId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"memberId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffDeparture\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.StaffEvent",
+    "label": "Create table \"StaffEvent\"",
+    "summary": "Creates table \"StaffEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StaffEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StaffEvent\"",
+        "sql": "CREATE TABLE \"public\".\"StaffEvent\" (\n  \"actor\" text NOT NULL,\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"demo\" bool DEFAULT false NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.StaffMember",
+    "label": "Create table \"StaffMember\"",
+    "summary": "Creates table \"StaffMember\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffMember\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StaffMember\"",
+        "sql": "CREATE TABLE \"public\".\"StaffMember\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"demo\" bool DEFAULT false NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lastLogin\" timestamptz,\n  \"name\" text NOT NULL,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  \"role\" text NOT NULL,\n  \"subject\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffMember\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.StaffDeparture.StaffDeparture_memberId_departureId_key",
+    "label": "Add unique constraint on \"StaffDeparture\" (memberId, departureId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "StaffDeparture_memberId_departureId_key",
+        "table": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"StaffDeparture_memberId_departureId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_memberId_departureId_key",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"StaffDeparture_memberId_departureId_key\"",
+        "sql": "ALTER TABLE \"public\".\"StaffDeparture\" ADD CONSTRAINT \"StaffDeparture_memberId_departureId_key\" UNIQUE (\"memberId\", \"departureId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"StaffDeparture_memberId_departureId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_memberId_departureId_key",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.StaffMember.StaffMember_email_key",
+    "label": "Add unique constraint on \"StaffMember\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "StaffMember_email_key",
+        "table": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"StaffMember_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffMember_email_key",
+          "public",
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"StaffMember_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"StaffMember\" ADD CONSTRAINT \"StaffMember_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"StaffMember_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffMember_email_key",
+          "public",
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.StaffMember.StaffMember_subject_key",
+    "label": "Add unique constraint on \"StaffMember\" (subject)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "StaffMember_subject_key",
+        "table": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"StaffMember_subject_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffMember_subject_key",
+          "public",
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"StaffMember_subject_key\"",
+        "sql": "ALTER TABLE \"public\".\"StaffMember\" ADD CONSTRAINT \"StaffMember_subject_key\" UNIQUE (\"subject\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"StaffMember_subject_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffMember_subject_key",
+          "public",
+          "\"public\".\"StaffMember\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StaffDeparture.StaffDeparture_departureId_idx_24d39b35",
+    "label": "Create index \"StaffDeparture_departureId_idx_24d39b35\" on \"StaffDeparture\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StaffDeparture_departureId_idx_24d39b35",
+        "table": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffDeparture_departureId_idx_24d39b35\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture_departureId_idx_24d39b35\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffDeparture_departureId_idx_24d39b35\"",
+        "sql": "CREATE INDEX \"StaffDeparture_departureId_idx_24d39b35\" ON \"public\".\"StaffDeparture\" (\"departureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffDeparture_departureId_idx_24d39b35\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture_departureId_idx_24d39b35\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StaffDeparture.StaffDeparture_memberId_idx_76b3c263",
+    "label": "Create index \"StaffDeparture_memberId_idx_76b3c263\" on \"StaffDeparture\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StaffDeparture_memberId_idx_76b3c263",
+        "table": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffDeparture_memberId_idx_76b3c263\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture_memberId_idx_76b3c263\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffDeparture_memberId_idx_76b3c263\"",
+        "sql": "CREATE INDEX \"StaffDeparture_memberId_idx_76b3c263\" ON \"public\".\"StaffDeparture\" (\"memberId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffDeparture_memberId_idx_76b3c263\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffDeparture_memberId_idx_76b3c263\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StaffEvent.StaffEvent_actor_createdAt_idx_d8ff7141",
+    "label": "Create index \"StaffEvent_actor_createdAt_idx_d8ff7141\" on \"StaffEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StaffEvent_actor_createdAt_idx_d8ff7141",
+        "table": "StaffEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffEvent_actor_createdAt_idx_d8ff7141\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffEvent_actor_createdAt_idx_d8ff7141\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffEvent_actor_createdAt_idx_d8ff7141\"",
+        "sql": "CREATE INDEX \"StaffEvent_actor_createdAt_idx_d8ff7141\" ON \"public\".\"StaffEvent\" (\"actor\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffEvent_actor_createdAt_idx_d8ff7141\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffEvent_actor_createdAt_idx_d8ff7141\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StaffDeparture.StaffDeparture_memberId_fkey",
+    "label": "Add foreign key \"StaffDeparture_memberId_fkey\" on \"StaffDeparture\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StaffDeparture_memberId_fkey",
+        "table": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StaffDeparture_memberId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_memberId_fkey",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StaffDeparture_memberId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StaffDeparture\"\nADD CONSTRAINT \"StaffDeparture_memberId_fkey\"\nFOREIGN KEY (\"memberId\")\nREFERENCES \"public\".\"StaffMember\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StaffDeparture_memberId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_memberId_fkey",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StaffDeparture.StaffDeparture_departureId_fkey",
+    "label": "Add foreign key \"StaffDeparture_departureId_fkey\" on \"StaffDeparture\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StaffDeparture_departureId_fkey",
+        "table": "StaffDeparture"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StaffDeparture_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_departureId_fkey",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StaffDeparture_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StaffDeparture\"\nADD CONSTRAINT \"StaffDeparture_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StaffDeparture_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffDeparture_departureId_fkey",
+          "public",
+          "\"public\".\"StaffDeparture\""
+        ]
+      }
+    ]
+  }
+]

@@ -3,6 +3,7 @@ import { requireAdminPage } from "@/lib/admin-auth";
 import { db } from "@/prisma/db";
 import { codeSchema, couponSchema, groupSchema } from "@/lib/discounts";
 import { lockCoupon } from "@/lib/offers-server";
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -24,7 +25,7 @@ const edit = z.discriminatedUnion("type", [
 ]);
 
 export async function saveOffer(input: z.input<typeof edit>) {
-  await requireAdminPage();
+  const actor=await requireAdminPage();
   const parsed = edit.safeParse(input);
   if (!parsed.success) return parsed.error.issues[0].message;
   const item = parsed.data;
@@ -66,6 +67,7 @@ export async function saveOffer(input: z.input<typeof edit>) {
       else await Coupon.create({ code, ...data });
     }
   });
+  if (!error) await logActivity(actor,"Tours","Updated a discount or coupon");
   if (!error) revalidatePath("/", "layout");
   return error ?? "";
 }

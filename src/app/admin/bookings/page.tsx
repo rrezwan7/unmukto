@@ -8,7 +8,7 @@ import { adminDate, adminLink, bookingListHref, bookingSearch } from "../booking
 import { BookingPagination } from "../booking-list-controls";
 
 export default async function AdminBookings({ searchParams }: PageProps<"/admin/bookings">) {
-  await requireAdminPage();
+  await requireAdminPage("bookings");
   const params = await searchParams;
   const search = bookingSearch(params.q);
   const pending = params.status === "pending";

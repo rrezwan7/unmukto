@@ -1,3 +1,4 @@
+import { managedWrite } from "@/lib/managed-write";
 import { checkAdminApi } from "@/lib/admin-auth";
 
 type Props = {
@@ -54,9 +55,8 @@ export async function GET(_request: Request, { params }: Props) {
   }
 }
 
-export async function POST(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const POST = managedWrite(handlePOST);
+async function handlePOST(request: Request, { params }: Props) {
 
   const { id } = await params;
   const departureId = Number(id);

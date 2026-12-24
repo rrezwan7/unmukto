@@ -1,5 +1,6 @@
 "use server";
 
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { bookingIdIsValid } from "@/lib/departure-booking-quote";
@@ -11,8 +12,8 @@ export async function releaseReservation(
   _previous: ReservationReleaseResult | null,
   form: FormData,
 ): Promise<ReservationReleaseResult> {
-  const session = await requireAdminPage();
-  if (!session.adminGithubId || !bookingIdIsValid(departureId) || !bookingIdIsValid(bookingId)) {
+  const session = await requireAdminPage("customers");
+  if (!session.actor || !bookingIdIsValid(departureId) || !bookingIdIsValid(bookingId)) {
     return { error: "Unable to verify the booking or admin account." };
   }
   if (form.get("unpaidVerified") !== "on") {
@@ -20,9 +21,10 @@ export async function releaseReservation(
   }
 
   const result = await releaseUnpaidReservation({
-    departureId, bookingId, adminGithubId: session.adminGithubId, reason: form.get("reason"),
+    departureId, bookingId, adminGithubId: session.actor, reason: form.get("reason"),
   });
   if ("released" in result) {
+    await logActivity(session,"Bookings","Released unpaid hold #"+bookingId);
     revalidatePath(`/admin/departures/${departureId}`);
     revalidatePath(`/admin/bookings/${bookingId}`);
     revalidatePath("/admin/bookings");

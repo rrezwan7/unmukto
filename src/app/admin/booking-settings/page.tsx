@@ -1,3 +1,4 @@
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { bookingSettingsId, guestBookingIsEnabled } from "@/lib/booking-settings";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 async function saveSettings(form: FormData) {
   "use server";
-  await requireAdminPage();
+  const actor=await requireAdminPage("owner");
 
   const guestBookingEnabled = form.get("guestBookingEnabled") === "on";
   await db.orm.public.BookingSettings.upsert({
@@ -14,11 +15,12 @@ async function saveSettings(form: FormData) {
     create: { id: bookingSettingsId, guestBookingEnabled },
     update: { guestBookingEnabled },
   });
+  await logActivity(actor,"Settings","Updated booking settings");
   revalidatePath("/admin/booking-settings");
 }
 
 export default async function BookingSettingsPage() {
-  await requireAdminPage();
+  await requireAdminPage("owner");
   const enabled = await guestBookingIsEnabled();
 
   return (

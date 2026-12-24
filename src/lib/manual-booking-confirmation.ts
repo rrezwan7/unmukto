@@ -25,13 +25,13 @@ export async function confirmGuestBookingManually({
   bookingId,
   adminGithubId,
   form,
-  paymentId,
+  paymentId, freeOnly=false,
 }: {
   departureId: number;
   bookingId: number;
   adminGithubId: string;
   form: FormData;
-  paymentId?: number;
+  paymentId?: number; freeOnly?:boolean;
 }): Promise<ManualConfirmation> {
   try {
     let notice: BookingNotice | undefined;
@@ -56,6 +56,7 @@ export async function confirmGuestBookingManually({
       const paid = takaMinor(booking.paidAmount);
       const quotedTotal = takaMinor(booking.totalAmount);
       if (paid === null || quotedTotal === null) return { error: "Review the booking balance." };
+      if(freeOnly&&quotedTotal!==BigInt(0))return {error:"A payment reviewer is required."};
       if (terms && quotedTotal > BigInt(0) && !payment) return { error: "Review the customer's submitted transaction first." };
 
       const submittedAmount = payment ? takaMinor(payment.amount) : null;
@@ -81,7 +82,7 @@ export async function confirmGuestBookingManually({
         });
         await tx.orm.public.Payment.where({ id: payment.id }).update({
           status: "APPROVED", manualVerificationKey: submittedKey, paymentDate: Temporal.Now.instant(),
-          notes: `Verified by GitHub admin ${adminGithubId}`,
+          notes: `Verified by operator ${adminGithubId}`,
         });
         notice = { kind: "verified", paymentId: payment.id, amount: payment.amount };
         return { confirmed: true };
@@ -204,7 +205,7 @@ export async function confirmGuestBookingManually({
         await tx.orm.public.Payment.where({ id: payment.id }).update({
           status: "APPROVED", manualVerificationKey: submittedKey,
           paymentDate: Temporal.Instant.fromEpochMilliseconds(confirmation.confirmedAt.getTime()),
-          notes: `Verified by GitHub admin ${adminGithubId}`,
+          notes: `Verified by operator ${adminGithubId}`,
         });
       } else if (paymentRequired && method && paymentKey) {
         const verifiedAt = Temporal.Instant.fromEpochMilliseconds(confirmation.confirmedAt.getTime()).toString();

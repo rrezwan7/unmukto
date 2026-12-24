@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import {logActivity} from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { Temporal } from "temporal-polyfill";
 import { db } from "@/prisma/db";
@@ -12,7 +13,7 @@ import { parseDepartureSchedule } from "@/lib/departure-schedule";
 import type { ActionMessage } from "@/components/action-form";
 
 export async function publish(id: number, version: string, _: ActionMessage, form: FormData) {
-  await requireAdminPage();
+  const actor=await requireAdminPage();
   const stage = String(form.get("stage")) as Stage;
   if (!Object.hasOwn(stages, stage)) return { error: "Choose a status." };
   const error = await db.transaction(async (tx) => {
@@ -29,6 +30,7 @@ export async function publish(id: number, version: string, _: ActionMessage, for
     await tx.orm.public.Tour.where({ id }).update({ publication: stage, isActive: visible(stage) });
   });
   if (error) return { error };
+  await logActivity(actor,"Tours","Changed tour #"+id+" to "+stage);
   revalidatePath("/", "layout");
   return { message: "Status updated." };
 }
@@ -39,7 +41,7 @@ export async function duplicate(
   _: ActionMessage,
   form: FormData,
 ): Promise<ActionMessage> {
-  await requireAdminPage();
+  const actor=await requireAdminPage();
   const sourceId = departureOnly ?? Number(form.get("source"));
   const title = String(form.get("title") ?? "").trim();
   const slug = String(form.get("slug") ?? "")
@@ -167,6 +169,7 @@ export async function duplicate(
   } catch {
     return { error: "Could not create a copy. Check the URL and schedule and try again." };
   }
+  await logActivity(actor,"Tours","Duplicated from tour #"+tourId);
   revalidatePath("/admin", "layout");
   redirect(target);
 }

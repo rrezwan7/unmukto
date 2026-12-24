@@ -1,4 +1,4 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { managedWrite } from "@/lib/managed-write";
 import { lockHotel, stayDateConflict, stopBelongsToTour } from "@/lib/accommodation-editor";
 import { activeLodgingExists } from "@/lib/booking-room-holds";
 import { parseStay } from "@/lib/accommodation-input";
@@ -10,9 +10,8 @@ type Props = {
   params: Promise<{ id: string; stayId: string }>;
 };
 
-export async function PATCH(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const PATCH = managedWrite(handlePATCH);
+async function handlePATCH(request: Request, { params }: Props) {
 
   const fail = (error: string, status = 400) => Response.json({ success: false, error }, { status });
   const { id, stayId: stayParam } = await params;
@@ -81,9 +80,8 @@ export async function PATCH(request: Request, { params }: Props) {
   }
 }
 
-export async function DELETE(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+export const DELETE = managedWrite(handleDELETE);
+async function handleDELETE(request: Request, { params }: Props) {
 
   const { id, stayId: stayIdParam } = await params;
   const departureId = Number(id);

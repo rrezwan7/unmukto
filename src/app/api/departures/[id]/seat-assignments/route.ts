@@ -1,4 +1,5 @@
-import { checkAdminApi } from "@/lib/admin-auth";
+import { eventData } from "@/lib/staff";
+import { authorizeApi } from "@/lib/admin-auth";
 import { isDatabaseId } from "@/lib/tour-editor";
 import { canAssignPassenger, lockDeparture, passengerNeedsSeat } from "@/lib/reservation-inventory";
 
@@ -7,8 +8,8 @@ type Props = {
 };
 
 export async function POST(request: Request, { params }: Props) {
-  const denied = await checkAdminApi(request);
-  if (denied) return denied;
+  const actor = await authorizeApi(request,"assign",Number((await params).id));
+  if (actor instanceof Response) return actor;
 
   const { id } = await params;
   const departureId = Number(id);
@@ -132,6 +133,7 @@ export async function POST(request: Request, { params }: Props) {
         seatId,
       });
 
+      await tx.orm.public.StaffEvent.create(eventData(actor,"Assignments",`Assigned seat ${seat.seatNumber} · ${booking.bookingNumber} · Departure #${departureId}`));
       return Response.json(
         { success: true, assignment },
         { status: 201 }

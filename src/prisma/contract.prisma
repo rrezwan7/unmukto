@@ -169,6 +169,7 @@ model Departure {
   lodgingSettings DepartureLodgingSettings?
   pickup DeparturePickup?
   brief DepartureBrief?
+  coordinators StaffDeparture[]
 
   createdAt       TimestamptzString          @default(now())
   updatedAt       temporal.updatedAtString()
@@ -772,4 +773,39 @@ model ContactEvent {
   file CustomerFile @relation(fields: [fileKey], references: [key])
 
   @@index([fileKey])
+}
+
+model StaffMember {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  subject String? @unique
+  role String
+  active Boolean @default(true)
+  demo Boolean @default(false)
+  revision Int @default(0)
+  lastLogin TimestamptzString?
+  assignments StaffDeparture[]
+}
+
+model StaffDeparture {
+  id Int @id @default(autoincrement())
+  memberId Int
+  departureId Int
+  member StaffMember @relation(fields: [memberId], references: [id])
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, departureId])
+}
+
+model StaffEvent {
+  id Int @id @default(autoincrement())
+  actor String
+  name String
+  category String
+  summary String
+  demo Boolean @default(false)
+  createdAt TimestamptzString @default(now())
+
+  @@index([actor,createdAt])
 }
