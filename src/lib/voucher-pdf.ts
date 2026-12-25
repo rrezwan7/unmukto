@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+import { voucherCode } from "./boarding";
 import { pdfText } from "./pdf-text";
 import path from "node:path";
 import PDFDocument from "pdfkit";
@@ -95,6 +97,13 @@ export async function voucherPdf(data: Voucher) {
   }
 
   newPage();
+  if (!data.completed) {
+    const qr = await QRCode.toBuffer(voucherCode(data.reference), {width:360, margin:4});
+    doc.image(qr, left + width - 86, y - 8, {width:86});
+    run(en ? "Passenger check-in" : "যাত্রী চেক-ইন", left, y + 14, 13, true, green);
+    run(en ? "Show this code when boarding." : "ওঠার সময় এই কোডটি দেখান।", left, y + 39, 11, false, muted);
+    y += 92;
+  }
   line(data.completed ? (en ? "COMPLETED" : "সম্পন্ন") : (en ? "CONFIRMED" : "নিশ্চিত"), 11, true, "#267252");
   line(data.title, 20, true);
   line((en ? "Departure" : "যাত্রা") + " · " + data.departure, 12);

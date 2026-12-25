@@ -1,4 +1,5 @@
 import { GuideEditor } from "../../guide-editor";
+import { Boarding } from "./boarding";
 import PassengerLists from "./passenger-lists";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -48,6 +49,20 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
     (coordinator || isDatabaseId(assignmentId) ? "assignments" : "bookings");
   const href = `/admin/departures/${departureId}`;
   const schedule = scheduleFields(departure);
+  if (tab === "lists" && query.boarding === "1") {
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
+        <Link href={href + "?tab=lists"} className="text-sm text-emerald-800 hover:underline print:hidden">
+          ← Passenger lists
+        </Link>
+        <h1 className="mt-2 text-xl font-semibold">{departure.tour?.title ?? "Departure"}</h1>
+        <p className="text-sm text-muted-foreground">
+          {schedule.departureDate}{schedule.departureTime && " · " + schedule.departureTime} · Bangladesh time
+        </p>
+        <Boarding key={departureId} id={departureId} manager={manager} />
+      </main>
+    );
+  }
   const bookingsQuery = new URLSearchParams({ tab: "bookings" });
   if (typeof guestStatus === "string") bookingsQuery.set("guestStatus", guestStatus);
   if (typeof guestPage === "string") bookingsQuery.set("guestPage", guestPage);
@@ -88,7 +103,11 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
         {(manager||coordinator)&&<Link href={href+"/expenses"} className={adminLink}>{coordinator?"Submit expense":"Expenses"}</Link>}
       </nav>
 
-      {tab === "lists" && <PassengerLists departureId={departureId} trip={`${departure.tour?.title ?? "Departure"} · ${schedule.departureDate}`} />}
+      {tab === "lists" && <>
+        <Link className="mt-4 inline-flex rounded-lg bg-[#14654e] px-4 py-2 text-sm font-semibold text-white print:hidden"
+          href={href + "?tab=lists&boarding=1"}>Passenger check-in</Link>
+        <PassengerLists departureId={departureId} trip={`${departure.tour?.title ?? "Departure"} · ${schedule.departureDate}`} />
+      </>}
 
       {tab === "bookings" && <GuestReservations lodgingAvailable={await lodgingHoldSchemaAvailable()}
         departureId={departureId} requestedStatus={guestStatus} requestedPage={guestPage} />}

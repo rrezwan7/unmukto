@@ -1,0 +1,242 @@
+[
+  {
+    "id": "table.BoardingEvent",
+    "label": "Create table \"BoardingEvent\"",
+    "summary": "Creates table \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BoardingEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BoardingEvent\"",
+        "sql": "CREATE TABLE \"public\".\"BoardingEvent\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"departureId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"operator\" text NOT NULL,\n  \"passengerId\" int4,\n  \"snapshot\" text,\n  \"state\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BoardingEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BoardingEvent.BoardingEvent_departureId_idx_24d39b35",
+    "label": "Create index \"BoardingEvent_departureId_idx_24d39b35\" on \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BoardingEvent_departureId_idx_24d39b35",
+        "table": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BoardingEvent_departureId_idx_24d39b35\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_departureId_idx_24d39b35\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BoardingEvent_departureId_idx_24d39b35\"",
+        "sql": "CREATE INDEX \"BoardingEvent_departureId_idx_24d39b35\" ON \"public\".\"BoardingEvent\" (\"departureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BoardingEvent_departureId_idx_24d39b35\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_departureId_idx_24d39b35\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BoardingEvent.BoardingEvent_departureId_passengerId_id_idx_aca1f6da",
+    "label": "Create index \"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\" on \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BoardingEvent_departureId_passengerId_id_idx_aca1f6da",
+        "table": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\"",
+        "sql": "CREATE INDEX \"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\" ON \"public\".\"BoardingEvent\" (\"departureId\", \"passengerId\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_departureId_passengerId_id_idx_aca1f6da\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BoardingEvent.BoardingEvent_passengerId_idx_21958ace",
+    "label": "Create index \"BoardingEvent_passengerId_idx_21958ace\" on \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BoardingEvent_passengerId_idx_21958ace",
+        "table": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BoardingEvent_passengerId_idx_21958ace\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_passengerId_idx_21958ace\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BoardingEvent_passengerId_idx_21958ace\"",
+        "sql": "CREATE INDEX \"BoardingEvent_passengerId_idx_21958ace\" ON \"public\".\"BoardingEvent\" (\"passengerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BoardingEvent_passengerId_idx_21958ace\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BoardingEvent_passengerId_idx_21958ace\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BoardingEvent.BoardingEvent_departureId_fkey",
+    "label": "Add foreign key \"BoardingEvent_departureId_fkey\" on \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BoardingEvent_departureId_fkey",
+        "table": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BoardingEvent_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardingEvent_departureId_fkey",
+          "public",
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BoardingEvent_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BoardingEvent\"\nADD CONSTRAINT \"BoardingEvent_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BoardingEvent_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardingEvent_departureId_fkey",
+          "public",
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BoardingEvent.BoardingEvent_passengerId_fkey",
+    "label": "Add foreign key \"BoardingEvent_passengerId_fkey\" on \"BoardingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BoardingEvent_passengerId_fkey",
+        "table": "BoardingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BoardingEvent_passengerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardingEvent_passengerId_fkey",
+          "public",
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BoardingEvent_passengerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BoardingEvent\"\nADD CONSTRAINT \"BoardingEvent_passengerId_fkey\"\nFOREIGN KEY (\"passengerId\")\nREFERENCES \"public\".\"Passenger\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BoardingEvent_passengerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardingEvent_passengerId_fkey",
+          "public",
+          "\"public\".\"BoardingEvent\""
+        ]
+      }
+    ]
+  }
+]

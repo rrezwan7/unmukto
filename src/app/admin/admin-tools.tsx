@@ -1,48 +1,63 @@
 "use client";
 import { useLayoutEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Monitor, Sun, Moon } from "lucide-react";
+import { Sun, Moon } from "lucide-react";
 
-const icons = { system: Monitor, light: Sun, dark: Moon };
+const themeKey = "admin-theme";
+
 export function Appearance() {
-  const [mode, setMode] = useState<keyof typeof icons>("system");
+  const [dark, setDark] = useState(false);
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     const root = document.querySelector(".admin-shell")!;
     function apply() {
-      const value = localStorage.getItem("admin-theme");
-      const theme = value === "dark" || value === "light" ? value : "system";
-      setMode(theme);
-      root.classList.toggle("dark", theme === "dark" || (theme === "system" && media.matches));
+      const saved = localStorage.getItem(themeKey);
+      const enabled = saved === "dark" || (saved !== "light" && media.matches);
+      root.classList.toggle("dark", enabled);
+      setDark(enabled);
     }
     const print = () => root.classList.remove("dark");
     apply();
     media.addEventListener("change", apply);
+    window.addEventListener("storage", apply);
     window.addEventListener("beforeprint", print);
     window.addEventListener("afterprint", apply);
     return () => {
       media.removeEventListener("change", apply);
+      window.removeEventListener("storage", apply);
       window.removeEventListener("beforeprint", print);
       window.removeEventListener("afterprint", apply);
     };
-  }, [mode]);
-  const Icon = icons[mode];
+  }, []);
+
   return (
-    <label className="flex items-center gap-1 rounded-lg border p-1.5 text-xs">
-      <Icon size={16} />
-      <select
-        aria-label="Admin theme"
-        value={mode}
-        onChange={(e) => {
-          localStorage.setItem("admin-theme", e.target.value);
-          setMode(e.target.value as keyof typeof icons);
-        }}
+    <button
+      type="button"
+      role="switch"
+      aria-label="Dark mode"
+      aria-checked={dark}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={(event) => {
+        localStorage.setItem(themeKey, dark ? "light" : "dark");
+        event.currentTarget.closest(".admin-shell")?.classList.toggle("dark", !dark);
+        setDark(!dark);
+      }}
+      className="inline-flex h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <span
+        className={`flex h-7 w-13 items-center rounded-full p-1 shadow-inner ${dark ? "bg-emerald-600" : "bg-slate-300"}`}
       >
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+        <span
+          className={`grid size-5 place-items-center rounded-full bg-neutral-50 shadow-sm motion-safe:transition-transform ${dark ? "translate-x-6" : ""}`}
+        >
+          {dark ? (
+            <Moon aria-hidden size={14} color="#075943" />
+          ) : (
+            <Sun aria-hidden size={15} color="#92400e" />
+          )}
+        </span>
+      </span>
+    </button>
   );
 }
 export function Submit({ label }: { label: string }) {

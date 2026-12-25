@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 20 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 21 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -237,6 +237,30 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Passenger check-in (Phase 3Q)
+
+- Open a departure → Passenger lists → Passenger check-in. Owners, managers
+  and booking officers can use it. Coordinators can access assigned trips only.
+  Accountants cannot access attendance or reports containing passenger names.
+- New confirmed vouchers include a QR code carrying only a versioned booking
+  reference. The camera or photo reader runs on the staff device. Scanning
+  filters the current roster for review. Staff check in each person separately,
+  including children and infants. Older vouchers work via manual search.
+  Camera access requires HTTPS or localhost and browser permission.
+- Filter by vehicle or attendance, call the passenger or booking contact and
+  use Undo to return to Waiting. Attendance refreshes every 15 seconds while
+  visible. The server checks the active roster, departure and event revisions
+  under a departure lock. No payment, booking or seat changes are made.
+- After every passenger is marked, finalize the entire departure. Owners and
+  managers can reopen it. Saved final rosters and full-trip Excel/PDF exports
+  omit phone numbers. Staff activity is recorded in the same transaction.
+- Migration 21 (`20261225T0823_passenger_boarding`) adds BoardingEvent.
+  Applied to hosted PostgreSQL after approval on 2026-12-25. Full schema
+  verification passed with no pending migrations. The hosted attendance
+  table was empty after migration. Demo attendance remains local.
+  The local demo seeds an in-progress Sajek roster and a finalized Cox’s Bazar
+  trip. Use demo voucher UM-DEMO-103 to try a two-person check-in.
+
 ## Trip expenses and profit (Phase 3P)
 
 - Migration 20 (`20261224T2130_trip_finances`) adds TripLedger and TripExpense.
@@ -260,7 +284,8 @@ departure allocation/availability and passenger seat assignment before this sess
   After the return day and settlement, owners and accountants can close.
   Closing freezes totals and locks costs and budgets. Subsequent booking
   changes trigger a review warning. Only an owner can reopen with a reason.
-- The admin header remembers System, Light or Dark per browser. Print
+- The admin theme switch follows the system until toggled, then remembers
+  the chosen light or dark appearance per browser. Print
   remains light. Save and download controls indicate work in progress.
 - `npm run demo -- --start` after a production build runs local demo data
   with email disabled. The guarded seed creates 10 budgets and 23 expenses
@@ -843,6 +868,13 @@ instructions.
 
 ## Verification
 
+- 2026-12-25 Phase 3Q passed TypeScript, the production webpack build and
+  105 tests. A larger Node heap is used for local type checks and builds.
+  Isolated browser checks used simulated staff sessions, a PDF voucher
+  image, a simulated camera stream and a 360px viewport. They covered
+  wrong-trip QR rejection, contact and vehicle filters, concurrent writes,
+  undo, role restrictions, finalization, reopening and PDF/Excel downloads.
+  A physical phone camera remains to be checked.
 - 2026-12-25 Phase 3P passed lint, TypeScript, production webpack build
   and all 101 tests. Isolated PostgreSQL and simulated admin sessions
   covered five roles, expense approval, partial payments, private receipts,

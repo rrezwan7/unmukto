@@ -82,6 +82,7 @@ async function Trips({ user }: { user: Operator }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {coordinator&&<Link className={adminLink} href={"/admin/departures/"+d.id+"/expenses"}>Submit expense</Link>}
+              <Link className={adminLink} href={base+"lists&boarding=1"}>Check-in</Link>
               <Link className={adminLink} href={base + "lists"}>
                 Passenger lists
               </Link>

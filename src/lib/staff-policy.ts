@@ -1,9 +1,9 @@
 export const roles = {
   manager: ["Manager", "Tours, website, customers, bookings, payments and reports."],
-  booking: ["Booking Officer", "Reservations, customer follow-ups, seating, rooms and passenger lists."],
+  booking: ["Booking Officer", "Reservations, customer follow-ups, seating, rooms and passenger check-in."],
   coordinator: [
     "Tour Coordinator",
-    "Assigned trips only, including instructions, passenger lists, seating, rooms and expense submissions.",
+    "Assigned trips only, including instructions, passenger lists, seating, rooms, check-in and expense submissions.",
   ],
   accountant: ["Accountant", "Booking balances, payment review, refunds and financial reports."],
 } as const;
@@ -53,6 +53,7 @@ export const categories = [
   "Tours",
   "Bookings",
   "Assignments",
+  "Attendance",
   "Payments",
   "Expenses",
   "Customers",

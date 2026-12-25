@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'467f3c5c00280c5fd3a6709e7965e25eebd349ae6beca2360633baf8213a09ce'>;
+  StorageHashBase<'d5056642e43d5b3766c0d48459803924aedc135d1e3bc957a517c68c8cb9f1b2'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -285,6 +285,15 @@ export type FieldOutputTypes = {
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly BoardingEvent: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly operator: CodecTypes['pg/text@1']['output'];
+      readonly passengerId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
+      readonly state: CodecTypes['pg/text@1']['output'];
     };
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
@@ -753,6 +762,15 @@ export type FieldInputTypes = {
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly BoardingEvent: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly operator: CodecTypes['pg/text@1']['input'];
+      readonly passengerId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
+      readonly state: CodecTypes['pg/text@1']['input'];
+    };
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly bookingNumber: CodecTypes['pg/text@1']['input'];
@@ -1220,6 +1238,15 @@ export type StorageColumnTypes = {
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly BoardingEvent: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly operator: CodecTypes['pg/text@1']['output'];
+      readonly passengerId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
+      readonly state: CodecTypes['pg/text@1']['output'];
+    };
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly bookingNumber: CodecTypes['pg/text@1']['output'];
@@ -1686,6 +1713,15 @@ export type StorageColumnInputTypes = {
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly BoardingEvent: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly operator: CodecTypes['pg/text@1']['input'];
+      readonly passengerId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
+      readonly state: CodecTypes['pg/text@1']['input'];
     };
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['input'];
@@ -2165,6 +2201,18 @@ export namespace Models {
     posts: public_BlogPostTag[];
     readonly [RelationKeys]?: 'posts';
   };
+  export type public_BoardingEvent = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    departureId: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    operator: CodecTypes['pg/text@1']['output'];
+    passengerId: CodecTypes['pg/int4@1']['output'] | null;
+    snapshot: CodecTypes['pg/text@1']['output'] | null;
+    state: CodecTypes['pg/text@1']['output'];
+    departure: public_Departure;
+    passenger: public_Passenger | null;
+    readonly [RelationKeys]?: 'departure' | 'passenger';
+  };
   export type public_Booking = {
     adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
     bookingNumber: CodecTypes['pg/text@1']['output'];
@@ -2334,6 +2382,7 @@ export namespace Models {
     returnTime: CodecTypes['pg/text@1']['output'] | null;
     tourId: CodecTypes['pg/int4@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    boardingEvents: public_BoardingEvent[];
     bookings: public_Booking[];
     brief: public_DepartureBrief | null;
     coordinators: public_StaffDeparture[];
@@ -2346,6 +2395,7 @@ export namespace Models {
     tour: public_Tour;
     vehicles: public_DepartureVehicle[];
     readonly [RelationKeys]?:
+      | 'boardingEvents'
       | 'bookings'
       | 'brief'
       | 'coordinators'
@@ -2500,10 +2550,11 @@ export namespace Models {
     passengerType: 'ADULT' | 'CHILD' | 'INFANT';
     phone: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    boardingEvents: public_BoardingEvent[];
     booking: public_Booking;
     roomAssignments: public_RoomAssignment[];
     seatAssignment: public_SeatAssignment | null;
-    readonly [RelationKeys]?: 'booking' | 'roomAssignments' | 'seatAssignment';
+    readonly [RelationKeys]?: 'boardingEvents' | 'booking' | 'roomAssignments' | 'seatAssignment';
   };
   export type public_Payment = {
     amount: CodecTypes['pg/numeric@1']['output'];
@@ -2775,6 +2826,7 @@ export declare const models: {
     BlogPost: Models.public_BlogPost;
     BlogPostTag: Models.public_BlogPostTag;
     BlogTag: Models.public_BlogTag;
+    BoardingEvent: Models.public_BoardingEvent;
     Booking: Models.public_Booking;
     BookingDiscount: Models.public_BookingDiscount;
     BookingPaymentTerms: Models.public_BookingPaymentTerms;
@@ -3118,6 +3170,98 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly BoardingEvent: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly departureId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly operator: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly passengerId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly snapshot: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly state: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BoardingEvent_departureId_idx_24d39b35';
+                  readonly prefix: 'BoardingEvent_departureId_idx';
+                  readonly columns: readonly ['departureId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BoardingEvent_departureId_passengerId_id_idx_aca1f6da';
+                  readonly prefix: 'BoardingEvent_departureId_passengerId_id_idx';
+                  readonly columns: readonly ['departureId', 'passengerId', 'id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BoardingEvent_passengerId_idx_21958ace';
+                  readonly prefix: 'BoardingEvent_passengerId_idx';
+                  readonly columns: readonly ['passengerId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BoardingEvent';
+                    readonly columns: readonly ['departureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Departure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BoardingEvent';
+                    readonly columns: readonly ['passengerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Passenger';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Booking: {
               columns: {
@@ -6510,6 +6654,10 @@ type ContractBase = Omit<
       readonly model: 'BlogPostTag';
     };
     readonly BlogTag: { readonly namespace: 'public' & NamespaceId; readonly model: 'BlogTag' };
+    readonly BoardingEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BoardingEvent';
+    };
     readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
     readonly BookingDiscount: {
       readonly namespace: 'public' & NamespaceId;
@@ -6938,6 +7086,80 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly slug: { readonly column: 'slug' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly BoardingEvent: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly departureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly operator: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly passengerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly snapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly departure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Departure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['departureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly passenger: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Passenger';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['passengerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BoardingEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly departureId: { readonly column: 'departureId' };
+                readonly id: { readonly column: 'id' };
+                readonly operator: { readonly column: 'operator' };
+                readonly passengerId: { readonly column: 'passengerId' };
+                readonly snapshot: { readonly column: 'snapshot' };
+                readonly state: { readonly column: 'state' };
               };
             };
           };
@@ -7909,6 +8131,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly boardingEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BoardingEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departureId'];
+                };
+              };
               readonly bookings: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -8903,6 +9136,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly boardingEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BoardingEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['passengerId'];
+                };
+              };
               readonly booking: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
