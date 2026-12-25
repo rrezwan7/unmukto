@@ -260,7 +260,8 @@ departure allocation/availability and passenger seat assignment before this sess
   After the return day and settlement, owners and accountants can close.
   Closing freezes totals and locks costs and budgets. Subsequent booking
   changes trigger a review warning. Only an owner can reopen with a reason.
-- The admin header remembers System, Light or Dark per browser. Print
+- The admin theme switch follows the system until toggled, then remembers
+  the chosen light or dark appearance per browser. Print
   remains light. Save and download controls indicate work in progress.
 - `npm run demo -- --start` after a production build runs local demo data
   with email disabled. The guarded seed creates 10 budgets and 23 expenses
