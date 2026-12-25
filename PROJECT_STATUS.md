@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 19 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 20 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -237,6 +237,37 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Trip expenses and profit (Phase 3P)
+
+- Migration 20 (`20261224T2130_trip_finances`) adds TripLedger and TripExpense.
+  Verified on isolated and hosted PostgreSQL on 2026-12-25. Full schema
+  verification passed with no pending migrations. Both new hosted tables
+  were empty immediately after migration. Demo finances remain local.
+- Open Reports → Expenses & profit or the Expenses tab on a departure.
+  Each departure has separate real and demo accounts. The booking source
+  rules match existing reports. Month means departure month in Bangladesh.
+  Excel and PDF cover trip profit, monthly totals, the approved expense
+  register and vendor balances. Select one trip for its detailed statement.
+- Forecasts use planned passenger count, average fare and fixed and
+  per-passenger costs. Operating profit includes confirmed and completed
+  net fares plus retained cancellation fees less all approved expenses.
+  Cash remaining uses approved receipts less paid refunds and paid costs.
+  Pending payments and pending costs stay separate. Open trips are provisional.
+- Owners, managers and accountants manage budgets, costs and private receipts
+  (JPG, PNG or WebP up to 750 KB, re-encoded in PostgreSQL). Assigned
+  coordinators submit for approval only. Booking officers have no access.
+  Writes lock the departure, check the ledger revision and record activity.
+  After the return day and settlement, owners and accountants can close.
+  Closing freezes totals and locks costs and budgets. Subsequent booking
+  changes trigger a review warning. Only an owner can reopen with a reason.
+- The admin header remembers System, Light or Dark per browser. Print
+  remains light. Save and download controls indicate work in progress.
+- `npm run demo -- --start` after a production build runs local demo data
+  with email disabled. The guarded seed creates 10 budgets and 23 expenses
+  on the original fixture set. Review Sajek for approval and overdue payment,
+  Sreemangal for a thin margin, and the earlier Sajek trip for a loss.
+  The seed skips existing ledgers and never runs against hosted PostgreSQL.
+
 ## Admin roles and staff permissions (Phase 3O)
 
 - Setup → Team & Permissions is restricted to owners. The numeric GitHub
@@ -251,7 +282,8 @@ departure allocation/availability and passenger seat assignment before this sess
   existing Google OAuth client before production staff sign-in. For a
   non-demo local server use `http://localhost:3000/api/auth/callback/google`.
   Retain customer callbacks under `/api/customer-auth/callback/google`.
-  No invitation emails are sent. Live Google staff OAuth is unverified.
+  No invitation emails are sent. The owner verified Google staff sign-in,
+  restricted pages, reassignment, deactivation and reactivation in production.
 - Managers manage trips, bookings, customers, website content and finance.
   Global booking and payment settings stay owner-only. Booking officers
   handle reservations, follow-ups, unpaid holds, free confirmations and
@@ -811,6 +843,12 @@ instructions.
 
 ## Verification
 
+- 2026-12-25 Phase 3P passed lint, TypeScript, production webpack build
+  and all 101 tests. Isolated PostgreSQL and simulated admin sessions
+  covered five roles, expense approval, partial payments, private receipts,
+  closing and reopening, audit entries and all eight report downloads.
+  Browser checks included 360px and 375px layouts, dark theme persistence
+  and the disabled loading spinner during a delayed settings save.
 - 2026-12-25 Phase 3O passed lint, typecheck, webpack production build
   and all 98 tests. Local PostgreSQL checks covered staff subject binding,
   demo isolation, permission changes and immediate session revocation.

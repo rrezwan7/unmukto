@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DownloadFile } from "../admin-tools";
 import { Download, Printer } from "lucide-react";
 import { methods, periods, statuses, type Filters } from "@/lib/reports/filters";
 
@@ -72,8 +73,8 @@ export function Downloads({ query }: { query: string }) {
         <Download size={16} aria-hidden /> Download
       </summary>
       <div className="absolute right-0 z-10 mt-1 grid w-48 rounded-xl border bg-white p-1 shadow-lg">
-        <a className="rounded-lg p-3 hover:bg-muted" href={`/admin/reports/download?${query}&format=xlsx`}>Excel (.xlsx)</a>
-        <a className="rounded-lg p-3 hover:bg-muted" href={`/admin/reports/download?${query}&format=pdf`}>PDF document</a>
+        <DownloadFile href={`/admin/reports/download?${query}&format=xlsx`}>Excel (.xlsx)</DownloadFile>
+        <DownloadFile href={`/admin/reports/download?${query}&format=pdf`}>PDF document</DownloadFile>
         <a className="flex items-center gap-2 rounded-lg p-3 hover:bg-muted" target="_blank" rel="noopener"
           href={`/admin/reports?${query}&print=1`}><Printer size={15} aria-hidden /> Print all results</a>
       </div>

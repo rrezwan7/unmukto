@@ -61,7 +61,7 @@ export default function LayoutForm() {
               <Label htmlFor="layout-description">Description (optional)</Label>
               <Textarea id="layout-description" name="description" maxLength={2000} rows={2} />
             </div>
-            <Button type="submit" disabled={saving}>
+            <Button aria-busy={!!saving} type="submit" disabled={saving}>
               {saving ? "Creating…" : "Create layout and add seats"}
             </Button>
           </fieldset>

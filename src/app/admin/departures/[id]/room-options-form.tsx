@@ -295,7 +295,7 @@ function RoomOptionForm({
               />
             </div>
 
-            <Button type="submit" disabled={saving}>
+            <Button aria-busy={!!saving} type="submit" disabled={saving}>
               {saving ? "Saving…" : `Save ${roomLabels[roomType]} room`}
             </Button>
           </fieldset>

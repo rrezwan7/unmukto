@@ -48,7 +48,7 @@ export default function LodgingHoldSettings({ departureId, initialEnabled }: {
         <p className="text-sm text-muted-foreground">
           Each scheduled stay needs an allotment for every published room option. Existing holds keep their original deadline.
         </p>
-        <Button type="submit" disabled={saving || enabled === saved}>{saving ? "Saving…" : "Save lodging settings"}</Button>
+        <Button aria-busy={!!saving} type="submit" disabled={saving || enabled === saved}>{saving ? "Saving…" : "Save lodging settings"}</Button>
         <p role="status" className="text-sm">Checkout lodging holds are {saved ? "enabled" : "disabled"}.</p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </form>

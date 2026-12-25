@@ -109,6 +109,7 @@ export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Prop
   const [value, setValue] = useState(row.value);
   const [en, setEn] = useState(false);
   const [index, setIndex] = useState(0);
+  const [saving, setSaving] = useState("");
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -221,6 +222,7 @@ export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Prop
       setError("Choose a valid JPG, PNG or WebP image up to 15 MB.");
     } finally {
       setBusy("");
+      setSaving("");
     }
   }
   function photo(b: Banner, k: "desktop" | "mobile") {
@@ -301,6 +303,7 @@ export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Prop
         !confirm("Publish this section in both languages? Scheduled changes follow Bangladesh time."))
     )
       return;
+    setSaving(mode);
     setBusy(publish ? "Publishing…" : "Saving…");
     setError("");
     setMessage("");
@@ -343,6 +346,7 @@ export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Prop
       setError(e instanceof Error ? e.message : "Could not save. Please retry.");
     } finally {
       setBusy("");
+      setSaving("");
     }
   }
   function move(from: number, to: number) {
@@ -693,14 +697,14 @@ export function HomeEditor({ initial, tours, tourNames, faq, upload, now }: Prop
           </>
         )}
         <div className="sticky bottom-0 py-3 bg-white border-t z-10 flex flex-wrap gap-2 items-center">
-          <Button variant="outline" onClick={() => save("draft")}>
+          <Button variant="outline" aria-busy={!!busy && saving === "draft"} onClick={() => save("draft")}>
             Save draft
           </Button>
-          <Button variant="outline" onClick={() => save("preview")}>
+          <Button variant="outline" aria-busy={!!busy && saving === "preview"} onClick={() => save("preview")}>
             <Eye />
             Save & preview
           </Button>
-          <Button className="bg-emerald-900" onClick={() => save("publish")}>
+          <Button className="bg-emerald-900" aria-busy={!!busy && saving === "publish"} onClick={() => save("publish")}>
             Publish
           </Button>
           <Button

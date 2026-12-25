@@ -1,0 +1,284 @@
+[
+  {
+    "id": "table.TripExpense",
+    "label": "Create table \"TripExpense\"",
+    "summary": "Creates table \"TripExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TripExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TripExpense\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripExpense\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TripExpense\"",
+        "sql": "CREATE TABLE \"public\".\"TripExpense\" (\n  \"amount\" numeric NOT NULL,\n  \"author\" text NOT NULL,\n  \"category\" text NOT NULL,\n  \"description\" text NOT NULL,\n  \"dueOn\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"ledgerId\" int4 NOT NULL,\n  \"notes\" text NOT NULL,\n  \"paid\" numeric NOT NULL,\n  \"receipt\" text,\n  \"spentOn\" text NOT NULL,\n  \"state\" text NOT NULL,\n  \"vendor\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TripExpense\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripExpense\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TripLedger",
+    "label": "Create table \"TripLedger\"",
+    "summary": "Creates table \"TripLedger\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TripLedger"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TripLedger\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TripLedger\"",
+        "sql": "CREATE TABLE \"public\".\"TripLedger\" (\n  \"budget\" text,\n  \"closedAt\" timestamptz,\n  \"closedBy\" text,\n  \"demo\" bool NOT NULL,\n  \"departureId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  \"snapshot\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TripLedger\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TripLedger.TripLedger_departureId_demo_key",
+    "label": "Add unique constraint on \"TripLedger\" (departureId, demo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TripLedger_departureId_demo_key",
+        "table": "TripLedger"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TripLedger_departureId_demo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripLedger_departureId_demo_key",
+          "public",
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TripLedger_departureId_demo_key\"",
+        "sql": "ALTER TABLE \"public\".\"TripLedger\" ADD CONSTRAINT \"TripLedger_departureId_demo_key\" UNIQUE (\"departureId\", \"demo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"TripLedger_departureId_demo_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripLedger_departureId_demo_key",
+          "public",
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TripExpense.TripExpense_ledgerId_idx_71c79e76",
+    "label": "Create index \"TripExpense_ledgerId_idx_71c79e76\" on \"TripExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TripExpense_ledgerId_idx_71c79e76",
+        "table": "TripExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TripExpense_ledgerId_idx_71c79e76\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripExpense_ledgerId_idx_71c79e76\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TripExpense_ledgerId_idx_71c79e76\"",
+        "sql": "CREATE INDEX \"TripExpense_ledgerId_idx_71c79e76\" ON \"public\".\"TripExpense\" (\"ledgerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TripExpense_ledgerId_idx_71c79e76\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripExpense_ledgerId_idx_71c79e76\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TripLedger.TripLedger_departureId_idx_24d39b35",
+    "label": "Create index \"TripLedger_departureId_idx_24d39b35\" on \"TripLedger\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TripLedger_departureId_idx_24d39b35",
+        "table": "TripLedger"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TripLedger_departureId_idx_24d39b35\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripLedger_departureId_idx_24d39b35\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TripLedger_departureId_idx_24d39b35\"",
+        "sql": "CREATE INDEX \"TripLedger_departureId_idx_24d39b35\" ON \"public\".\"TripLedger\" (\"departureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TripLedger_departureId_idx_24d39b35\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TripLedger_departureId_idx_24d39b35\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TripExpense.TripExpense_ledgerId_fkey",
+    "label": "Add foreign key \"TripExpense_ledgerId_fkey\" on \"TripExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TripExpense_ledgerId_fkey",
+        "table": "TripExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TripExpense_ledgerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripExpense_ledgerId_fkey",
+          "public",
+          "\"public\".\"TripExpense\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TripExpense_ledgerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TripExpense\"\nADD CONSTRAINT \"TripExpense_ledgerId_fkey\"\nFOREIGN KEY (\"ledgerId\")\nREFERENCES \"public\".\"TripLedger\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TripExpense_ledgerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripExpense_ledgerId_fkey",
+          "public",
+          "\"public\".\"TripExpense\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TripLedger.TripLedger_departureId_fkey",
+    "label": "Add foreign key \"TripLedger_departureId_fkey\" on \"TripLedger\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TripLedger_departureId_fkey",
+        "table": "TripLedger"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TripLedger_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripLedger_departureId_fkey",
+          "public",
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TripLedger_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TripLedger\"\nADD CONSTRAINT \"TripLedger_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TripLedger_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TripLedger_departureId_fkey",
+          "public",
+          "\"public\".\"TripLedger\""
+        ]
+      }
+    ]
+  }
+]

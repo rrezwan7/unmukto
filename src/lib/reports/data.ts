@@ -8,9 +8,12 @@ import { demo, legacyTest } from "./source";
 const text = "pg/text@1";
 
 export async function loadReport(f: Filters) {
+  return buildReport(await reportBookings(f.source), f);
+}
+export async function reportBookings(source: Filters["source"], trip=0, client: Pick<import("../reservation-inventory").BookingTransaction,"query">=db.runtime()) {
   // Classify before returning financial data. Tour slugs are immutable in the
   // editor. Reserved demo URLs also cover subsequent bookings on those tours.
-  const rows = await db.runtime().query(db.raw.sql`
+  const rows = await client.query(db.raw.sql`
     WITH classified AS (
       SELECT b.id, b."bookingNumber" AS reference, b.status, b."dueAmount"::text AS due, b."totalAmount"::text AS fare, b."paidAmount"::text AS paid,
         coalesce(b."guestContactName", u.name, '') AS customer,
@@ -38,7 +41,8 @@ export async function loadReport(f: Filters) {
         ) ORDER BY p.id) FROM "Payment" p WHERE p."bookingId"=c.id),'[]')::text AS entries
     FROM classified c LEFT JOIN "BookingPaymentTerms" bt ON bt."bookingId"=c.id
     LEFT JOIN "BookingDiscount" x ON x."bookingId"=c.id
-    WHERE (${f.source}::text='all' OR c.source=${f.source}::text)
+    WHERE (${source}::text='all' OR c.source=${source}::text)
+    AND (${trip}::int = 0 OR c.trip = ${trip}::int)
     ORDER BY c.departure, c.trip, c.id
   `.returnsRow({
     id: "pg/int4@1", tour: "pg/int4@1", trip: "pg/int4@1", guests: "pg/int4@1",
@@ -46,7 +50,7 @@ export async function loadReport(f: Filters) {
     departure: text, source: text, refund: text, refundRef: text, cancelled: text,
     refunded: text, entries: text, code: text, original: text, discount: text,
   }).build());
-  return buildReport(rows.map(({ entries, original, discount, code, ...row }) => ({
+  return rows.map(({ entries, original, discount, code, ...row }) => ({
     ...row, discount: discount ? { amount: discount, original, couponCode: code } : undefined, payments: JSON.parse(entries) as Payment[],
-  })), f);
+  }));
 }

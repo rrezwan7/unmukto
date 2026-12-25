@@ -85,6 +85,7 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
           return <Link key={value} href={`${href}?${query}`} aria-current={tab === value ? "page" : undefined}
             className={`${adminLink} ${tab === value ? "border-foreground bg-muted" : ""}`}>{label}</Link>;
         })}
+        {(manager||coordinator)&&<Link href={href+"/expenses"} className={adminLink}>{coordinator?"Submit expense":"Expenses"}</Link>}
       </nav>
 
       {tab === "lists" && <PassengerLists departureId={departureId} trip={`${departure.tour?.title ?? "Departure"} · ${schedule.departureDate}`} />}

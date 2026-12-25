@@ -91,6 +91,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
         {print ? <p className="text-sm">{report.description}</p> : <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav aria-label="Report type" className="flex flex-wrap gap-1">
+              <Link className={link} href={"/admin/reports/expenses?source="+(f.source==="demo"?"demo":"real")}>Expenses & profit</Link>
               {Object.entries(tabs).map(([tab,name]) => <Link key={tab} aria-current={tab === f.tab ? "page" : undefined}
                 href={href(reportQuery(f,{tab:tab as typeof f.tab, q:"", method:"",status:"",byTrip:false,
                   period:f.tab === "balances" ? "month" : f.period}))} className={link}>{name}</Link>)}

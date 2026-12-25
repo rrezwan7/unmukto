@@ -178,7 +178,7 @@ export default function NewDeparturePage() {
                     </p>
                 )}
 
-                <button
+                <button aria-busy={!!saving}
                     type="submit"
                     disabled={saving}
                     className="rounded-md bg-black px-5 py-2 text-white disabled:opacity-50"

@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'5deec3d5bf94d4d45412ea30a5a685067f64b23ce37bb22b28440b2d84a2d4e9'>;
+  StorageHashBase<'467f3c5c00280c5fd3a6709e7965e25eebd349ae6beca2360633baf8213a09ce'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -660,6 +660,31 @@ export type FieldOutputTypes = {
       readonly rocket: CodecTypes['pg/text@1']['output'] | null;
       readonly tourId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly TripExpense: {
+      readonly amount: CodecTypes['pg/numeric@1']['output'];
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly category: CodecTypes['pg/text@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly dueOn: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly ledgerId: CodecTypes['pg/int4@1']['output'];
+      readonly notes: CodecTypes['pg/text@1']['output'];
+      readonly paid: CodecTypes['pg/numeric@1']['output'];
+      readonly receipt: CodecTypes['pg/text@1']['output'] | null;
+      readonly spentOn: CodecTypes['pg/text@1']['output'];
+      readonly state: CodecTypes['pg/text@1']['output'];
+      readonly vendor: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TripLedger: {
+      readonly budget: CodecTypes['pg/text@1']['output'] | null;
+      readonly closedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly closedBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly demo: CodecTypes['pg/bool@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -1101,6 +1126,31 @@ export type FieldInputTypes = {
       readonly refundPercent: CodecTypes['pg/int4@1']['input'];
       readonly rocket: CodecTypes['pg/text@1']['input'] | null;
       readonly tourId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly TripExpense: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly category: CodecTypes['pg/text@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly dueOn: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly ledgerId: CodecTypes['pg/int4@1']['input'];
+      readonly notes: CodecTypes['pg/text@1']['input'];
+      readonly paid: CodecTypes['pg/numeric@1']['input'];
+      readonly receipt: CodecTypes['pg/text@1']['input'] | null;
+      readonly spentOn: CodecTypes['pg/text@1']['input'];
+      readonly state: CodecTypes['pg/text@1']['input'];
+      readonly vendor: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TripLedger: {
+      readonly budget: CodecTypes['pg/text@1']['input'] | null;
+      readonly closedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly closedBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly demo: CodecTypes['pg/bool@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1544,6 +1594,31 @@ export type StorageColumnTypes = {
       readonly rocket: CodecTypes['pg/text@1']['output'] | null;
       readonly tourId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly TripExpense: {
+      readonly amount: CodecTypes['pg/numeric@1']['output'];
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly category: CodecTypes['pg/text@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly dueOn: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly ledgerId: CodecTypes['pg/int4@1']['output'];
+      readonly notes: CodecTypes['pg/text@1']['output'];
+      readonly paid: CodecTypes['pg/numeric@1']['output'];
+      readonly receipt: CodecTypes['pg/text@1']['output'] | null;
+      readonly spentOn: CodecTypes['pg/text@1']['output'];
+      readonly state: CodecTypes['pg/text@1']['output'];
+      readonly vendor: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TripLedger: {
+      readonly budget: CodecTypes['pg/text@1']['output'] | null;
+      readonly closedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly closedBy: CodecTypes['pg/text@1']['output'] | null;
+      readonly demo: CodecTypes['pg/bool@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -1986,6 +2061,31 @@ export type StorageColumnInputTypes = {
       readonly rocket: CodecTypes['pg/text@1']['input'] | null;
       readonly tourId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly TripExpense: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly category: CodecTypes['pg/text@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly dueOn: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly ledgerId: CodecTypes['pg/int4@1']['input'];
+      readonly notes: CodecTypes['pg/text@1']['input'];
+      readonly paid: CodecTypes['pg/numeric@1']['input'];
+      readonly receipt: CodecTypes['pg/text@1']['input'] | null;
+      readonly spentOn: CodecTypes['pg/text@1']['input'];
+      readonly state: CodecTypes['pg/text@1']['input'];
+      readonly vendor: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TripLedger: {
+      readonly budget: CodecTypes['pg/text@1']['input'] | null;
+      readonly closedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly closedBy: CodecTypes['pg/text@1']['input'] | null;
+      readonly demo: CodecTypes['pg/bool@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'] | null;
@@ -2238,6 +2338,7 @@ export namespace Models {
     brief: public_DepartureBrief | null;
     coordinators: public_StaffDeparture[];
     hotelStays: public_HotelStay[];
+    ledgers: public_TripLedger[];
     lodgingSettings: public_DepartureLodgingSettings | null;
     pickup: public_DeparturePickup | null;
     pricing: public_DeparturePricing | null;
@@ -2249,6 +2350,7 @@ export namespace Models {
       | 'brief'
       | 'coordinators'
       | 'hotelStays'
+      | 'ledgers'
       | 'lodgingSettings'
       | 'pickup'
       | 'pricing'
@@ -2598,6 +2700,36 @@ export namespace Models {
     tour: public_Tour;
     readonly [RelationKeys]?: 'tour';
   };
+  export type public_TripExpense = {
+    amount: CodecTypes['pg/numeric@1']['output'];
+    author: CodecTypes['pg/text@1']['output'];
+    category: CodecTypes['pg/text@1']['output'];
+    description: CodecTypes['pg/text@1']['output'];
+    dueOn: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    ledgerId: CodecTypes['pg/int4@1']['output'];
+    notes: CodecTypes['pg/text@1']['output'];
+    paid: CodecTypes['pg/numeric@1']['output'];
+    receipt: CodecTypes['pg/text@1']['output'] | null;
+    spentOn: CodecTypes['pg/text@1']['output'];
+    state: CodecTypes['pg/text@1']['output'];
+    vendor: CodecTypes['pg/text@1']['output'];
+    ledger: public_TripLedger;
+    readonly [RelationKeys]?: 'ledger';
+  };
+  export type public_TripLedger = {
+    budget: CodecTypes['pg/text@1']['output'] | null;
+    closedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    closedBy: CodecTypes['pg/text@1']['output'] | null;
+    demo: CodecTypes['pg/bool@1']['output'];
+    departureId: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    revision: CodecTypes['pg/int4@1']['output'];
+    snapshot: CodecTypes['pg/text@1']['output'] | null;
+    departure: public_Departure;
+    expenses: public_TripExpense[];
+    readonly [RelationKeys]?: 'departure' | 'expenses';
+  };
   export type public_User = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     email: CodecTypes['pg/text@1']['output'] | null;
@@ -2684,6 +2816,8 @@ export declare const models: {
     Tour: Models.public_Tour;
     TourGuide: Models.public_TourGuide;
     TourPaymentPolicy: Models.public_TourPaymentPolicy;
+    TripExpense: Models.public_TripExpense;
+    TripLedger: Models.public_TripLedger;
     User: Models.public_User;
     Vehicle: Models.public_Vehicle;
     WebsiteContent: Models.public_WebsiteContent;
@@ -5959,6 +6093,179 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly TripExpense: {
+              columns: {
+                readonly amount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly author: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly category: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly description: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly dueOn: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly ledgerId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly notes: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly paid: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly receipt: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly spentOn: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly state: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly vendor: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TripExpense_ledgerId_idx_71c79e76';
+                  readonly prefix: 'TripExpense_ledgerId_idx';
+                  readonly columns: readonly ['ledgerId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TripExpense';
+                    readonly columns: readonly ['ledgerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TripLedger';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly TripLedger: {
+              columns: {
+                readonly budget: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly closedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly closedBy: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly demo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+                readonly departureId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly snapshot: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['departureId', 'demo'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'TripLedger_departureId_idx_24d39b35';
+                  readonly prefix: 'TripLedger_departureId_idx';
+                  readonly columns: readonly ['departureId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TripLedger';
+                    readonly columns: readonly ['departureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Departure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -6327,6 +6634,14 @@ type ContractBase = Omit<
     readonly TourPaymentPolicy: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TourPaymentPolicy';
+    };
+    readonly TripExpense: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TripExpense';
+    };
+    readonly TripLedger: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TripLedger';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Vehicle: { readonly namespace: 'public' & NamespaceId; readonly model: 'Vehicle' };
@@ -7632,6 +7947,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'HotelStay';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departureId'];
+                };
+              };
+              readonly ledgers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TripLedger';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -9804,6 +10130,173 @@ type ContractBase = Omit<
                 readonly refundPercent: { readonly column: 'refundPercent' };
                 readonly rocket: { readonly column: 'rocket' };
                 readonly tourId: { readonly column: 'tourId' };
+              };
+            };
+          };
+          readonly TripExpense: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly author: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly dueOn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ledgerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paid: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly receipt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly spentOn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly vendor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly ledger: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TripLedger';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ledgerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TripExpense';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly author: { readonly column: 'author' };
+                readonly category: { readonly column: 'category' };
+                readonly description: { readonly column: 'description' };
+                readonly dueOn: { readonly column: 'dueOn' };
+                readonly id: { readonly column: 'id' };
+                readonly ledgerId: { readonly column: 'ledgerId' };
+                readonly notes: { readonly column: 'notes' };
+                readonly paid: { readonly column: 'paid' };
+                readonly receipt: { readonly column: 'receipt' };
+                readonly spentOn: { readonly column: 'spentOn' };
+                readonly state: { readonly column: 'state' };
+                readonly vendor: { readonly column: 'vendor' };
+              };
+            };
+          };
+          readonly TripLedger: {
+            readonly fields: {
+              readonly budget: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly closedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly demo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly departureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly snapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly departure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Departure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['departureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly expenses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TripExpense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ledgerId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TripLedger';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly budget: { readonly column: 'budget' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly closedBy: { readonly column: 'closedBy' };
+                readonly demo: { readonly column: 'demo' };
+                readonly departureId: { readonly column: 'departureId' };
+                readonly id: { readonly column: 'id' };
+                readonly revision: { readonly column: 'revision' };
+                readonly snapshot: { readonly column: 'snapshot' };
               };
             };
           };

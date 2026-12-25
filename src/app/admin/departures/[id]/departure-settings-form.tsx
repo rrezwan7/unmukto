@@ -90,7 +90,7 @@ export default function DepartureSettingsForm({ id, initialSchedule, initialUpda
             </label>
             <p className="text-sm text-muted-foreground">Both options must be enabled and the tour published before customers can book.</p>
           </div>
-          <Button type="submit">{saving ? "Saving…" : "Save departure"}</Button>
+          <Button aria-busy={!!saving} type="submit">{saving ? "Saving…" : "Save departure"}</Button>
         </fieldset>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
         {message && <p role="status" className="mt-3 text-sm">{message}</p>}

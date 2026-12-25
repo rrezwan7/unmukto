@@ -116,7 +116,7 @@ export default function SeatLayoutSelector({
             ))}
           </NativeSelect>
 
-          <Button
+          <Button aria-busy={!!saving}
             type="submit"
             variant="outline"
             disabled={!selected || saving}

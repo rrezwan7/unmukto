@@ -1,3 +1,4 @@
+import { results, forecast, margin, blockers, snapshot, restore, money } from "../src/lib/reports/profit";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Temporal } from "temporal-polyfill";
@@ -75,4 +76,46 @@ test("discount reports use confirmed fare snapshots once per booking and keep de
   assert.equal(buildReport(rows,{ ...f, q:"hello" }).groups[0].rows.length, 1);
   assert.equal((await reportExcel(r)).subarray(0,2).toString(), "PK");
   assert.equal((await reportPdf(r)).subarray(0,4).toString(), "%PDF");
+});
+
+test("trip profit counts discounts once, incurred costs in full and verified money only", () => {
+  const totals = results([{...booking, discount:{ original:"1400", amount:"200", couponCode:"SALE" }}], [
+    {state:"approved", amount:"730.75", paid:"130.25"},
+    {state:"void", amount:"250", paid:"250"},
+    {state:"pending", amount:"500", paid:"500"},
+    {state:"rejected", amount:"250", paid:"250"},
+  ]);
+  assert.equal(totals.gross, money("1400"));
+  assert.equal(totals.discount, money("200"));
+  assert.equal(totals.profit, money("469.25"));
+  assert.equal(totals.cash, money("369.75"));
+  assert.equal(totals.owed, money("600.50"));
+  assert.equal(totals.review, money("300.50"));
+  assert.equal(totals.receivable, money("700"));
+  assert.equal(totals.outstanding, money("399.50"));
+  assert.deepEqual(restore(snapshot(totals)), totals);
+  assert.match(blockers(totals, 1), /Expense approvals.*Payments.*Vendor/);
+});
+
+test("refund settlement only changes cash and refund liability, returned transfers are excluded", () => {
+  const pending = results([{...demo, refunded:""}], []);
+  const settled = results([demo], []);
+  assert.equal(pending.profit, money("480"));
+  assert.equal(pending.cash, money("1200"));
+  assert.equal(pending.refundDue, money("720"));
+  assert.equal(settled.profit, pending.profit);
+  assert.equal(settled.cash, money("480"));
+  assert.equal(blockers(settled, 0), "");
+  assert.equal(results([{...booking,status:"COMPLETED"}],[]).revenue,money("1200"));
+});
+
+test("break-even rounds up and flags unprofitable passenger rates", () => {
+  const plan = { guests:5, fare:"1200", lines:[
+    {name:"Bus",amount:"2100",perPerson:false}, {name:"Food",amount:"200",perPerson:true}
+  ] };
+  assert.equal(forecast(plan).breakEven, "3");
+  assert.equal(forecast(plan).profit, money("2900"));
+  assert.equal(forecast({...plan,fare:"199"}).breakEven, "Not reachable");
+  assert.equal(margin(-money("10"),money("20")),"-50%");
+  assert.equal(margin(money("0"),money("0")),"—");
 });

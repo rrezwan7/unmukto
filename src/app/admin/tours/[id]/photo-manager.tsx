@@ -300,7 +300,7 @@ export default function PhotoManager({
         </>
       )}
       <div className="flex items-center gap-3 flex-wrap">
-        <Button disabled={!dirty || locked} onClick={save}>
+        <Button aria-busy={!!busy} disabled={!dirty || locked} onClick={save}>
           {busy || (retry ? "Retry save" : "Save photos")}
         </Button>
         {dirty && (

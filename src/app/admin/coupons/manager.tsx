@@ -58,9 +58,11 @@ export function Manager({ initial, coupons, tours, groups, today }: Props) {
   const [edit, setEdit] = useState<Row | null>();
   const [archive, setArchive] = useState(false);
   const [message, setMessage] = useState("");
+  const [changing, setChanging] = useState("");
   const [pending, start] = useTransition();
   const current = groups.find((g) => g.tourId === tour);
-  function save(item: Parameters<typeof saveOffer>[0]) {
+  function save(item: Parameters<typeof saveOffer>[0], target = "") {
+    setChanging(target);
     setMessage("");
     start(async () => {
       try {
@@ -170,7 +172,7 @@ export function Manager({ initial, coupons, tours, groups, today }: Props) {
                 code: r.code,
                 revision: r.revision,
                 archive,
-              });
+              }, (archive ? "archive" : "toggle") + r.code);
             return (
               <section
                 key={r.code}
@@ -210,12 +212,13 @@ export function Manager({ initial, coupons, tours, groups, today }: Props) {
                     >
                       Edit
                     </button>
-                    <button disabled={pending} className={btn} onClick={() => change(false)}>
+                    <button disabled={pending} aria-busy={pending && changing === "toggle"+r.code} className={btn} onClick={() => change(false)}>
                       {c.active ? "Disable" : "Enable"}
                     </button>
                     <button
                       className={btn}
                       disabled={pending}
+                      aria-busy={pending && changing === "archive"+r.code}
                       onClick={() =>
                         confirm("Permanently archive " + r.code + "? This code cannot be used again.") &&
                         change(true)
@@ -358,8 +361,8 @@ function Editor({
       </label>
       {warning && <p role="alert">{warning}</p>}
       <div className="flex gap-2">
-        <button className={primary} disabled={pending}>
-          Save coupon
+        <button className={primary} disabled={pending} aria-busy={pending}>
+          {pending ? "Saving…" : "Save coupon"}
         </button>
         <button type="button" className={btn} disabled={pending} onClick={cancel}>
           Cancel
@@ -413,8 +416,8 @@ function Tiers({
         >
           + Add tier
         </button>
-        <button className={primary} disabled={pending}>
-          Save group discounts
+        <button className={primary} disabled={pending} aria-busy={pending}>
+          {pending ? "Saving…" : "Save group discounts"}
         </button>
       </div>
     </form>

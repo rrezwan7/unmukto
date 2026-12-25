@@ -66,6 +66,7 @@ export default function DepartureVehicles({
   const [displayOrder, setDisplayOrder] = useState("0");
   const [visible, setVisible] = useState(false);
 
+  const [removing, setRemoving] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -172,11 +173,13 @@ export default function DepartureVehicles({
     const name = allocation.displayName || allocation.vehicle?.name || `vehicle #${allocation.vehicleId}`;
     if (saving || !window.confirm(`Remove ${name} from this departure?`)) return;
 
+    setRemoving(allocation.vehicleId);
     const removed = await updateAllocation(
       `/api/departures/${departureId}/vehicles/${allocation.vehicleId}`,
       { method: "DELETE" },
       "Vehicle removed from this departure.",
     );
+    setRemoving(null);
     if (removed && Number(selected) === allocation.vehicleId) {
       setSelected("");
       setDisplayName("");
@@ -307,7 +310,7 @@ export default function DepartureVehicles({
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
-                    <Button
+                    <Button aria-busy={saving && removing === null}
                       type="submit"
                       disabled={!selected || saving}
                     >
@@ -376,6 +379,7 @@ export default function DepartureVehicles({
                           variant="outline"
                           type="button"
                           disabled={saving}
+                          aria-busy={removing === allocation.vehicleId}
                           onClick={() => void remove(allocation)}
                         >
                           Remove vehicle from departure

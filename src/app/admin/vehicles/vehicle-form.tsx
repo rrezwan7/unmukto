@@ -183,7 +183,7 @@ export default function VehicleForm({ vehicle }: { vehicle?: Vehicle }) {
             </div>
 
             <div className="md:col-span-2">
-              <Button type="submit" disabled={saving}>
+              <Button aria-busy={!!saving} type="submit" disabled={saving}>
                 {saving ? "Saving…" : vehicle ? "Save vehicle" : "Create vehicle"}
               </Button>
             </div>

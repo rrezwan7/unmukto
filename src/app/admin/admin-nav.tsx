@@ -11,7 +11,7 @@ export function AdminNav({ role }: { role: Role }) {
       ? "/admin"
       : pathname.startsWith("/admin/customers")
         ? "/admin/customers"
-        : pathname.startsWith("/admin/reports")
+        : pathname.startsWith("/admin/reports") || (pathname.endsWith("/expenses") && role === "accountant")
           ? "/admin/reports"
           : pathname.startsWith("/admin/bookings")
             ? "/admin/bookings"

@@ -136,7 +136,7 @@ export default function HotelStayForm({
           </div>
         )}
         <div className="flex flex-wrap gap-2 sm:col-span-4">
-          <Button type="submit" disabled={saving || !hotelId}>
+          <Button aria-busy={!!saving} type="submit" disabled={saving || !hotelId}>
             {saving ? "Saving…" : stay ? "Save Stay" : "Schedule Hotel Stay"}
           </Button>
           {onCancel && <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>}

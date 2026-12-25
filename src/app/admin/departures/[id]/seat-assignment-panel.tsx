@@ -266,7 +266,7 @@ export default function SeatAssignmentPanel({
               </div>
 
               <div className="md:col-span-2">
-                <Button
+                <Button aria-busy={!!saving}
                   type="submit"
                   disabled={!passengerId || !seatId || saving}
                 >

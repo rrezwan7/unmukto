@@ -134,7 +134,7 @@ export default function SeatForm({
               </div>
             )}
             <div className="sm:col-span-3">
-              <Button type="submit" disabled={saving || (sharedLayout && !confirmed)}>
+              <Button aria-busy={!!saving} type="submit" disabled={saving || (sharedLayout && !confirmed)}>
                 {saving ? "Saving…" : seat ? "Save seat" : "Add seat"}
               </Button>
             </div>
