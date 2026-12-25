@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 19 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 20 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -240,8 +240,9 @@ departure allocation/availability and passenger seat assignment before this sess
 ## Trip expenses and profit (Phase 3P)
 
 - Migration 20 (`20261224T2130_trip_finances`) adds TripLedger and TripExpense.
-  Verified on isolated PostgreSQL only. Keep hosted on migration 19 until
-  the owner approves the migration. Deploy the schema before the code.
+  Verified on isolated and hosted PostgreSQL on 2026-12-25. Full schema
+  verification passed with no pending migrations. Both new hosted tables
+  were empty immediately after migration. Demo finances remain local.
 - Open Reports → Expenses & profit or the Expenses tab on a departure.
   Each departure has separate real and demo accounts. The booking source
   rules match existing reports. Month means departure month in Bangladesh.
