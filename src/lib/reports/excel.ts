@@ -21,7 +21,7 @@ export function reportExcel(report: ExportReport) {
     sheet: group.label,
     columns: report.columns.map(name => ({ width: ["Tour", "Customer", "Booking", "Reference", "Offer"].includes(name) ? 32 : 22 })),
     data: [
-      [{ ...heading("Unmukto · " + report.title + " · " + group.label + " (BDT)"), span: report.columns.length }],
+      [{ ...heading("Unmukto · " + report.title + " · " + group.label + (report.f.tab==="attendance"?"":" (BDT)")), span: report.columns.length }],
       [{ value: report.description, span: report.columns.length, wrap: true }],
       [{ value: report.generated, span: report.columns.length }],
       ...[...group.summary, ...group.pending].map(([name, amount]) => [name, cell(amount)]),

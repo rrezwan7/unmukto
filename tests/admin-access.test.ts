@@ -13,6 +13,7 @@ const cookieName = "authjs.session-token";
 const customerSecret = randomBytes(32).toString("hex");
 const customerCookieName = "unmukto.customer.session";
 const readWritePaths = [
+  "/api/departures/1/boarding",
   "/api/tours", "/api/departures", "/api/departures/1/pricing",
   "/api/vehicles", "/api/departures/1/vehicles",
   "/api/seat-layouts", "/api/seat-layouts/1/seats",
@@ -20,6 +21,7 @@ const readWritePaths = [
   "/api/departures/1/hotel-stays", "/api/departures/1/hotel-stays/1/room-assignments",
 ];
 const routes = [
+  { path: "/api/departures/1/boarding/download?format=pdf", method: "GET" },
   { path: "/api/admin/homepage", method: "PUT" },
   { path: "/api/tours/1/photos", method: "PUT" },
   { path: "/admin/reports/expenses/download?format=pdf", method: "GET" },

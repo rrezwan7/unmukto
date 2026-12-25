@@ -20,6 +20,10 @@
       "model": "BlogTag",
       "namespace": "public"
     },
+    "BoardingEvent": {
+      "model": "BoardingEvent",
+      "namespace": "public"
+    },
     "Booking": {
       "model": "Booking",
       "namespace": "public"
@@ -824,6 +828,120 @@
               },
               "namespaceId": "public",
               "table": "BlogTag"
+            }
+          },
+          "BoardingEvent": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "departureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "operator": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "passengerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "departure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "departureId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Departure",
+                  "namespace": "public"
+                }
+              },
+              "passenger": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "passengerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Passenger",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "departureId": {
+                  "column": "departureId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "operator": {
+                  "column": "operator"
+                },
+                "passengerId": {
+                  "column": "passengerId"
+                },
+                "snapshot": {
+                  "column": "snapshot"
+                },
+                "state": {
+                  "column": "state"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BoardingEvent"
             }
           },
           "Booking": {
@@ -2318,6 +2436,21 @@
               }
             },
             "relations": {
+              "boardingEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "departureId"
+                  ]
+                },
+                "to": {
+                  "model": "BoardingEvent",
+                  "namespace": "public"
+                }
+              },
               "bookings": {
                 "cardinality": "1:N",
                 "on": {
@@ -3836,6 +3969,21 @@
               }
             },
             "relations": {
+              "boardingEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "passengerId"
+                  ]
+                },
+                "to": {
+                  "model": "BoardingEvent",
+                  "namespace": "public"
+                }
+              },
               "booking": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -6785,6 +6933,123 @@
                   ]
                 }
               ]
+            },
+            "BoardingEvent": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "departureId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "operator": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "passengerId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "snapshot": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "departureId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BoardingEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Departure"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "passengerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BoardingEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Passenger"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "departureId"
+                  ],
+                  "name": "BoardingEvent_departureId_idx_24d39b35",
+                  "prefix": "BoardingEvent_departureId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "departureId",
+                    "passengerId",
+                    "id"
+                  ],
+                  "name": "BoardingEvent_departureId_passengerId_id_idx_aca1f6da",
+                  "prefix": "BoardingEvent_departureId_passengerId_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "passengerId"
+                  ],
+                  "name": "BoardingEvent_passengerId_idx_21958ace",
+                  "prefix": "BoardingEvent_passengerId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "Booking": {
               "checks": [
@@ -11043,7 +11308,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "467f3c5c00280c5fd3a6709e7965e25eebd349ae6beca2360633baf8213a09ce"
+    "storageHash": "d5056642e43d5b3766c0d48459803924aedc135d1e3bc957a517c68c8cb9f1b2"
   },
   "execution": {
     "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",

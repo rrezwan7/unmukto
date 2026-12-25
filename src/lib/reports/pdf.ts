@@ -6,6 +6,7 @@ import { display, type ExportReport } from "./financial";
 const green = "#183F33";
 const segmenter = new Intl.Segmenter("bn", { granularity: "grapheme" });
 const widths = {
+  attendance:[130,128,129,79,65,104,155],
   profit:[175,88,88,88,90,90,70,101],
   monthly:[175,88,88,88,90,90,70,101],
   register:[135,74,75,118,102,76,65,65,80],
@@ -50,7 +51,7 @@ export function reportPdf(report: ExportReport) {
       doc.save().circle(44, 27, 18).clip()
         .image(path.join(process.cwd(), "public/images/logo.png"), 26, 9, { width: 36, height: 36 }).restore();
       run("Unmukto  /  " + report.title, 73, 16, 16, true, "#ffffff");
-      run(group.label + "  /  BDT", 587, 10, 11, true, "#F0D099");
+      run(group.label + (report.f.tab==="attendance"?"":"  /  BDT"), 587, 10, 11, true, "#F0D099");
       run(report.generated + "  /  " + (++page), 587, 30, 9, false, "#ffffff");
       y = 66;
       for (const line of wrap(report.description, 790)) {
