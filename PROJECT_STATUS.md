@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 20 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 21 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -255,7 +255,9 @@ departure allocation/availability and passenger seat assignment before this sess
   managers can reopen it. Saved final rosters and full-trip Excel/PDF exports
   omit phone numbers. Staff activity is recorded in the same transaction.
 - Migration 21 (`20261225T0823_passenger_boarding`) adds BoardingEvent.
-  Verified on isolated PostgreSQL only. Apply to hosted after approval.
+  Applied to hosted PostgreSQL after approval on 2026-12-25. Full schema
+  verification passed with no pending migrations. The hosted attendance
+  table was empty after migration. Demo attendance remains local.
   The local demo seeds an in-progress Sajek roster and a finalized Cox’s Bazar
   trip. Use demo voucher UM-DEMO-103 to try a two-person check-in.
 
