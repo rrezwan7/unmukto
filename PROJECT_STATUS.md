@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 21 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 22 on 2026-12-25 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -239,9 +239,11 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Trip completion and history (Phase 3R)
 
-- On the feature branch only. Migration 22 (`20261225T0849_trip_completion`)
+- Migration 22 (`20261225T0849_trip_completion`)
   adds TripLog for decisions, the affected booking IDs and private team notes.
-  Applied locally and verified on isolated PostgreSQL. Hosted is still at 21.
+  Applied and verified locally and on hosted PostgreSQL on 2026-12-25.
+  Full schema verification passed, with no pending migrations and zero
+  hosted TripLog rows immediately after migration.
 - Dashboard shortcuts lead to in-progress departures, returns awaiting
   completion and outstanding costs. Open Departures → Trip review for the
   checklists, absent passengers and PDF or Excel summaries. The schedule
