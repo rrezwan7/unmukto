@@ -54,6 +54,7 @@ export const categories = [
   "Bookings",
   "Assignments",
   "Attendance",
+  "Trip review",
   "Payments",
   "Expenses",
   "Customers",

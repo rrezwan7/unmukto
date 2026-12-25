@@ -100,6 +100,7 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
           return <Link key={value} href={`${href}?${query}`} aria-current={tab === value ? "page" : undefined}
             className={`${adminLink} ${tab === value ? "border-foreground bg-muted" : ""}`}>{label}</Link>;
         })}
+        {(manager||coordinator)&&<Link href={href+"/review"} className={adminLink}>{manager?"Trip review":"Trip notes"}</Link>}
         {(manager||coordinator)&&<Link href={href+"/expenses"} className={adminLink}>{coordinator?"Submit expense":"Expenses"}</Link>}
       </nav>
 

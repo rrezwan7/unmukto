@@ -22,6 +22,7 @@ export type Sheet = {
   people: Traveller[];
   revision: number;
   closed: boolean;
+  tripLocked:boolean;
   operator: string;
   at: string;
   changed: boolean;

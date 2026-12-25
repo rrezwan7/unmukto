@@ -1,3 +1,4 @@
+import {TripAlerts} from "./trip-phase";
 import {ExpenseAlerts} from "./expense-alerts";
 import StaffDashboard from "./staff-dashboard";
 import Link from "next/link";
@@ -74,6 +75,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             href="#upcoming-departures" icon={CalendarDays} tone="bg-emerald-50 text-emerald-800" />
         </nav>
 
+        <TripAlerts />
         <ExpenseAlerts />
         <LaunchAlerts />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

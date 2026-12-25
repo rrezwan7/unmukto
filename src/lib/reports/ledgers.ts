@@ -9,7 +9,7 @@ import { forecast, restore, results, snapshot, type Budget } from "./profit";
 export function today() {
   return Temporal.Now.plainDateISO("Asia/Dhaka").toString();
 }
-export function dataSource(source: unknown) {
+export function dataSource(source: unknown): "real" | "demo" {
   return demo.sandbox || source === "demo" ? "demo" : "real";
 }
 export type Source = ReturnType<typeof dataSource>;
@@ -89,6 +89,7 @@ export async function ledgers(source: Source, id = 0, client: Client = db.runtim
     return [
       {
         ...trip,
+        sales,
         source,
         book,
         budget,

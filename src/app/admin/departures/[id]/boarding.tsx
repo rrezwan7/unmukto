@@ -392,7 +392,7 @@ export function Boarding({ id, manager }: { id: number; manager: boolean }) {
                   Finalize attendance
                 </button>
               )}
-              {closed && manager && (
+              {closed && manager && !sheet.tripLocked && (
                 <button
                   aria-busy={busy === "Reopened"}
                   disabled={!!busy || offline}

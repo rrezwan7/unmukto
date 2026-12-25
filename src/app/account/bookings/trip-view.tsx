@@ -56,10 +56,11 @@ export function TripCard({
   title,
   underway,
   featured,
+  again,
   action,
   status,
   refund,
-}: Props & { featured: boolean; action: ReturnType<typeof tripAction>; status: string; refund?: string | null }) {
+}: Props & { again?: string; featured: boolean; action: ReturnType<typeof tripAction>; status: string; refund?: string | null }) {
   const t = (english: string, bn: string) => (en ? english : bn);
   const fmt = dashboardFormat(en);
   const cover = tourCoverSource(departure.tour?.coverImage ?? null);
@@ -148,7 +149,7 @@ export function TripCard({
               "rounded-full px-3 py-1 font-semibold text-xs " +
               (action === "review" || action === "retry" || action === "refund" || booking.status === "PENDING"
                 ? "bg-amber-50 text-amber-900"
-                : booking.status === "CONFIRMED"
+                : booking.status === "CONFIRMED" || booking.status === "COMPLETED"
                   ? "bg-emerald-50 text-emerald-900"
                   : "bg-stone-100")
             }
@@ -189,6 +190,7 @@ export function TripCard({
           </p>
         )}
         <div className="flex flex-wrap gap-2">
+          {again && <Link href={again} className={outline}>{t("Book again", "আবার বুক করুন")}</Link>}
           {payLabel && (
             <Link className={solid} href={payment}>
               {payLabel}

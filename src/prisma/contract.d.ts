@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d5056642e43d5b3766c0d48459803924aedc135d1e3bc957a517c68c8cb9f1b2'>;
+  StorageHashBase<'7f12f410d87a7001b61fc01f37f1a048116dfb3dddff1587d47a22ca4bd08704'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -694,6 +694,15 @@ export type FieldOutputTypes = {
       readonly revision: CodecTypes['pg/int4@1']['output'];
       readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
     };
+    readonly TripLog: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly changedBookings: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -1169,6 +1178,15 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly revision: CodecTypes['pg/int4@1']['input'];
       readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
+    };
+    readonly TripLog: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly changedBookings: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
     };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1646,6 +1664,15 @@ export type StorageColumnTypes = {
       readonly revision: CodecTypes['pg/int4@1']['output'];
       readonly snapshot: CodecTypes['pg/text@1']['output'] | null;
     };
+    readonly TripLog: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly changedBookings: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -2122,6 +2149,15 @@ export type StorageColumnInputTypes = {
       readonly revision: CodecTypes['pg/int4@1']['input'];
       readonly snapshot: CodecTypes['pg/text@1']['input'] | null;
     };
+    readonly TripLog: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly changedBookings: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+    };
     readonly User: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'] | null;
@@ -2393,6 +2429,7 @@ export namespace Models {
     pricing: public_DeparturePricing | null;
     roomOptions: public_DepartureRoomOption[];
     tour: public_Tour;
+    tripLogs: public_TripLog[];
     vehicles: public_DepartureVehicle[];
     readonly [RelationKeys]?:
       | 'boardingEvents'
@@ -2406,6 +2443,7 @@ export namespace Models {
       | 'pricing'
       | 'roomOptions'
       | 'tour'
+      | 'tripLogs'
       | 'vehicles';
   };
   export type public_DepartureBrief = {
@@ -2781,6 +2819,17 @@ export namespace Models {
     expenses: public_TripExpense[];
     readonly [RelationKeys]?: 'departure' | 'expenses';
   };
+  export type public_TripLog = {
+    author: CodecTypes['pg/text@1']['output'];
+    changedBookings: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    departureId: CodecTypes['pg/int4@1']['output'];
+    detail: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    kind: CodecTypes['pg/text@1']['output'];
+    departure: public_Departure;
+    readonly [RelationKeys]?: 'departure';
+  };
   export type public_User = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     email: CodecTypes['pg/text@1']['output'] | null;
@@ -2870,6 +2919,7 @@ export declare const models: {
     TourPaymentPolicy: Models.public_TourPaymentPolicy;
     TripExpense: Models.public_TripExpense;
     TripLedger: Models.public_TripLedger;
+    TripLog: Models.public_TripLog;
     User: Models.public_User;
     Vehicle: Models.public_Vehicle;
     WebsiteContent: Models.public_WebsiteContent;
@@ -6410,6 +6460,84 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly TripLog: {
+              columns: {
+                readonly author: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly changedBookings: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '[]'>;
+                  };
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly departureId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly detail: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly kind: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TripLog_departureId_id_idx_5bf54b94';
+                  readonly prefix: 'TripLog_departureId_id_idx';
+                  readonly columns: readonly ['departureId', 'id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TripLog_departureId_idx_24d39b35';
+                  readonly prefix: 'TripLog_departureId_idx';
+                  readonly columns: readonly ['departureId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TripLog';
+                    readonly columns: readonly ['departureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Departure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -6791,6 +6919,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TripLedger';
     };
+    readonly TripLog: { readonly namespace: 'public' & NamespaceId; readonly model: 'TripLog' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Vehicle: { readonly namespace: 'public' & NamespaceId; readonly model: 'Vehicle' };
     readonly WebsiteContent: {
@@ -8252,6 +8381,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['tourId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tripLogs: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TripLog';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departureId'];
                 };
               };
               readonly vehicles: {
@@ -10541,6 +10681,68 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly revision: { readonly column: 'revision' };
                 readonly snapshot: { readonly column: 'snapshot' };
+              };
+            };
+          };
+          readonly TripLog: {
+            readonly fields: {
+              readonly author: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly changedBookings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly departureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly detail: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly departure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Departure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['departureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TripLog';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly author: { readonly column: 'author' };
+                readonly changedBookings: { readonly column: 'changedBookings' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly departureId: { readonly column: 'departureId' };
+                readonly detail: { readonly column: 'detail' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
               };
             };
           };

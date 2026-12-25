@@ -147,6 +147,7 @@ model Destination {
 }
 
 model Departure {
+  tripLogs TripLog[]
   boardingEvents BoardingEvent[]
   ledgers TripLedger[]
   id              Int                        @id @default(autoincrement())
@@ -859,4 +860,17 @@ model BoardingEvent {
   passenger Passenger? @relation(fields: [passengerId], references: [id], onDelete: Restrict)
 
   @@index([departureId,passengerId,id])
+}
+
+model TripLog {
+  id Int @id @default(autoincrement())
+  departureId Int
+  kind String
+  author String
+  detail String
+  changedBookings String @default("[]")
+  createdAt TimestamptzString @default(now())
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Restrict)
+
+  @@index([departureId,id])
 }
