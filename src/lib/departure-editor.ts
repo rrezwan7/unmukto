@@ -1,5 +1,6 @@
 import "server-only";
 import { Temporal } from "temporal-polyfill";
+import { tripLocked } from "./trip-lock";
 import { db } from "@/prisma/db";
 import { localDepartureDay, scheduleFields, transportEnd, type DepartureSchedule } from "@/lib/departure-schedule";
 import { stageOf } from "./launch";
@@ -84,6 +85,7 @@ export async function updateDeparture(id: number, input: {
   return db.transaction(async (tx) => {
     if (!(await lockDeparture(tx, id))) return { error: "Departure not found.", status: 404 } as const;
     const orm = tx.orm.public;
+    if (await tripLocked(id, tx)) return {error:"Ask an owner to reopen this departure before changing its settings.",status:409} as const;
     const current = await orm.Departure.where({ id }).first();
     if (!current || current.updatedAt !== input.expectedUpdatedAt) {
       return { error: "This departure changed since you opened it. Reload before saving again.", status: 409 } as const;

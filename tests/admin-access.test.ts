@@ -21,6 +21,7 @@ const readWritePaths = [
   "/api/departures/1/hotel-stays", "/api/departures/1/hotel-stays/1/room-assignments",
 ];
 const routes = [
+  { path: "/admin/departures/1/review/download?format=pdf", method: "GET" },
   { path: "/api/departures/1/boarding/download?format=pdf", method: "GET" },
   { path: "/api/admin/homepage", method: "PUT" },
   { path: "/api/tours/1/photos", method: "PUT" },
@@ -120,7 +121,7 @@ test("even an admin session cannot make cross-origin or originless writes", asyn
 
 test("admin pages redirect anonymous users and allow an authorized session", async () => {
   for (const path of [
-    "/admin", "/admin/setup/team", "/admin/customers", "/admin/customers/account-1", "/admin/customers/follow-ups", "/admin/reports", "/admin/reports/expenses", "/admin/departures/1/expenses", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
+    "/admin", "/admin/setup/team", "/admin/customers", "/admin/customers/account-1", "/admin/customers/follow-ups", "/admin/reports", "/admin/reports/expenses", "/admin/departures/1/expenses", "/admin/departures/1/review", "/admin/bookings", "/admin/bookings/1", "/admin/setup",
     "/admin/tours", "/admin/departures", "/admin/departures/1",
     "/admin/tours/new", "/admin/departures/new",
     "/admin/content/homepage", "/homepage-preview?area=banner&revision=1",

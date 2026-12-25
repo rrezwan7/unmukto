@@ -237,6 +237,38 @@ departure allocation/availability and passenger seat assignment before this sess
   The examples and figures are illustrative and must be replaced before
   any real publication.
 
+## Trip completion and history (Phase 3R)
+
+- On the feature branch only. Migration 22 (`20261225T0849_trip_completion`)
+  adds TripLog for decisions, the affected booking IDs and private team notes.
+  Applied locally and verified on isolated PostgreSQL. Hosted is still at 21.
+- Dashboard shortcuts lead to in-progress departures, returns awaiting
+  completion and outstanding costs. Open Departures → Trip review for the
+  checklists, absent passengers and PDF or Excel summaries. The schedule
+  uses Dhaka time and the end of the last day for untimed returns.
+- Owners and managers can complete a returned trip after attendance is
+  finalized against the current roster. Approval, refunds, expenses and
+  vendor balances remain separate. Financial accounts never close here.
+  Staff can verify a matching balance submitted before departure after the
+  trip returns. The customer payment submission deadline is unchanged.
+- Completion updates fully paid confirmed bookings with a boarded passenger
+  and no pending payment. No-shows and unsettled bookings keep their status.
+  Customer history distinguishes absences, keeps vouchers and offers
+  available repeat bookings and alternative tours in both languages.
+  Booking eligibility is evaluated at completion. A late payment verification
+  alone does not change a confirmed booking to completed.
+- Cancellation requires no active booking, hold, attendance or payment
+  under review. Only owners can reopen explicit decisions, with a reason.
+  Reopening restores just the bookings changed by the decision and leaves
+  reservations closed and hidden. Private trip notes are available to
+  owners, managers and the assigned coordinator. Exports omit notes.
+- Local demo only, via `npm run demo -- --start` after a production build.
+  Sreemangal (R401–402) has finalized attendance, one absence and settled
+  costs. Cox’s Bazar (R403–404) needs check-in, verification of bank transfer
+  DEMO-BAL403 for ৳700, breakfast approval and an ৳800 hotel payment.
+  Older examples include a completed trip (C301) and cancellation (C303).
+  Demo IDs use the UM-DEMO- prefix. Seeding preserves subsequent edits.
+
 ## Passenger check-in (Phase 3Q)
 
 - Open a departure → Passenger lists → Passenger check-in. Owners, managers
@@ -868,6 +900,13 @@ instructions.
 
 ## Verification
 
+- 2026-12-25 Phase 3R passed lint, the production webpack build with
+  TypeScript checks and all 108 tests. Browser checks with simulated
+  sessions on isolated PostgreSQL covered completion and reopening,
+  cancellation, role restrictions, coordinator notes, late verification
+  of a pre-departure balance submission, customer history, no-shows,
+  PDF and Excel, dark mode and 360px screens. The separate local review
+  demo retains its original examples. No hosted changes or live emails.
 - 2026-12-25 Phase 3Q passed TypeScript, the production webpack build and
   105 tests. A larger Node heap is used for local type checks and builds.
   Isolated browser checks used simulated staff sessions, a PDF voucher

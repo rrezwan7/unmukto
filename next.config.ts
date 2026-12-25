@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     "/account/bookings/voucher": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
     "/admin/reports/download": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
     "/admin/reports/expenses/download": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
+    "/admin/departures/*/review/download": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
     "/api/departures/*/boarding/download": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/standard-fonts/**/*"],
   },
 

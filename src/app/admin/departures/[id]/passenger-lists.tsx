@@ -5,7 +5,7 @@ import ListViewer from "./list-viewer";
 
 export default async function PassengerLists({ departureId, trip }: { departureId: number; trip: string }) {
   const [bookings, fleet, stays] = await Promise.all([
-    db.orm.public.Booking.where({ departureId, status: "CONFIRMED" })
+    db.orm.public.Booking.where({departureId}).where(b=>b.status.in(["CONFIRMED","COMPLETED"]))
       .select("bookingNumber", "guestContactPhone", "childFeeEnabledAtBooking", "roomOptionId")
       .include("customer", customer => customer.select("phone"))
       .include("passengers", guests => guests.select("id", "name", "phone", "passengerType")

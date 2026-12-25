@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { passengerNeedsSeat } from "@/lib/reservation-inventory";
 import { bookingTab, dashboardFormat } from "@/lib/customer-bookings";
+import { getPublicTours } from "@/lib/catalog";
 import { tourName } from "@/lib/discovery";
 import { CancelBooking } from "./cancel-booking";
 import { englishBookings, switchLanguage } from "./language";
@@ -133,6 +134,23 @@ export default async function CustomerBookingsPage({
     "upcoming";
   const shown = reference ? rows : rows.filter((row) => row.group === selected);
   if (selected === "upcoming") shown.sort((a, b) => a.departureMs - b.departureMs);
+
+  const past = selected==="history" && !checkout;
+  const absent = past ? await db.runtime().query(db.raw.sql`
+    SELECT p.id AS passenger FROM "CustomerBooking" c
+    JOIN "Booking" b ON c."bookingId"=b.id
+    JOIN "Passenger" p ON p."bookingId"=b.id
+    WHERE c."customerAccountId"=${customer.customerAccountId}::int
+      AND b.status IN ('CONFIRMED','COMPLETED')
+      AND (SELECT kind FROM "TripLog" WHERE "departureId"=b."departureId" AND kind IN ('Completed','Cancelled','Reopened') ORDER BY id DESC LIMIT 1)='Completed'
+      AND (SELECT state FROM "BoardingEvent" WHERE "passengerId"=p.id AND "departureId"=b."departureId" ORDER BY id DESC LIMIT 1)='Absent'
+  `.returnsRow({passenger:"pg/int4@1"}).build()):[];
+  const missed=new Set(absent.map(a=>a.passenger));
+  const completed=past&&shown.some(r=>r.status==="COMPLETED");
+  const open=completed?(await getPublicTours()).filter(t=>t.status==="open").sort((a,b)=>a.date.localeCompare(b.date)):[];
+  const tourUrl=(t:typeof open[number])=>"/tours/"+encodeURIComponent(t.slug)+"?departure="+t.id;
+  const suggestions=Array.from(Map.groupBy(open,t=>t.tourId).values(),dates=>dates[0])
+    .filter(t=>!shown.some(r=>r.departure.tourId===t.tourId&&r.status==="COMPLETED")).slice(0,3);
 
   const pendingPayment =
     dashboard &&
@@ -279,6 +297,10 @@ export default async function CustomerBookingsPage({
             );
             const refund = policy && refundFor(booking.paidAmount, policy.refundPercent);
             const rejected = canPay && history[0]?.status === "REJECTED";
+            const noShow=booking.passengers.length>0&&booking.passengers.every(p=>missed.has(p.id));
+            const label=noShow?(en?"Did not travel":"ভ্রমণে অংশ নেননি"):statuses[status];
+            const nextDate=status==="COMPLETED"?open.find(t=>t.tourId===departure.tourId):undefined;
+            const again=nextDate?tourUrl(nextDate):undefined;
             const info = { booking, departure, bookingId, en, days, title, underway };
             if (dashboard) {
               const refundPending = Boolean(
@@ -301,7 +323,8 @@ export default async function CustomerBookingsPage({
                     (selected === "upcoming" && shown.find((r) => !r.underway)?.bookingId === bookingId)
                   }
                   action={underway && !reviewing ? "travel" : action}
-                  status={policy?.refundedAt ? statuses.REFUNDED : statuses[status]}
+                  again={again}
+                  status={policy?.refundedAt ? statuses.REFUNDED : label}
                   refund={policy?.cancelledAt ? policy.refundAmount : null}
                 />
               );
@@ -350,11 +373,12 @@ export default async function CustomerBookingsPage({
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === "CONFIRMED" ? "bg-emerald-100 text-emerald-900" : status === "PENDING" ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-700"}`}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${(status === "CONFIRMED" || status === "COMPLETED") ? "bg-emerald-100 text-emerald-900" : status === "PENDING" ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-700"}`}
                   >
-                    {status === "PENDING" && canPay ? (en ? "Payment due" : "পেমেন্ট বাকি") : statuses[status]}
+                    {status === "PENDING" && canPay ? (en ? "Payment due" : "পেমেন্ট বাকি") : label}
                   </span>
                 </div>
+                {again&&<Link href={again} className="inline-flex rounded-xl border px-4 py-3 font-semibold">{en?"Book again":"আবার বুক করুন"}</Link>}
                 {reviewing && (
                   <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-950">
                     <p className="font-bold">{en ? "Payment submitted" : "পেমেন্টের তথ্য জমা হয়েছে"}</p>
@@ -511,7 +535,7 @@ export default async function CustomerBookingsPage({
                       const vehicle = assignment?.departureVehicle;
                       return (
                         <li key={p.id} className="space-y-1 break-words py-2">
-                          <strong>{p.name}</strong>
+                          <strong>{p.name}</strong>{missed.has(p.id)&&<span className="ml-2 text-xs">{en?"Did not travel":"ভ্রমণে অংশ নেননি"}</span>}
                           {showAssignments && (
                             <>
                               <p>
@@ -608,6 +632,13 @@ export default async function CustomerBookingsPage({
             );
           })}
         </ul>
+        {suggestions.length>0&&<section className="my-6 space-y-3">
+          <h2 className="text-xl font-bold">{en?"Your next trip":"পরবর্তী ভ্রমণ"}</h2>
+          <div className="grid gap-3 sm:grid-cols-3">{suggestions.map(t=><Link key={t.id} href={tourUrl(t)} className="rounded-xl border border-[#cad2c4] bg-white p-4 hover:bg-emerald-50">
+            <strong>{tourName(t.title,en)} →</strong>
+            <span className="mt-1 block text-sm">{fmt.date(Date.parse(t.date))}{t.fare!==null&&" · "+fmt.money(String(t.fare))}</span>
+          </Link>)}</div>
+        </section>}
         {dashboard && (
           <Link href="/tours" className="font-semibold underline underline-offset-4">
             {en ? "Browse tours" : "ট্যুর দেখুন"}

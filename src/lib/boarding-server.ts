@@ -1,4 +1,5 @@
 import "server-only";
+import { tripLocked } from "./trip-lock";
 import { db } from "@/prisma/db";
 import { type BookingTransaction, lockDeparture } from "./reservation-inventory";
 import { passengerNeedsSeat } from "./seat-eligibility";
@@ -70,6 +71,7 @@ export async function loadBoarding(
   const people: Traveller[] = snapshot ? JSON.parse(snapshot) : live;
   return {
     ...meta,
+    tripLocked: await tripLocked(id, client),
     people,
     closed: !!snapshot,
     changed: !!snapshot && rosterKey(people) !== rosterKey(live),
@@ -79,6 +81,7 @@ export async function loadBoarding(
 export async function updateBoarding(id: number, user: Operator, input: Record<string, unknown>) {
   return db.transaction(async (tx) => {
     if (!allows(user, "assign", id) || !(await lockDeparture(tx, id))) return "Departure unavailable.";
+    if (await tripLocked(id, tx)) return "Reopen this departure before changing attendance.";
     const sheet = await loadBoarding(id, tx);
     if (!sheet || input.sheet !== sheet.revision) return "Attendance changed. Refresh and try again.";
     const state = input.state;

@@ -166,5 +166,5 @@ export function buildReport(input: RecordInput[], f: Filters, now = new Date()) 
 }
 export type Report = ReturnType<typeof buildReport>;
 export type ExportReport = Pick<Report,"generated"|"description"|"columns"|"groups"> & {
-  title:string; f:{tab:Report["f"]["tab"]|"profit"|"monthly"|"register"|"vendors"|"attendance"}
+  title:string; f:{tab:Report["f"]["tab"]|"profit"|"monthly"|"register"|"vendors"|"attendance"|"completion"}
 };

@@ -2,6 +2,7 @@ import "server-only";
 import { Temporal } from "temporal-polyfill";
 import type { BookingNotice } from "@/lib/booking-email";
 import { notifyCustomer } from "@/lib/booking-notifications";
+import { tripLocked } from "./trip-lock";
 import { db } from "@/prisma/db";
 import { bookingRoomHolds, checkoutLodgingSetting, lockHeldRooms, planCheckoutRoomHolds } from "@/lib/booking-room-holds";
 import { expiredCouponHold, releasedCouponNote } from "@/lib/offers-server";
@@ -73,8 +74,9 @@ export async function confirmGuestBookingManually({
       }
 
       if (payment && submittedAmount !== null && booking.status === "CONFIRMED") {
+        // Review may happen after return. Only accept balances submitted before departure.
         const departure = await tx.orm.public.Departure.where({ id: departureId }).first();
-        if (!departure || departure.departureDate.epochMilliseconds <= Date.now() || paid + submittedAmount !== quotedTotal) {
+        if (!departure || !(Date.parse(payment.createdAt) < departure.departureDate.epochMilliseconds) || paid + submittedAmount !== quotedTotal) {
           return { error: "This payment does not settle an active booking's outstanding balance." };
         }
         await tx.orm.public.Booking.where({ id: bookingId }).update({
@@ -88,6 +90,7 @@ export async function confirmGuestBookingManually({
         return { confirmed: true };
       }
       if (booking.status === "CONFIRMED") return { confirmed: true };
+      if (await tripLocked(departureId, tx)) return { error: "This departure is already completed or cancelled." };
       if (booking.status !== "PENDING" || !booking.holdExpiresAt) {
         return { error: "Only a pending reservation can be confirmed." };
       }
