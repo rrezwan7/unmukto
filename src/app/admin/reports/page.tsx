@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { loadReport } from "@/lib/reports/data";
+import { WaitReport } from "../waitlist";
 import { filters, reportQuery, sources, tabs } from "@/lib/reports/filters";
 import { display, type Report } from "@/lib/reports/financial";
 import { adminPageNumber, adminPageSize } from "@/lib/admin-bookings";
@@ -106,6 +107,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
         {f.source !== "real" && <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
           {f.source === "demo" ? "Demo only · Test amounts are excluded from real reports." : "All data · Real and demo amounts are shown separately."}
         </p>}
+        {!print && !report.error && f.tab==="tours" && <WaitReport f={f} />}
         {report.error ? <p role="alert">{report.error}</p> : report.groups.map(group =>
           <Results key={group.source} report={report} group={group} page={page} print={print} />)}
         <p className="text-xs text-[#496357]">{f.tab === "balances" ? "Confirmed bookings only. Pending transfers are excluded from the amount still to collect."

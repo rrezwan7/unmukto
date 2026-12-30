@@ -1,0 +1,404 @@
+[
+  {
+    "id": "table.WaitContact",
+    "label": "Create table \"WaitContact\"",
+    "summary": "Creates table \"WaitContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WaitContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WaitContact\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WaitContact\"",
+        "sql": "CREATE TABLE \"public\".\"WaitContact\" (\n  \"author\" text NOT NULL,\n  \"channel\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"note\" text NOT NULL,\n  \"requestId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WaitContact\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.WaitRequest",
+    "label": "Create table \"WaitRequest\"",
+    "summary": "Creates table \"WaitRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WaitRequest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WaitRequest\"",
+        "sql": "CREATE TABLE \"public\".\"WaitRequest\" (\n  \"customerAccountId\" int4 NOT NULL,\n  \"demo\" bool DEFAULT false NOT NULL,\n  \"departureId\" int4 NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"joinedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text NOT NULL,\n  \"seats\" int4 NOT NULL,\n  \"withdrawn\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WaitRequest\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.WaitRequest.WaitRequest_departureId_customerAccountId_key",
+    "label": "Add unique constraint on \"WaitRequest\" (departureId, customerAccountId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "WaitRequest_departureId_customerAccountId_key",
+        "table": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"WaitRequest_departureId_customerAccountId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_departureId_customerAccountId_key",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"WaitRequest_departureId_customerAccountId_key\"",
+        "sql": "ALTER TABLE \"public\".\"WaitRequest\" ADD CONSTRAINT \"WaitRequest_departureId_customerAccountId_key\" UNIQUE (\"departureId\", \"customerAccountId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"WaitRequest_departureId_customerAccountId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_departureId_customerAccountId_key",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WaitContact.WaitContact_requestId_id_idx_cbb50f94",
+    "label": "Create index \"WaitContact_requestId_id_idx_cbb50f94\" on \"WaitContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WaitContact_requestId_id_idx_cbb50f94",
+        "table": "WaitContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WaitContact_requestId_id_idx_cbb50f94\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact_requestId_id_idx_cbb50f94\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WaitContact_requestId_id_idx_cbb50f94\"",
+        "sql": "CREATE INDEX \"WaitContact_requestId_id_idx_cbb50f94\" ON \"public\".\"WaitContact\" (\"requestId\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WaitContact_requestId_id_idx_cbb50f94\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact_requestId_id_idx_cbb50f94\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WaitContact.WaitContact_requestId_idx_fd667f92",
+    "label": "Create index \"WaitContact_requestId_idx_fd667f92\" on \"WaitContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WaitContact_requestId_idx_fd667f92",
+        "table": "WaitContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WaitContact_requestId_idx_fd667f92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact_requestId_idx_fd667f92\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WaitContact_requestId_idx_fd667f92\"",
+        "sql": "CREATE INDEX \"WaitContact_requestId_idx_fd667f92\" ON \"public\".\"WaitContact\" (\"requestId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WaitContact_requestId_idx_fd667f92\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitContact_requestId_idx_fd667f92\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WaitRequest.WaitRequest_customerAccountId_idx_24c06369",
+    "label": "Create index \"WaitRequest_customerAccountId_idx_24c06369\" on \"WaitRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WaitRequest_customerAccountId_idx_24c06369",
+        "table": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WaitRequest_customerAccountId_idx_24c06369\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest_customerAccountId_idx_24c06369\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WaitRequest_customerAccountId_idx_24c06369\"",
+        "sql": "CREATE INDEX \"WaitRequest_customerAccountId_idx_24c06369\" ON \"public\".\"WaitRequest\" (\"customerAccountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WaitRequest_customerAccountId_idx_24c06369\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest_customerAccountId_idx_24c06369\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WaitRequest.WaitRequest_departureId_idx_24d39b35",
+    "label": "Create index \"WaitRequest_departureId_idx_24d39b35\" on \"WaitRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WaitRequest_departureId_idx_24d39b35",
+        "table": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WaitRequest_departureId_idx_24d39b35\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest_departureId_idx_24d39b35\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WaitRequest_departureId_idx_24d39b35\"",
+        "sql": "CREATE INDEX \"WaitRequest_departureId_idx_24d39b35\" ON \"public\".\"WaitRequest\" (\"departureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WaitRequest_departureId_idx_24d39b35\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WaitRequest_departureId_idx_24d39b35\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WaitContact.WaitContact_requestId_fkey",
+    "label": "Add foreign key \"WaitContact_requestId_fkey\" on \"WaitContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WaitContact_requestId_fkey",
+        "table": "WaitContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WaitContact_requestId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitContact_requestId_fkey",
+          "public",
+          "\"public\".\"WaitContact\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WaitContact_requestId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WaitContact\"\nADD CONSTRAINT \"WaitContact_requestId_fkey\"\nFOREIGN KEY (\"requestId\")\nREFERENCES \"public\".\"WaitRequest\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WaitContact_requestId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitContact_requestId_fkey",
+          "public",
+          "\"public\".\"WaitContact\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WaitRequest.WaitRequest_departureId_fkey",
+    "label": "Add foreign key \"WaitRequest_departureId_fkey\" on \"WaitRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WaitRequest_departureId_fkey",
+        "table": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WaitRequest_departureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_departureId_fkey",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WaitRequest_departureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WaitRequest\"\nADD CONSTRAINT \"WaitRequest_departureId_fkey\"\nFOREIGN KEY (\"departureId\")\nREFERENCES \"public\".\"Departure\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WaitRequest_departureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_departureId_fkey",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WaitRequest.WaitRequest_customerAccountId_fkey",
+    "label": "Add foreign key \"WaitRequest_customerAccountId_fkey\" on \"WaitRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WaitRequest_customerAccountId_fkey",
+        "table": "WaitRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WaitRequest_customerAccountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_customerAccountId_fkey",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WaitRequest_customerAccountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WaitRequest\"\nADD CONSTRAINT \"WaitRequest_customerAccountId_fkey\"\nFOREIGN KEY (\"customerAccountId\")\nREFERENCES \"public\".\"CustomerAccount\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WaitRequest_customerAccountId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WaitRequest_customerAccountId_fkey",
+          "public",
+          "\"public\".\"WaitRequest\""
+        ]
+      }
+    ]
+  }
+]

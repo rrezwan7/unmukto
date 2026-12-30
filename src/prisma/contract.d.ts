@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7f12f410d87a7001b61fc01f37f1a048116dfb3dddff1587d47a22ca4bd08704'>;
+  StorageHashBase<'bc48a91ccc8c02a4ad5419e83e0173880e21f689b4482bba5065091031f46fba'>;
 export type ExecutionHash =
   ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
 export type ProfileHash =
@@ -724,6 +724,26 @@ export type FieldOutputTypes = {
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly WaitContact: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly channel: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'];
+      readonly requestId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly WaitRequest: {
+      readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
+      readonly demo: CodecTypes['pg/bool@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly joinedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly phone: CodecTypes['pg/text@1']['output'];
+      readonly seats: CodecTypes['pg/int4@1']['output'];
+      readonly withdrawn: CodecTypes['pg/bool@1']['output'];
+    };
     readonly WebsiteContent: {
       readonly draft: CodecTypes['pg/text@1']['output'] | null;
       readonly published: CodecTypes['pg/text@1']['output'] | null;
@@ -1208,6 +1228,26 @@ export type FieldInputTypes = {
       readonly seatLayoutId: CodecTypes['pg/int4@1']['input'] | null;
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly WaitContact: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly channel: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'];
+      readonly requestId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly WaitRequest: {
+      readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
+      readonly demo: CodecTypes['pg/bool@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly joinedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly phone: CodecTypes['pg/text@1']['input'];
+      readonly seats: CodecTypes['pg/int4@1']['input'];
+      readonly withdrawn: CodecTypes['pg/bool@1']['input'];
     };
     readonly WebsiteContent: {
       readonly draft: CodecTypes['pg/text@1']['input'] | null;
@@ -1694,6 +1734,26 @@ export type StorageColumnTypes = {
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly WaitContact: {
+      readonly author: CodecTypes['pg/text@1']['output'];
+      readonly channel: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'];
+      readonly requestId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly WaitRequest: {
+      readonly customerAccountId: CodecTypes['pg/int4@1']['output'];
+      readonly demo: CodecTypes['pg/bool@1']['output'];
+      readonly departureId: CodecTypes['pg/int4@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly joinedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly phone: CodecTypes['pg/text@1']['output'];
+      readonly seats: CodecTypes['pg/int4@1']['output'];
+      readonly withdrawn: CodecTypes['pg/bool@1']['output'];
+    };
     readonly WebsiteContent: {
       readonly draft: CodecTypes['pg/text@1']['output'] | null;
       readonly published: CodecTypes['pg/text@1']['output'] | null;
@@ -2179,6 +2239,26 @@ export type StorageColumnInputTypes = {
       readonly type: 'BUS' | 'COACH' | 'MICROBUS' | 'MINIBUS' | 'OTHER';
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly WaitContact: {
+      readonly author: CodecTypes['pg/text@1']['input'];
+      readonly channel: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'];
+      readonly requestId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly WaitRequest: {
+      readonly customerAccountId: CodecTypes['pg/int4@1']['input'];
+      readonly demo: CodecTypes['pg/bool@1']['input'];
+      readonly departureId: CodecTypes['pg/int4@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly joinedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly phone: CodecTypes['pg/text@1']['input'];
+      readonly seats: CodecTypes['pg/int4@1']['input'];
+      readonly withdrawn: CodecTypes['pg/bool@1']['input'];
+    };
     readonly WebsiteContent: {
       readonly draft: CodecTypes['pg/text@1']['input'] | null;
       readonly published: CodecTypes['pg/text@1']['input'] | null;
@@ -2369,7 +2449,8 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     bookings: public_CustomerBooking[];
     savedTours: public_SavedTour[];
-    readonly [RelationKeys]?: 'bookings' | 'savedTours';
+    waitlist: public_WaitRequest[];
+    readonly [RelationKeys]?: 'bookings' | 'savedTours' | 'waitlist';
   };
   export type public_CustomerBooking = {
     bookingId: CodecTypes['pg/int4@1']['output'];
@@ -2431,6 +2512,7 @@ export namespace Models {
     tour: public_Tour;
     tripLogs: public_TripLog[];
     vehicles: public_DepartureVehicle[];
+    waitlist: public_WaitRequest[];
     readonly [RelationKeys]?:
       | 'boardingEvents'
       | 'bookings'
@@ -2444,7 +2526,8 @@ export namespace Models {
       | 'roomOptions'
       | 'tour'
       | 'tripLogs'
-      | 'vehicles';
+      | 'vehicles'
+      | 'waitlist';
   };
   export type public_DepartureBrief = {
     coordinator: CodecTypes['pg/text@1']['output'] | null;
@@ -2859,6 +2942,32 @@ export namespace Models {
     seatLayout: public_SeatLayout | null;
     readonly [RelationKeys]?: 'departures' | 'seatAssignments' | 'seatLayout';
   };
+  export type public_WaitContact = {
+    author: CodecTypes['pg/text@1']['output'];
+    channel: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    note: CodecTypes['pg/text@1']['output'];
+    requestId: CodecTypes['pg/int4@1']['output'];
+    request: public_WaitRequest;
+    readonly [RelationKeys]?: 'request';
+  };
+  export type public_WaitRequest = {
+    customerAccountId: CodecTypes['pg/int4@1']['output'];
+    demo: CodecTypes['pg/bool@1']['output'];
+    departureId: CodecTypes['pg/int4@1']['output'];
+    email: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    joinedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    name: CodecTypes['pg/text@1']['output'];
+    phone: CodecTypes['pg/text@1']['output'];
+    seats: CodecTypes['pg/int4@1']['output'];
+    withdrawn: CodecTypes['pg/bool@1']['output'];
+    customer: public_CustomerAccount;
+    departure: public_Departure;
+    events: public_WaitContact[];
+    readonly [RelationKeys]?: 'customer' | 'departure' | 'events';
+  };
   export type public_WebsiteContent = {
     draft: CodecTypes['pg/text@1']['output'] | null;
     published: CodecTypes['pg/text@1']['output'] | null;
@@ -2922,6 +3031,8 @@ export declare const models: {
     TripLog: Models.public_TripLog;
     User: Models.public_User;
     Vehicle: Models.public_Vehicle;
+    WaitContact: Models.public_WaitContact;
+    WaitRequest: Models.public_WaitRequest;
     WebsiteContent: Models.public_WebsiteContent;
   };
 };
@@ -6680,6 +6791,186 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly WaitContact: {
+              columns: {
+                readonly author: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly channel: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly note: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly requestId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'WaitContact_requestId_id_idx_cbb50f94';
+                  readonly prefix: 'WaitContact_requestId_id_idx';
+                  readonly columns: readonly ['requestId', 'id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'WaitContact_requestId_idx_fd667f92';
+                  readonly prefix: 'WaitContact_requestId_idx';
+                  readonly columns: readonly ['requestId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WaitContact';
+                    readonly columns: readonly ['requestId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WaitRequest';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly WaitRequest: {
+              columns: {
+                readonly customerAccountId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly demo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly departureId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly email: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly joinedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly phone: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly seats: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly withdrawn: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['departureId', 'customerAccountId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'WaitRequest_customerAccountId_idx_24c06369';
+                  readonly prefix: 'WaitRequest_customerAccountId_idx';
+                  readonly columns: readonly ['customerAccountId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'WaitRequest_departureId_idx_24d39b35';
+                  readonly prefix: 'WaitRequest_departureId_idx';
+                  readonly columns: readonly ['departureId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WaitRequest';
+                    readonly columns: readonly ['departureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Departure';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WaitRequest';
+                    readonly columns: readonly ['customerAccountId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomerAccount';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly WebsiteContent: {
               columns: {
                 readonly draft: {
@@ -6922,6 +7213,14 @@ type ContractBase = Omit<
     readonly TripLog: { readonly namespace: 'public' & NamespaceId; readonly model: 'TripLog' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Vehicle: { readonly namespace: 'public' & NamespaceId; readonly model: 'Vehicle' };
+    readonly WaitContact: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WaitContact';
+    };
+    readonly WaitRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WaitRequest';
+    };
     readonly WebsiteContent: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'WebsiteContent';
@@ -7967,6 +8266,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['customerAccountId'];
                 };
               };
+              readonly waitlist: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WaitRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['customerAccountId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'CustomerAccount';
@@ -8398,6 +8708,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'DepartureVehicle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departureId'];
+                };
+              };
+              readonly waitlist: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WaitRequest';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -10931,6 +11252,163 @@ type ContractBase = Omit<
                 readonly seatLayoutId: { readonly column: 'seatLayoutId' };
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly WaitContact: {
+            readonly fields: {
+              readonly author: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly channel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly request: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WaitRequest';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['requestId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'WaitContact';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly author: { readonly column: 'author' };
+                readonly channel: { readonly column: 'channel' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
+                readonly requestId: { readonly column: 'requestId' };
+              };
+            };
+          };
+          readonly WaitRequest: {
+            readonly fields: {
+              readonly customerAccountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly demo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly departureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly joinedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly seats: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly withdrawn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: {
+              readonly customer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomerAccount';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['customerAccountId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly departure: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Departure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['departureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WaitContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'WaitRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly customerAccountId: { readonly column: 'customerAccountId' };
+                readonly demo: { readonly column: 'demo' };
+                readonly departureId: { readonly column: 'departureId' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly joinedAt: { readonly column: 'joinedAt' };
+                readonly name: { readonly column: 'name' };
+                readonly phone: { readonly column: 'phone' };
+                readonly seats: { readonly column: 'seats' };
+                readonly withdrawn: { readonly column: 'withdrawn' };
               };
             };
           };

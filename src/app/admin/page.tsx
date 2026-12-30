@@ -1,3 +1,4 @@
+import { WaitAlerts } from "./waitlist";
 import {TripAlerts} from "./trip-phase";
 import {ExpenseAlerts} from "./expense-alerts";
 import StaffDashboard from "./staff-dashboard";
@@ -75,6 +76,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             href="#upcoming-departures" icon={CalendarDays} tone="bg-emerald-50 text-emerald-800" />
         </nav>
 
+        <WaitAlerts />
         <TripAlerts />
         <ExpenseAlerts />
         <LaunchAlerts />

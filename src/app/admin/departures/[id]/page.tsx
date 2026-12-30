@@ -3,6 +3,7 @@ import { Boarding } from "./boarding";
 import PassengerLists from "./passenger-lists";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { WaitList } from "../../waitlist";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { isDatabaseId } from "@/lib/tour-editor";
 import { departureHasHistory } from "@/lib/departure-editor";
@@ -23,6 +24,7 @@ import { LegacyAssignmentLink } from "./legacy-assignment-link";
 
 const tabs = [
   { value: "bookings", label: "Bookings" },
+  { value: "waitlist", label: "Waitlist" },
   { value: "assignments", label: "Assignments" },
   { value: "lists", label: "Passenger lists" },
   { value: "setup", label: "Setup" },
@@ -36,7 +38,7 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
   const user=await requireAdminPage("assign",departureId);
   const manager=user.role==="manager"||user.role==="owner";
   const coordinator=user.role==="coordinator";
-  const visible=tabs.filter(t=>manager||t.value==="lists"||t.value==="assignments"||(!coordinator&&t.value==="bookings"));
+  const visible=tabs.filter(t=>manager||t.value==="lists"||t.value==="assignments"||(!coordinator&&(t.value==="bookings"||t.value==="waitlist")));
   const [departure, query] = await Promise.all([
     db.orm.public.Departure.where({ id: departureId }).include("tour", (tour) => tour.select("title")).first(),
     searchParams,
@@ -104,6 +106,7 @@ export default async function DepartureDetailsPage({ params, searchParams }: Pag
         {(manager||coordinator)&&<Link href={href+"/expenses"} className={adminLink}>{coordinator?"Submit expense":"Expenses"}</Link>}
       </nav>
 
+      {tab === "waitlist" && <WaitList id={departureId} />}
       {tab === "lists" && <>
         <Link className="mt-4 inline-flex rounded-lg bg-[#14654e] px-4 py-2 text-sm font-semibold text-white print:hidden"
           href={href + "?tab=lists&boarding=1"}>Passenger check-in</Link>
