@@ -1,3 +1,4 @@
+import { WaitAlerts } from "./waitlist";
 import {ExpenseAlerts} from "./expense-alerts";
 import Link from "next/link";
 import { db } from "@/prisma/db";
@@ -29,6 +30,7 @@ export default async function StaffDashboard({
           {finance ? "Payment review" : officer ? "Booking desk" : "My departures"}
         </h1>
       </header>
+      {officer && <WaitAlerts />}
       {finance && <ExpenseAlerts/>}
       {finance ? (
         <Accounts

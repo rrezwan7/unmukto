@@ -7,6 +7,7 @@ import { Noto_Sans_Bengali } from "next/font/google";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Temporal } from "temporal-polyfill";
+import { MyWaitlist } from "./my-waitlist";
 import { customerAuth, getCustomerSession } from "@/customer-auth";
 import { PublicHeader } from "@/components/public-header";
 import { CheckoutSteps } from "@/components/checkout-steps";
@@ -231,6 +232,7 @@ export default async function CustomerBookingsPage({
             )}
           </div>
         </div>
+        {dashboard && <MyWaitlist owner={customer.customerAccountId} en={en} />}
         {pendingPayment && (
           <Link
             href="/account/bookings?tab=pending"

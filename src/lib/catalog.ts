@@ -48,6 +48,7 @@ export type PublicDeparture = {
   totalCapacity: number;
   availableSeats: number;
   isSoldOut: boolean;
+  canWait: boolean;
 };
 
 export type PublicTourDetail = {
@@ -245,6 +246,7 @@ export async function getPublicTourBySlug(
       totalCapacity: depCapacity,
       availableSeats,
       isSoldOut,
+      canWait: !preview && isSoldOut && tour.publication === "published" && dep.bookingOpen && !!pricing && depRooms.length > 0,
     };
   });
 

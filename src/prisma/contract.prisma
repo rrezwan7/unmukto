@@ -75,6 +75,7 @@ model CustomerAccount {
   name          String?
   bookings      CustomerBooking[]
   savedTours    SavedTour[]
+  waitlist WaitRequest[]
 
   createdAt     TimestamptzString @default(now())
   updatedAt     temporal.updatedAtString()
@@ -148,6 +149,7 @@ model Destination {
 
 model Departure {
   tripLogs TripLog[]
+  waitlist WaitRequest[]
   boardingEvents BoardingEvent[]
   ledgers TripLedger[]
   id              Int                        @id @default(autoincrement())
@@ -873,4 +875,35 @@ model TripLog {
   departure Departure @relation(fields: [departureId], references: [id], onDelete: Restrict)
 
   @@index([departureId,id])
+}
+
+model WaitRequest {
+  id Int @id @default(autoincrement())
+  departureId Int
+  customerAccountId Int
+  name String
+  phone String
+  email String
+  seats Int
+  demo Boolean @default(false)
+  joinedAt TimestamptzString @default(now())
+  withdrawn Boolean @default(false)
+  departure Departure @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  customer CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  events WaitContact[]
+
+  @@unique([departureId,customerAccountId])
+  @@index([customerAccountId])
+}
+
+model WaitContact {
+  id Int @id @default(autoincrement())
+  requestId Int
+  author String
+  channel String
+  note String
+  createdAt TimestamptzString @default(now())
+  request WaitRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([requestId,id])
 }

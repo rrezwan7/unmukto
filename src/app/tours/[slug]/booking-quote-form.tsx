@@ -1,5 +1,6 @@
 "use client";
 
+import { WaitForm } from "./wait-form";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CheckoutSteps } from "@/components/checkout-steps";
@@ -312,6 +313,17 @@ export function BookingQuoteForm({
           ))}
         </select>
       </label>
+      {dep.isSoldOut && !tour.coming && <div className="space-y-3 text-sm">
+       {departures.some(open)&&<div>
+        <b>{t("অন্য তারিখ বেছে নিন","Other available dates")}</b>
+        {departures.filter(open).slice(0,3).map(d=><button key={d.id} type="button" onClick={()=>selectDate(d.id)} className="mt-2 flex w-full flex-wrap items-center justify-between rounded-xl border p-3 text-left hover:bg-emerald-50">
+        <span>{format(d)}</span><strong className="available">{status(d)} →</strong></button>)}
+       </div>}
+       {dep.canWait&&(customer||signIn)&&<>
+        <p>{t("আসন খালি হলে আমাদের দল যোগাযোগ করতে পারে। টাকা লাগবে না, আসনও সংরক্ষিত হবে না।","Our team may contact you if seats open up. No payment or seat hold.")}</p>
+        {customer?<WaitForm key={dep.id} en={en} id={dep.id} capacity={dep.totalCapacity} customer={customer}/>:<Link className="primary wide" href={"/account/sign-in?next="+encodeURIComponent("/tours/"+encodeURIComponent(tour.slug)+"#departure-"+dep.id)}>{t("তালিকায় যোগ দিতে সাইন ইন করুন","Sign in to join waitlist")}</Link>}
+       </>}
+      </div>}
       {open(dep) && (
         <>
           <div className="people">
@@ -565,7 +577,7 @@ export function BookingQuoteForm({
           </small>
         </div>
         <button className="primary" onClick={() => modal.current?.showModal()}>
-          {dep && open(dep) ? action : t("যাত্রার তারিখ", "Dates")}
+          {dep && open(dep) ? action : dep?.canWait && (customer || signIn) ? t("অপেক্ষার তালিকা","Waitlist") : t("যাত্রার তারিখ", "Dates")}
           <ArrowRight />
         </button>
       </div>

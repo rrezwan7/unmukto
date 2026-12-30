@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-25 (Asia/Dhaka)
+Last updated: 2026-12-30 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 22 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 23 on 2026-12-30 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -236,6 +236,32 @@ departure allocation/availability and passenger seat assignment before this sess
   demo includes unpublished example drafts for the two new tabs only.
   The examples and figures are illustrative and must be replaced before
   any real publication.
+
+## Waitlist and availability (Phase 3S)
+
+- Migration 23 (`20261225T0955_waitlist`) adds
+  WaitRequest and WaitContact. Applied to hosted PostgreSQL on 2026-12-30.
+  Full schema verification passed with no pending migrations. Both new tables
+  were empty after migration. Waitlist demo data remains local.
+- Sold-out published departures with bookings enabled show alternate dates
+  and a bilingual waitlist. Customers sign in with the existing Google account.
+  One active request per account or normalized Bangladesh mobile number per
+  departure. Rejoining resets priority. Joining creates no payment or hold.
+- My Trips shows current openings, alternate dates and a confirmed opt-out.
+  Book now uses regular checkout with current seat and lodging checks.
+- Owners, managers and booking officers see Departure → Waitlist. The
+  oldest groups that fit appear first. Call or open WhatsApp manually,
+  then record the outcome. No waitlist messages are sent automatically.
+  Dashboard alerts use current inventory, exclude contacted customers and
+  return after unpaid holds expire. No-answer attempts stay actionable.
+- Reports → Tour summary → Waitlist & conversions uses join dates and
+  selected tour/departure. Revenue uses the fare of the first currently
+  confirmed or completed reservation on that account and departure created
+  after joining. Real and demo totals are separate.
+- Local demo has 10 requests. Sajek #15 is full with alternative dates,
+  #16 has two seats and a mix of group sizes, contact histories and a
+  withdrawal. #5 has a converted booking worth ৳2,400. #6 shows demand
+  for Cox’s Bazar. Dummy phone numbers are for display only.
 
 ## Trip completion and history (Phase 3R)
 
@@ -902,6 +928,11 @@ instructions.
 
 ## Verification
 
+- 2026-12-25 Phase 3S passed lint, production webpack build with TypeScript,
+  and 112 tests. Isolated browser checks using simulated sessions covered
+  joining, duplicate account and phone checks, leaving and rejoining,
+  alternate dates, hold expiry, manual contact logging, staff access,
+  separate report totals, Bengali labels, dark mode and 360px layouts.
 - 2026-12-25 Phase 3R passed lint, the production webpack build with
   TypeScript checks and all 108 tests. Browser checks with simulated
   sessions on isolated PostgreSQL covered completion and reopening,
