@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-25 (Asia/Dhaka)
+Last updated: 2026-12-30 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 22 on 2026-12-25 (Asia/Dhaka). Prisma
+The shared schema reached migration 23 on 2026-12-30 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -239,9 +239,10 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Waitlist and availability (Phase 3S)
 
-- Feature checkpoint only. Migration 23 (`20261225T0955_waitlist`) adds
-  WaitRequest and WaitContact. Applied to isolated PostgreSQL and the local
-  demo only. The hosted database remains at migration 22.
+- Migration 23 (`20261225T0955_waitlist`) adds
+  WaitRequest and WaitContact. Applied to hosted PostgreSQL on 2026-12-30.
+  Full schema verification passed with no pending migrations. Both new tables
+  were empty after migration. Waitlist demo data remains local.
 - Sold-out published departures with bookings enabled show alternate dates
   and a bilingual waitlist. Customers sign in with the existing Google account.
   One active request per account or normalized Bangladesh mobile number per
