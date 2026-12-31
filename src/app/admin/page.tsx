@@ -1,3 +1,4 @@
+import { ChangeAlerts } from "./change-alerts";
 import { WaitAlerts } from "./waitlist";
 import {TripAlerts} from "./trip-phase";
 import {ExpenseAlerts} from "./expense-alerts";
@@ -76,6 +77,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             href="#upcoming-departures" icon={CalendarDays} tone="bg-emerald-50 text-emerald-800" />
         </nav>
 
+        <ChangeAlerts role={user.role} />
         <WaitAlerts />
         <TripAlerts />
         <ExpenseAlerts />

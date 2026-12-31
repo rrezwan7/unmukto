@@ -1,3 +1,4 @@
+import { ChangeReview } from "@/app/change-review";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/admin-auth";
@@ -9,7 +10,7 @@ import { adminDate, bookingListHref, bookingSearch, queueFilter, queueHref } fro
 import GuestReservations from "../../departures/[id]/guest-reservations";
 
 export default async function AdminBooking({ params, searchParams }: PageProps<"/admin/bookings/[id]">) {
-  await requireAdminPage("bookings");
+  const staff = await requireAdminPage("bookings");
   const id = Number((await params).id);
   if (!isDatabaseId(id)) notFound();
   const booking = await db.orm.public.Booking.where({ id }).select("bookingNumber", "departureId")
@@ -37,6 +38,7 @@ export default async function AdminBooking({ params, searchParams }: PageProps<"
       <p className="mt-1 text-sm text-muted-foreground">
         {booking.departure.tour?.title} · {adminDate.format(booking.departure.departureDate.epochMilliseconds)} (Bangladesh time)
       </p>
+      <ChangeReview id={id} staff={staff} />
       <GuestReservations bookingId={id} departureId={booking.departureId} lodgingAvailable={await lodgingHoldSchemaAvailable()} />
     </main>
   );

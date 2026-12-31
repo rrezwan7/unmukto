@@ -92,6 +92,7 @@ model CustomerBooking {
 }
 
 model Tour {
+  modificationFee Int @default(0)
   id          Int                        @id @default(autoincrement())
   title       String
   slug        String                     @unique
@@ -362,6 +363,8 @@ model BookingSettings {
 }
 
 model Booking {
+  changes BookingChange[]
+  changeFees Int @default(0)
   id            Int      @id @default(autoincrement())
   bookingNumber String   @unique
 
@@ -906,4 +909,23 @@ model WaitContact {
   request WaitRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
 
   @@index([requestId,id])
+}
+
+model BookingChange {
+  id Int @id @default(autoincrement())
+  bookingId Int
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  kind String
+  message String
+  state String
+  revision Int @default(0)
+  proposal String @default("")
+  history String @default("[]")
+  refund Decimal @default(0)
+  refundRef String? @unique
+  refundedAt TimestamptzString?
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+  @@index([bookingId,id])
+  @@index([state])
 }

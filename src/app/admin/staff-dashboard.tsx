@@ -1,3 +1,4 @@
+import { ChangeAlerts } from "./change-alerts";
 import { WaitAlerts } from "./waitlist";
 import {ExpenseAlerts} from "./expense-alerts";
 import Link from "next/link";
@@ -30,6 +31,7 @@ export default async function StaffDashboard({
           {finance ? "Payment review" : officer ? "Booking desk" : "My departures"}
         </h1>
       </header>
+      {(officer || finance) && <ChangeAlerts role={user.role} />}
       {officer && <WaitAlerts />}
       {finance && <ExpenseAlerts/>}
       {finance ? (

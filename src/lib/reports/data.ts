@@ -32,13 +32,17 @@ export async function reportBookings(source: Filters["source"], trip=0, client: 
       coalesce(bt."refundReference",'') AS "refundRef",
       coalesce(to_char(bt."cancelledAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI'),'') AS cancelled,
       coalesce(to_char(bt."refundedAt" AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI'),'') AS refunded,
-      coalesce((SELECT json_agg(json_build_object(
+      (coalesce((SELECT json_agg(json_build_object(
         'method',p.method,'status',p.status,'amount',p.amount::text,
         'reference',coalesce(p."referenceNumber",p."transactionId",''),
         'date',to_char((CASE WHEN p.status IN ('REFUNDED','REJECTED') THEN coalesce(p."paymentDate",p."updatedAt")
                        WHEN p.status='APPROVED' THEN coalesce(p."paymentDate",p."createdAt")
                        ELSE p."createdAt" END) AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI')
-        ) ORDER BY p.id) FROM "Payment" p WHERE p."bookingId"=c.id),'[]')::text AS entries
+        ) ORDER BY p.id) FROM "Payment" p WHERE p."bookingId"=c.id),'[]')::jsonb ||
+      coalesce((SELECT jsonb_agg(jsonb_build_object('method','','status',CASE WHEN a."refundedAt" IS NULL THEN 'REFUND_DUE' ELSE 'REFUND_PAID' END,
+        'reference','Adjustment #'||a.id||coalesce(' · '||a."refundRef",''),'amount',a.refund::text,
+        'date',to_char(coalesce(a."refundedAt",a."updatedAt") AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD HH24:MI')))
+        FROM "BookingChange" a WHERE a."bookingId"=c.id AND a.refund>0),'[]'::jsonb))::text AS entries
     FROM classified c LEFT JOIN "BookingPaymentTerms" bt ON bt."bookingId"=c.id
     LEFT JOIN "BookingDiscount" x ON x."bookingId"=c.id
     WHERE (${source}::text='all' OR c.source=${source}::text)

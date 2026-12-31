@@ -28,6 +28,7 @@ export async function roomCommitments(
   roomId = 0,
   tx?: BookingTransaction,
   holdsAvailable?: boolean,
+  excludeBooking = 0,
 ) {
   const holdColumns = { roomId: "pg/int4@1", hotelStayId: "pg/int4@1", places: "pg/int4@1" } as const;
   const activeHolds = (holdsAvailable ?? await lodgingHoldSchemaAvailable(tx))
@@ -52,6 +53,7 @@ export async function roomCommitments(
       UNION ALL
       SELECT a."roomId", a."hotelStayId", 0 AS allotted, count(*)::int AS assigned, 0 AS held
       FROM "RoomAssignment" a JOIN rooms r ON r.id = a."roomId"
+      WHERE NOT EXISTS (SELECT FROM "Passenger" p WHERE p.id=a."passengerId" AND p."bookingId"=${excludeBooking}::int)
       GROUP BY a."roomId", a."hotelStayId"
       UNION ALL
       SELECT h."roomId", h."hotelStayId", 0 AS allotted, 0 AS assigned, h.places AS held

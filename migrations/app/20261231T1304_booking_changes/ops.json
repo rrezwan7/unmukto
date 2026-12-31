@@ -1,0 +1,326 @@
+[
+  {
+    "id": "table.BookingChange",
+    "label": "Create table \"BookingChange\"",
+    "summary": "Creates table \"BookingChange\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BookingChange\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BookingChange\"",
+        "sql": "CREATE TABLE \"public\".\"BookingChange\" (\n  \"bookingId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"history\" text DEFAULT '[]' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"proposal\" text DEFAULT '' NOT NULL,\n  \"refund\" numeric DEFAULT '0'::numeric NOT NULL,\n  \"refundRef\" text,\n  \"refundedAt\" timestamptz,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  \"state\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BookingChange\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.changeFees",
+    "label": "Add column \"changeFees\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "changeFees",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"changeFees\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "changeFees"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"changeFees\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"changeFees\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"changeFees\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "changeFees"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tour.modificationFee",
+    "label": "Add column \"modificationFee\" to \"Tour\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "modificationFee",
+        "table": "Tour"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"modificationFee\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "modificationFee"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"modificationFee\"",
+        "sql": "ALTER TABLE \"public\".\"Tour\" ADD COLUMN \"modificationFee\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"modificationFee\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tour",
+          "modificationFee"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.BookingChange.BookingChange_refundRef_key",
+    "label": "Add unique constraint on \"BookingChange\" (refundRef)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BookingChange_refundRef_key",
+        "table": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BookingChange_refundRef_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingChange_refundRef_key",
+          "public",
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BookingChange_refundRef_key\"",
+        "sql": "ALTER TABLE \"public\".\"BookingChange\" ADD CONSTRAINT \"BookingChange_refundRef_key\" UNIQUE (\"refundRef\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"BookingChange_refundRef_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingChange_refundRef_key",
+          "public",
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BookingChange.BookingChange_bookingId_id_idx_5140d6b2",
+    "label": "Create index \"BookingChange_bookingId_id_idx_5140d6b2\" on \"BookingChange\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BookingChange_bookingId_id_idx_5140d6b2",
+        "table": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BookingChange_bookingId_id_idx_5140d6b2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_bookingId_id_idx_5140d6b2\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BookingChange_bookingId_id_idx_5140d6b2\"",
+        "sql": "CREATE INDEX \"BookingChange_bookingId_id_idx_5140d6b2\" ON \"public\".\"BookingChange\" (\"bookingId\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BookingChange_bookingId_id_idx_5140d6b2\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_bookingId_id_idx_5140d6b2\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BookingChange.BookingChange_bookingId_idx_17848f4a",
+    "label": "Create index \"BookingChange_bookingId_idx_17848f4a\" on \"BookingChange\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BookingChange_bookingId_idx_17848f4a",
+        "table": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BookingChange_bookingId_idx_17848f4a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_bookingId_idx_17848f4a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BookingChange_bookingId_idx_17848f4a\"",
+        "sql": "CREATE INDEX \"BookingChange_bookingId_idx_17848f4a\" ON \"public\".\"BookingChange\" (\"bookingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BookingChange_bookingId_idx_17848f4a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_bookingId_idx_17848f4a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BookingChange.BookingChange_state_idx_ea3378ea",
+    "label": "Create index \"BookingChange_state_idx_ea3378ea\" on \"BookingChange\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BookingChange_state_idx_ea3378ea",
+        "table": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BookingChange_state_idx_ea3378ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_state_idx_ea3378ea\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BookingChange_state_idx_ea3378ea\"",
+        "sql": "CREATE INDEX \"BookingChange_state_idx_ea3378ea\" ON \"public\".\"BookingChange\" (\"state\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BookingChange_state_idx_ea3378ea\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookingChange_state_idx_ea3378ea\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BookingChange.BookingChange_bookingId_fkey",
+    "label": "Add foreign key \"BookingChange_bookingId_fkey\" on \"BookingChange\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BookingChange_bookingId_fkey",
+        "table": "BookingChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BookingChange_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingChange_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BookingChange_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BookingChange\"\nADD CONSTRAINT \"BookingChange_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"Booking\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BookingChange_bookingId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BookingChange_bookingId_fkey",
+          "public",
+          "\"public\".\"BookingChange\""
+        ]
+      }
+    ]
+  }
+]

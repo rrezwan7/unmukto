@@ -44,10 +44,10 @@ export async function GET(request: Request) {
     completed: booking.status === "COMPLETED",
     departure: (trip.departureTime ? fmt.deadline : fmt.date)(trip.departureDate.epochMilliseconds),
     returnDate: trip.returnDate && (trip.returnTime ? fmt.deadline : fmt.date)(trip.returnDate.epochMilliseconds),
-    savings: booking.discount ? [
+    savings: [booking.changeFees ? (english ? "Change fees " : "পরিবর্তন ফি ") + fmt.money(String(booking.changeFees)) : "", booking.discount ? [
       (english ? "Original fare " : "মূল ভাড়া ") + fmt.money(booking.discount.original),
       (booking.discount.couponCode ?? (english ? "Group discount" : "গ্রুপ ছাড়")) + " −" + fmt.money(booking.discount.amount),
-    ].join(" · ") : undefined,
+    ].join(" · ") : ""].filter(Boolean).join(" · ") || undefined,
     total: fmt.money(booking.totalAmount), paid: fmt.money(booking.paidAmount), due: fmt.money(booking.dueAmount),
     travellers: booking.passengers.map(p => {
       const seat = p.seatAssignment?.departureId === booking.departureId ? p.seatAssignment : null;

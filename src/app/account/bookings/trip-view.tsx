@@ -190,6 +190,7 @@ export function TripCard({
           </p>
         )}
         <div className="flex flex-wrap gap-2">
+          {booking.status==="CONFIRMED" && !underway && days>=0 && <Link href={details+"#changes"} className={outline}>{t("Booking changes","বুকিং পরিবর্তন")}</Link>}
           {again && <Link href={again} className={outline}>{t("Book again", "আবার বুক করুন")}</Link>}
           {payLabel && (
             <Link className={solid} href={payment}>

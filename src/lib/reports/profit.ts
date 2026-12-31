@@ -58,8 +58,10 @@ export function results(bookings: RecordInput[], costs: Cost[]) {
     paid = zero,
     guests = 0;
   for (const b of bookings) {
-    let verified = zero;
+    let verified = zero, adjustment = zero;
     for (const p of b.payments) {
+      if (p.status === "REFUND_PAID") { refunded += money(p.amount); adjustment += money(p.amount); }
+      if (p.status === "REFUND_DUE") { refundDue += money(p.amount); adjustment += money(p.amount); }
       if (p.status === "APPROVED") verified += money(p.amount);
       if (p.status === "PENDING") review += money(p.amount);
     }
@@ -77,7 +79,7 @@ export function results(bookings: RecordInput[], costs: Cost[]) {
         b.due,
         b.payments.filter((p) => p.status === "PENDING"),
       ).outstanding;
-    } else if (b.status === "CANCELLED" && verified > refund) retained += verified - refund;
+    } else if (b.status === "CANCELLED" && verified > refund + adjustment) retained += verified - refund - adjustment;
   }
   for (const c of costs)
     if (c.state === "approved") {

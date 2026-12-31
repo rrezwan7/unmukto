@@ -21,7 +21,7 @@ type RoomType = "SHARED" | "COUPLE" | "PRIVATE";
 
 // The caller holds the departure lock. Take stays first and physical rooms in ID order.
 export async function planCheckoutRoomHolds(
-  tx: BookingTransaction, departureId: number, roomType: RoomType, partySize: number,
+  tx: BookingTransaction, departureId: number, roomType: RoomType, partySize: number, excludeBooking = 0, preferred: number[] = [],
 ): Promise<HeldRoom[] | null> {
   await lockDepartureStays(tx, departureId);
   await tx.query(db.raw.sql`
@@ -43,12 +43,13 @@ export async function planCheckoutRoomHolds(
   for (const stay of stays) {
     let hotel = inventoryByHotel.get(stay.hotelId);
     if (!hotel) {
-      hotel = await roomCommitments(stay.hotelId, 0, tx, true);
+      hotel = await roomCommitments(stay.hotelId, 0, tx, true, excludeBooking);
       inventoryByHotel.set(stay.hotelId, hotel);
     }
     let left = partySize;
     const nights = stayNights(stay);
-    for (const { room } of stay.roomAllotments) {
+    const candidates = [...stay.roomAllotments].sort((a,b)=>Number(preferred.includes(b.roomId))-Number(preferred.includes(a.roomId)));
+    for (const { room } of candidates) {
       if (!room || room.hotelId !== stay.hotelId || room.roomType !== roomType) continue;
       const capacity = roomAvailability(room, nights, hotel.get(room.id) ?? []);
       const available = capacity.exclusive
