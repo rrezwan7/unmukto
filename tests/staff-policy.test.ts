@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   allows,
   isRole,
+  ownerGrantError,
   staffIdentity,
   staffSessionMatches,
   type Role,
@@ -40,7 +41,7 @@ test("only owners manage access and defaults, coordinators are scoped to assigne
           ["staff"],
         );
   }
-  for (const role of ["owner", "__proto__", "invalid", ""]) assert(!isRole(role));
+  for (const role of ["__proto__", "invalid", ""]) assert(!isRole(role));
 });
 test("Google staff sign-in requires verified email and a matching provider subject", () => {
   const good = { email: "  Staff@Example.com ", email_verified: true, sub: "123" };
@@ -54,6 +55,23 @@ test("membership changes, deactivation and demo data invalidate staff sessions",
   assert(staffSessionMatches(member, 2, "123"));
   assert(!staffSessionMatches(member, 1, "123"));
   assert(!staffSessionMatches(member, 2, "124"));
-  for (const override of [{ active: false }, { demo: true }, { role: "owner" }, { subject: null }])
+  for (const override of [{ active: false }, { demo: true }, { role: "unknown" }, { subject: null }])
     assert(!staffSessionMatches({ ...member, ...override }, 2, "123"));
+});
+
+test("full owner grants require a matching Gmail confirmation", () => {
+  const email = "travel@gmail.com";
+  assert.equal(ownerGrantError(email, " Travel@Gmail.com "), null);
+  for (const other of [null, "", "another@gmail.com"]) assert.ok(ownerGrantError(email, other));
+  assert.ok(ownerGrantError("travel@gmail.com.example", "travel@gmail.com.example"));
+});
+test("Google owners need an active, linked and current staff session", () => {
+  const member = { role: "owner", revision: 3, subject: "123", active: true, demo: false };
+  assert(isRole(member.role));
+  assert(staffSessionMatches(member, 3, "123"));
+  assert(allows({ role: member.role, name: "Owner", actor: "staff:5", departures: [] }, "owner"));
+  assert(!staffSessionMatches(member, 2, "123"));
+  assert(!staffSessionMatches(member, 3, "456"));
+  assert(!staffSessionMatches({ ...member, active: false }, 3, "123"));
+  assert(!staffSessionMatches({ ...member, demo: true }, 3, "123"));
 });

@@ -97,7 +97,7 @@ export default async function Team({ searchParams }: PageProps<"/admin/setup/tea
                   <li key={m.id + "-" + m.revision} className="p-5">
                     <div className="grid items-center gap-2 sm:grid-cols-[2fr_1fr_1.4fr_auto]">
                       <div className="min-w-0 wrap-anywhere">
-                        <strong className="text-base">{m.name}</strong>
+                        <strong className="text-base">{m.name}</strong> {user.actor === "staff:" + m.id && "· You"}
                         <p className="text-muted-foreground">{m.email}</p>
                       </div>
                       <span>

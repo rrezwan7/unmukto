@@ -386,8 +386,11 @@ departure allocation/availability and passenger seat assignment before this sess
 ## Admin roles and staff permissions (Phase 3O)
 
 - Setup → Team & Permissions is restricted to owners. The numeric GitHub
-  IDs in `ADMIN_GITHUB_IDS` remain protected owners. Membership changes
-  cannot grant the owner role. Deactivation preserves history.
+  IDs in `ADMIN_GITHUB_IDS` remain protected owners. An owner can add or edit
+  a team member, select Owner, and retype the exact Gmail address to confirm
+  full access. Sign in via Continue with Google at /login after saving.
+  Google owners can manage the team and all settings. Demotion or deactivation
+  invalidates their session and preserves activity history.
 - Add staff by exact Google email. Verified Google sign-in binds the first
   subject to that record. Linked emails are locked. Recheck membership,
   revision, active status and departure assignments on protected requests.
@@ -957,6 +960,11 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-31 Gmail Owner support passed the webpack production build,
+  lint on changed files and 117 tests. An isolated browser check verified
+  mismatch rejection, a new grant, team access with a simulated linked
+  session and denial following deactivation. No migration required.
 
 - 2026-12-31 Phase 3T passed lint, the production webpack build including
   TypeScript, and all 115 tests on an isolated checkout. Browser checks with

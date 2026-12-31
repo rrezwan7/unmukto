@@ -6,14 +6,22 @@ export const roles = {
     "Assigned trips only, including instructions, passenger lists, seating, rooms, check-in and expense submissions.",
   ],
   accountant: ["Accountant", "Booking balances, payment review, refunds and financial reports."],
+  owner: ["Owner", "Full access, including team permissions, booking settings and payment settings."],
 } as const;
 export type StaffRole = keyof typeof roles;
-export type Role = StaffRole | "owner";
+export type Role = StaffRole;
 export type Operator = { role: Role; actor: string; name: string; departures: number[] };
 export function isRole(role: unknown): role is StaffRole {
   return typeof role === "string" && Object.hasOwn(roles, role);
 }
-export const roleName = (role: Role) => (role === "owner" ? "Owner" : roles[role][0]);
+export const roleName = (role: Role) => roles[role][0];
+
+export function ownerGrantError(email: string, confirmation: unknown) {
+  if (!/^[^@\s]+@gmail\.com$/.test(email)) return "Use a Gmail address for Owner access.";
+  if (typeof confirmation !== "string" || confirmation.trim().toLowerCase() !== email)
+    return "Retype the same Gmail address to confirm full Owner access.";
+  return null;
+}
 export type Permission =
   "staff" | "owner" | "manage" | "customers" | "bookings" | "finance" | "assign" | "trip";
 export function allows(user: Operator, permission: Permission, departureId?: number) {
