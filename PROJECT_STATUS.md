@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 23 on 2026-12-30 (Asia/Dhaka). Prisma
+The shared schema reached migration 24 on 2026-12-31 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -239,9 +239,10 @@ departure allocation/availability and passenger seat assignment before this sess
 
 ## Booking modifications and same-tour transfers (Phase 3T)
 
-- Feature branch checkpoint. Migration 24 (`20261231T1304_booking_changes`)
+- Migration 24 (`20261231T1304_booking_changes`)
   adds BookingChange, a per-tour fee and cumulative booking fees. Applied
-  and verified locally only. Hosted remains at migration 23.
+  and verified on hosted PostgreSQL on 2026-12-31. No migrations remained
+  pending. Both fee fields were zero and BookingChange was empty.
 - Admin → Bookings → booking reference → Manage booking. Prepare a
   proposal with a reason, then confirm separately. Booking officers can
   correct names and contact details or prepare a proposal. Managers and
