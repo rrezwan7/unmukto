@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/prisma/db";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { eventData, sandbox } from "@/lib/staff";
-import { isRole, roleName } from "@/lib/staff-policy";
+import { isRole, ownerGrantError, roleName } from "@/lib/staff-policy";
 import type { ActionMessage } from "@/components/action-form";
 
 export async function saveMember(
@@ -23,6 +23,10 @@ export async function saveMember(
     return { error: "Check the name and role." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254)
     return { error: "Enter a valid Google email address." };
+  if (role === "owner" && active) {
+    const error = ownerGrantError(email, form.get("confirmOwnerEmail"));
+    if (error) return { error };
+  }
   const ids = role === "coordinator" ? [...new Set(form.getAll("departures").map(Number))] : [];
   if (ids.some((n) => !Number.isInteger(n) || n < 1 || n > 2147483647))
     return { error: "Check the selected departures." };

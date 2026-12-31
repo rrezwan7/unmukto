@@ -16,6 +16,7 @@ type Person = {
 };
 export function Editor({ member, trips }: { member?: Person; trips: { id: number; label: string }[] }) {
   const [role, setRole] = useState<StaffRole>(member?.role ?? "booking");
+  const [active, setActive] = useState(member?.active ?? true);
   return (
     <ActionForm
       submit={member ? "Save changes" : "Save member"}
@@ -78,13 +79,29 @@ export function Editor({ member, trips }: { member?: Person; trips: { id: number
           </fieldset>
         )}
         <label className="flex gap-2 font-medium">
-          <input name="active" type="checkbox" defaultChecked={member?.active ?? true} /> Active
+          <input name="active" type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active
         </label>
         <p className="text-muted-foreground sm:col-span-2">
           {member
             ? "Saving changes ends current staff sessions. Clear Active to revoke access."
             : "Use the exact Google account email. No invitation is sent."}
         </p>
+        {role === "owner" && active && (
+          <label className="rounded-lg bg-amber-50 p-3 text-amber-950 sm:col-span-3">
+            <strong>Confirm full Owner access</strong>
+            <span className="mt-1 block">
+              This person can grant access to other owners. Retype their Gmail address to confirm.
+            </span>
+            <input
+              className={input + " mt-2 bg-white"}
+              name="confirmOwnerEmail"
+              type="email"
+              required
+              autoComplete="off"
+              placeholder="name@gmail.com"
+            />
+          </label>
+        )}
       </div>
     </ActionForm>
   );
