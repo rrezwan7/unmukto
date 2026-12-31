@@ -28,6 +28,10 @@
       "model": "Booking",
       "namespace": "public"
     },
+    "BookingChange": {
+      "model": "BookingChange",
+      "namespace": "public"
+    },
     "BookingDiscount": {
       "model": "BookingDiscount",
       "namespace": "public"
@@ -972,6 +976,13 @@
                   "kind": "scalar"
                 }
               },
+              "changeFees": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "childFareAtBooking": {
                 "nullable": false,
                 "type": {
@@ -1157,6 +1168,21 @@
                   "namespace": "public"
                 }
               },
+              "changes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingChange",
+                  "namespace": "public"
+                }
+              },
               "customer": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1323,6 +1349,9 @@
                 "bookingNumber": {
                   "column": "bookingNumber"
                 },
+                "changeFees": {
+                  "column": "changeFees"
+                },
                 "childFareAtBooking": {
                   "column": "childFareAtBooking"
                 },
@@ -1395,6 +1424,164 @@
               },
               "namespaceId": "public",
               "table": "Booking"
+            }
+          },
+          "BookingChange": {
+            "fields": {
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "history": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "proposal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refund": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundRef": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refundedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "history": {
+                  "column": "history"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "proposal": {
+                  "column": "proposal"
+                },
+                "refund": {
+                  "column": "refund"
+                },
+                "refundRef": {
+                  "column": "refundRef"
+                },
+                "refundedAt": {
+                  "column": "refundedAt"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingChange"
             }
           },
           "BookingDiscount": {
@@ -5587,6 +5774,13 @@
                   "kind": "scalar"
                 }
               },
+              "modificationFee": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "publication": {
                 "nullable": false,
                 "type": {
@@ -5734,6 +5928,9 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "modificationFee": {
+                  "column": "modificationFee"
                 },
                 "publication": {
                   "column": "publication"
@@ -7476,6 +7673,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "changeFees": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "childFareAtBooking": {
                   "codecId": "pg/numeric@1",
                   "default": {
@@ -7752,6 +7958,157 @@
                 {
                   "columns": [
                     "reservationKey"
+                  ]
+                }
+              ]
+            },
+            "BookingChange": {
+              "columns": {
+                "bookingId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "history": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "[]"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "proposal": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "refund": {
+                  "codecId": "pg/numeric@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "refundRef": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "refundedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingChange"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bookingId",
+                    "id"
+                  ],
+                  "name": "BookingChange_bookingId_id_idx_5140d6b2",
+                  "prefix": "BookingChange_bookingId_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "bookingId"
+                  ],
+                  "name": "BookingChange_bookingId_idx_17848f4a",
+                  "prefix": "BookingChange_bookingId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "state"
+                  ],
+                  "name": "BookingChange_state_idx_ea3378ea",
+                  "prefix": "BookingChange_state_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "refundRef"
                   ]
                 }
               ]
@@ -10982,6 +11339,15 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "modificationFee": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "publication": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -12028,10 +12394,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bc48a91ccc8c02a4ad5419e83e0173880e21f689b4482bba5065091031f46fba"
+    "storageHash": "e478e6d4c9c187fff37743a75efe87eeef7e768c6240f8bb6017a68bcc517e0b"
   },
   "execution": {
-    "executionHash": "35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8",
+    "executionHash": "754e6e65426266f4be4378f0fa5aa5ff91d0af44bdf44b5ce24101cbd67aa1af",
     "mutations": {
       "defaults": [
         {
@@ -12075,6 +12441,21 @@
           },
           "ref": {
             "entry": "BlogTag",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BookingChange",
             "field": "updatedAt",
             "namespace": "public"
           }

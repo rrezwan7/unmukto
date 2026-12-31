@@ -36,7 +36,7 @@ export async function loadCustomers(source: Source, key = "") {
  CASE WHEN b.status='PENDING' AND b."holdExpiresAt"<=statement_timestamp() AND coalesce(m.pending,0)=0 THEN 'EXPIRED' ELSE b.status::text END AS status,
  (SELECT count(*)::int FROM "Passenger" WHERE "bookingId"=b.id) AS guests,
  b."totalAmount"::text AS fare,coalesce(x.original,b."totalAmount")::text AS original,coalesce(x.amount,0)::text AS discount,
- coalesce(x."couponCode",'Group discount') AS offer,coalesce(m.verified,0)::text AS paid,b."dueAmount"::text AS due,
+ coalesce(x."couponCode",'Group discount') AS offer,(coalesce(m.verified,0)-coalesce((SELECT sum(a.refund) FROM "BookingChange" a WHERE a."bookingId"=b.id AND a."refundedAt" IS NOT NULL),0))::text AS paid,b."dueAmount"::text AS due,
  coalesce(m.pending,0)::text AS pending,coalesce(bt."refundAmount",0)::text AS refund,
  bt."refundedAt" IS NOT NULL AS refunded,coalesce(m.latest,'') AS "lastPayment"
  FROM scoped b LEFT JOIN money m ON m."bookingId"=b.id

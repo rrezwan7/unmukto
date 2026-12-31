@@ -74,6 +74,13 @@ export async function manageBookingPayment(
           WHERE a."passengerId" = p.id AND p."bookingId" = ${bookingId}::int
           RETURNING a."passengerId"
         `.returnsRow({ passengerId: "pg/int4@1" }).build());
+        const changes = await tx.orm.public.BookingChange.where({ bookingId }).all();
+        for (const change of changes.filter(c=>["Requested","Proposed","Accepted"].includes(c.state))) {
+          await tx.orm.public.BookingChange.where({id:change.id}).update({
+            state:"Withdrawn",revision:change.revision+1,
+            history:JSON.stringify([...JSON.parse(change.history),{actor:"Customer",at:new Date().toISOString(),state:"Withdrawn",note:"Booking cancelled"}]),
+          });
+        }
         await Booking.where({ id: bookingId }).update({ status: "CANCELLED", dueAmount: "0" });
         await BookingPaymentTerms.where({ bookingId }).update({
           cancelledAt: now, refundAmount: refund,

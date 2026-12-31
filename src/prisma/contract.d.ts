@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bc48a91ccc8c02a4ad5419e83e0173880e21f689b4482bba5065091031f46fba'>;
+  StorageHashBase<'e478e6d4c9c187fff37743a75efe87eeef7e768c6240f8bb6017a68bcc517e0b'>;
 export type ExecutionHash =
-  ExecutionHashBase<'35e359fb8fabe2fe9c9082dc2572cb2a97a094966e5a1046c0c2f21a9ba78cc8'>;
+  ExecutionHashBase<'754e6e65426266f4be4378f0fa5aa5ff91d0af44bdf44b5ce24101cbd67aa1af'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -298,6 +298,7 @@ export type FieldOutputTypes = {
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly bookingNumber: CodecTypes['pg/text@1']['output'];
+      readonly changeFees: CodecTypes['pg/int4@1']['output'];
       readonly childFareAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly childFeeEnabledAtBooking: CodecTypes['pg/bool@1']['output'];
       readonly confirmedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -320,6 +321,21 @@ export type FieldOutputTypes = {
       readonly roomSurchargeAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'REFUNDED';
       readonly totalAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly BookingChange: {
+      readonly bookingId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly history: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly message: CodecTypes['pg/text@1']['output'];
+      readonly proposal: CodecTypes['pg/text@1']['output'];
+      readonly refund: CodecTypes['pg/numeric@1']['output'];
+      readonly refundRef: CodecTypes['pg/text@1']['output'] | null;
+      readonly refundedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly state: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly BookingDiscount: {
@@ -642,6 +658,7 @@ export type FieldOutputTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly modificationFee: CodecTypes['pg/int4@1']['output'];
       readonly publication: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
@@ -803,6 +820,7 @@ export type FieldInputTypes = {
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly bookingNumber: CodecTypes['pg/text@1']['input'];
+      readonly changeFees: CodecTypes['pg/int4@1']['input'];
       readonly childFareAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly childFeeEnabledAtBooking: CodecTypes['pg/bool@1']['input'];
       readonly confirmedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -825,6 +843,21 @@ export type FieldInputTypes = {
       readonly roomSurchargeAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'REFUNDED';
       readonly totalAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly BookingChange: {
+      readonly bookingId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly history: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly message: CodecTypes['pg/text@1']['input'];
+      readonly proposal: CodecTypes['pg/text@1']['input'];
+      readonly refund: CodecTypes['pg/numeric@1']['input'];
+      readonly refundRef: CodecTypes['pg/text@1']['input'] | null;
+      readonly refundedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly state: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly BookingDiscount: {
@@ -1147,6 +1180,7 @@ export type FieldInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly modificationFee: CodecTypes['pg/int4@1']['input'];
       readonly publication: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
@@ -1308,6 +1342,7 @@ export type StorageColumnTypes = {
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly bookingNumber: CodecTypes['pg/text@1']['output'];
+      readonly changeFees: CodecTypes['pg/int4@1']['output'];
       readonly childFareAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly childFeeEnabledAtBooking: CodecTypes['pg/bool@1']['output'];
       readonly confirmedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -1330,6 +1365,21 @@ export type StorageColumnTypes = {
       readonly roomSurchargeAtBooking: CodecTypes['pg/numeric@1']['output'];
       readonly status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'REFUNDED';
       readonly totalAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly BookingChange: {
+      readonly bookingId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly history: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly message: CodecTypes['pg/text@1']['output'];
+      readonly proposal: CodecTypes['pg/text@1']['output'];
+      readonly refund: CodecTypes['pg/numeric@1']['output'];
+      readonly refundedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly refundRef: CodecTypes['pg/text@1']['output'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['output'];
+      readonly state: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly BookingDiscount: {
@@ -1652,6 +1702,7 @@ export type StorageColumnTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly modificationFee: CodecTypes['pg/int4@1']['output'];
       readonly publication: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
@@ -1813,6 +1864,7 @@ export type StorageColumnInputTypes = {
     readonly Booking: {
       readonly adultFareAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly bookingNumber: CodecTypes['pg/text@1']['input'];
+      readonly changeFees: CodecTypes['pg/int4@1']['input'];
       readonly childFareAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly childFeeEnabledAtBooking: CodecTypes['pg/bool@1']['input'];
       readonly confirmedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -1835,6 +1887,21 @@ export type StorageColumnInputTypes = {
       readonly roomSurchargeAtBooking: CodecTypes['pg/numeric@1']['input'];
       readonly status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'REFUNDED';
       readonly totalAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly BookingChange: {
+      readonly bookingId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly history: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly message: CodecTypes['pg/text@1']['input'];
+      readonly proposal: CodecTypes['pg/text@1']['input'];
+      readonly refund: CodecTypes['pg/numeric@1']['input'];
+      readonly refundedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly refundRef: CodecTypes['pg/text@1']['input'] | null;
+      readonly revision: CodecTypes['pg/int4@1']['input'];
+      readonly state: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly BookingDiscount: {
@@ -2157,6 +2224,7 @@ export type StorageColumnInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly modificationFee: CodecTypes['pg/int4@1']['input'];
       readonly publication: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
@@ -2332,6 +2400,7 @@ export namespace Models {
   export type public_Booking = {
     adultFareAtBooking: CodecTypes['pg/numeric@1']['output'];
     bookingNumber: CodecTypes['pg/text@1']['output'];
+    changeFees: CodecTypes['pg/int4@1']['output'];
     childFareAtBooking: CodecTypes['pg/numeric@1']['output'];
     childFeeEnabledAtBooking: CodecTypes['pg/bool@1']['output'];
     confirmedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -2356,6 +2425,7 @@ export namespace Models {
     totalAmount: CodecTypes['pg/numeric@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     accountBooking: public_CustomerBooking | null;
+    changes: public_BookingChange[];
     customer: public_User | null;
     departure: public_Departure;
     discount: public_BookingDiscount | null;
@@ -2368,6 +2438,7 @@ export namespace Models {
     roomOption: public_DepartureRoomOption | null;
     readonly [RelationKeys]?:
       | 'accountBooking'
+      | 'changes'
       | 'customer'
       | 'departure'
       | 'discount'
@@ -2378,6 +2449,23 @@ export namespace Models {
       | 'release'
       | 'roomHolds'
       | 'roomOption';
+  };
+  export type public_BookingChange = {
+    bookingId: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    history: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    kind: CodecTypes['pg/text@1']['output'];
+    message: CodecTypes['pg/text@1']['output'];
+    proposal: CodecTypes['pg/text@1']['output'];
+    refund: CodecTypes['pg/numeric@1']['output'];
+    refundRef: CodecTypes['pg/text@1']['output'] | null;
+    refundedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    revision: CodecTypes['pg/int4@1']['output'];
+    state: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    booking: public_Booking;
+    readonly [RelationKeys]?: 'booking';
   };
   export type public_BookingDiscount = {
     amount: CodecTypes['pg/numeric@1']['output'];
@@ -2833,6 +2921,7 @@ export namespace Models {
     description: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/int4@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
+    modificationFee: CodecTypes['pg/int4@1']['output'];
     publication: CodecTypes['pg/text@1']['output'];
     slug: CodecTypes['pg/text@1']['output'];
     title: CodecTypes['pg/text@1']['output'];
@@ -2986,6 +3075,7 @@ export declare const models: {
     BlogTag: Models.public_BlogTag;
     BoardingEvent: Models.public_BoardingEvent;
     Booking: Models.public_Booking;
+    BookingChange: Models.public_BookingChange;
     BookingDiscount: Models.public_BookingDiscount;
     BookingPaymentTerms: Models.public_BookingPaymentTerms;
     BookingRoomHold: Models.public_BookingRoomHold;
@@ -3440,6 +3530,15 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly changeFees: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
                 readonly childFareAtBooking: {
                   readonly nativeType: 'numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -3667,6 +3766,132 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'DepartureRoomOption';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BookingChange: {
+              columns: {
+                readonly bookingId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly history: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '[]'>;
+                  };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly kind: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly message: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly proposal: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                };
+                readonly refund: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
+                  };
+                };
+                readonly refundRef: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly refundedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly revision: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly state: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['refundRef'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'BookingChange_bookingId_id_idx_5140d6b2';
+                  readonly prefix: 'BookingChange_bookingId_id_idx';
+                  readonly columns: readonly ['bookingId', 'id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BookingChange_bookingId_idx_17848f4a';
+                  readonly prefix: 'BookingChange_bookingId_idx';
+                  readonly columns: readonly ['bookingId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BookingChange_state_idx_ea3378ea';
+                  readonly prefix: 'BookingChange_state_idx';
+                  readonly columns: readonly ['state'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingChange';
+                    readonly columns: readonly ['bookingId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6220,6 +6445,15 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
                 };
+                readonly modificationFee: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
                 readonly publication: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -7078,6 +7312,10 @@ type ContractBase = Omit<
       readonly model: 'BoardingEvent';
     };
     readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
+    readonly BookingChange: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BookingChange';
+    };
     readonly BookingDiscount: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BookingDiscount';
@@ -7601,6 +7839,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly changeFees: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly childFareAtBooking: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
@@ -7714,6 +7956,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookingId'];
+                };
+              };
+              readonly changes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingChange';
+                };
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['bookingId'];
@@ -7837,6 +8090,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly adultFareAtBooking: { readonly column: 'adultFareAtBooking' };
                 readonly bookingNumber: { readonly column: 'bookingNumber' };
+                readonly changeFees: { readonly column: 'changeFees' };
                 readonly childFareAtBooking: { readonly column: 'childFareAtBooking' };
                 readonly childFeeEnabledAtBooking: { readonly column: 'childFeeEnabledAtBooking' };
                 readonly confirmedAt: { readonly column: 'confirmedAt' };
@@ -7859,6 +8113,104 @@ type ContractBase = Omit<
                 readonly roomSurchargeAtBooking: { readonly column: 'roomSurchargeAtBooking' };
                 readonly status: { readonly column: 'status' };
                 readonly totalAmount: { readonly column: 'totalAmount' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly BookingChange: {
+            readonly fields: {
+              readonly bookingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly history: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly refund: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly refundRef: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly refundedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly booking: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['bookingId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BookingChange';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bookingId: { readonly column: 'bookingId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly history: { readonly column: 'history' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly message: { readonly column: 'message' };
+                readonly proposal: { readonly column: 'proposal' };
+                readonly refund: { readonly column: 'refund' };
+                readonly refundRef: { readonly column: 'refundRef' };
+                readonly refundedAt: { readonly column: 'refundedAt' };
+                readonly revision: { readonly column: 'revision' };
+                readonly state: { readonly column: 'state' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -10599,6 +10951,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly modificationFee: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly publication: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -10703,6 +11059,7 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
+                readonly modificationFee: { readonly column: 'modificationFee' };
                 readonly publication: { readonly column: 'publication' };
                 readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
@@ -11575,6 +11932,15 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'BlogTag';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'BookingChange';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

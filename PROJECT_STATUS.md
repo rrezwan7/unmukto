@@ -1,6 +1,6 @@
 # Unmukto — Project Status & Continuity
 
-Last updated: 2026-12-30 (Asia/Dhaka)
+Last updated: 2026-12-31 (Asia/Dhaka)
 
 ## Current checkpoint
 
@@ -10,7 +10,7 @@ the previous release work on Vercel and confirmed that production admin login
 with GitHub works.
 
 The development workspace and Vercel share one hosted PostgreSQL database.
-The shared schema reached migration 23 on 2026-12-30 (Asia/Dhaka). Prisma
+The shared schema reached migration 24 on 2026-12-31 (Asia/Dhaka). Prisma
 verified the schema. After migration 11, the homepage, catalog, and login continued
 to respond. An earlier production deployment used merge `7d1f139`. After the production
 Google OAuth configuration and redeploy, the owner confirmed their email
@@ -236,6 +236,36 @@ departure allocation/availability and passenger seat assignment before this sess
   demo includes unpublished example drafts for the two new tabs only.
   The examples and figures are illustrative and must be replaced before
   any real publication.
+
+## Booking modifications and same-tour transfers (Phase 3T)
+
+- Migration 24 (`20261231T1304_booking_changes`)
+  adds BookingChange, a per-tour fee and cumulative booking fees. Applied
+  and verified on hosted PostgreSQL on 2026-12-31. No migrations remained
+  pending. Both fee fields were zero and BookingChange was empty.
+- Admin → Bookings → booking reference → Manage booking. Prepare a
+  proposal with a reason, then confirm separately. Booking officers can
+  correct names and contact details or prepare a proposal. Managers and
+  owners approve transfers, room changes, replacements and roster changes.
+  Owners can configure a tour fee (default ৳0) or override it per proposal.
+- My Trips → Booking changes supports requests, withdrawal, history and
+  acceptance of increases. Staff record consent for guest bookings without
+  a linked account. Messages, payments and refund transfers remain manual.
+  Record a completed adjustment refund using the amount and reference.
+- Original verified transfers stay on file. Revised fares carry forward
+  the existing discount as a fixed amount. The credited passenger balance
+  excludes any adjustment owed, recorded separately from cancellation
+  refunds. A replacement clears the former traveller's private fields.
+  Price increases on account bookings require fresh consent after edits.
+- Confirmation locks departures in ID order, validates the current booking,
+  checks inventory and reassigns rooms for every scheduled stay. A missing
+  matching allotment blocks the change. Original terms and reference remain.
+  Date changes release old seat assignments. Reports include adjustment
+  refunds and vouchers use the approved itinerary, travellers and amounts.
+- Local Sajek examples UM-DEMO-T501 through T507 cover an open request,
+  a higher fare, a pending refund, a room upgrade, a replacement, a
+  rejected transfer and a recorded refund. Use the booking reference to
+  find these examples after a fresh demo database setup.
 
 ## Waitlist and availability (Phase 3S)
 
@@ -927,6 +957,13 @@ instructions.
   changes must not rewrite existing bookings.
 
 ## Verification
+
+- 2026-12-31 Phase 3T passed lint, the production webpack build including
+  TypeScript, and all 115 tests on an isolated checkout. Browser checks with
+  simulated accounts covered customer withdrawal, higher-fare acceptance,
+  full departure rejection, a lower fare with two hotel stays, room upgrades,
+  infant addition, removal, refund recording, permissions, reports, a PDF
+  voucher and a 360px layout. No money moved or messages sent.
 
 - 2026-12-25 Phase 3S passed lint, production webpack build with TypeScript,
   and 112 tests. Isolated browser checks using simulated sessions covered

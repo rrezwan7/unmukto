@@ -7,6 +7,7 @@ import { Noto_Sans_Bengali } from "next/font/google";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Temporal } from "temporal-polyfill";
+import { ChangeReview } from "@/app/change-review";
 import { MyWaitlist } from "./my-waitlist";
 import { customerAuth, getCustomerSession } from "@/customer-auth";
 import { PublicHeader } from "@/components/public-header";
@@ -68,6 +69,11 @@ export default async function CustomerBookingsPage({
   const owned = reference ? allBookings.filter((row) => row.booking?.bookingNumber === reference) : allBookings;
   if (reference && !owned.length) notFound();
   const bookingIds = owned.map(({ bookingId }) => bookingId);
+  const offers = dashboard && bookingIds.length ? await db.orm.public.BookingChange
+    .where({state:"Proposed"}).where(r=>r.bookingId.in(bookingIds)).select("bookingId","proposal").all() : [];
+  const fareApprovals = owned.filter(({ bookingId, booking }) =>
+    booking?.status==="CONFIRMED" && booking.departure && booking.departure.departureDate.epochMilliseconds>Temporal.Now.instant().epochMilliseconds &&
+    offers.some(o=>o.bookingId===bookingId && o.proposal && JSON.parse(o.proposal).increase));
   const terms =
     bookingIds.length && (await tourPaymentsAvailable())
       ? await db.orm.public.BookingPaymentTerms.where((row) => row.bookingId.in(bookingIds)).all()
@@ -233,6 +239,9 @@ export default async function CustomerBookingsPage({
           </div>
         </div>
         {dashboard && <MyWaitlist owner={customer.customerAccountId} en={en} />}
+        {fareApprovals.map(({bookingId,booking})=><Link key={bookingId} className="mt-4 block rounded-xl bg-amber-50 p-4 font-semibold text-amber-950" href={"/account/bookings?trip="+booking?.bookingNumber+"#changes"}>
+          {booking?.bookingNumber} · {en?"Review revised fare":"নতুন ভাড়া যাচাই করুন"} →
+        </Link>)}
         {pendingPayment && (
           <Link
             href="/account/bookings?tab=pending"
@@ -398,6 +407,7 @@ export default async function CustomerBookingsPage({
                     )}
                   </div>
                 )}
+                {!checkout && <ChangeReview id={bookingId} en={en} />}
                 {!checkout && status === "CONFIRMED" && (underway || now < departureMs) && (
                   <TravelInfo {...info} />
                 )}
